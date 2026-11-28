@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChipTuneStudio.App/ChipTuneStudio.App.csproj" />
+    <Project Path="src/ChipTuneStudio.Cli/ChipTuneStudio.Cli.csproj" />
+    <Project Path="src/ChipTuneStudio.Core/ChipTuneStudio.Core.csproj" />
+  </Folder>
+</Solution>

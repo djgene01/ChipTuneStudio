@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ChipTuneStudio</AssemblyName>
+    <RootNamespace>ChipTuneStudio.App</RootNamespace>
+    <Version>1.6.0</Version>
+    <ApplicationIcon>ChipTuneStudio.ico</ApplicationIcon>
+    <!-- the repo's python folder: bundled CPython runtime + the chiptune package -->
+    <PythonDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'python'))</PythonDir>
+    <RepoToolsDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'tools'))</RepoToolsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="ChipTuneStudio.ico" />
+    <!-- MP3 export through the Windows Media Foundation encoder (managed-only package) -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.Midi" Version="2.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChipTuneStudio.Core\ChipTuneStudio.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Ship <repo>\python next to the exe as "python\..." on build AND publish:
+    runtime\** (embeddable CPython, fetched by tools\fetch-python.ps1), chiptune\**, examples\**, chiptune_runner.py.
+    __pycache__ and the tests are not shipped. The items are added in a target (not statically) so that a runtime
+    fetched by EnsurePythonRuntime during this very build is picked up.
+  -->
+  <Target Name="EnsurePythonRuntime" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Condition="!Exists('$(PythonDir)runtime\python.exe')"
+          Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(RepoToolsDir)fetch-python.ps1&quot;"
+          ContinueOnError="true" />
+    <Error Condition="!Exists('$(PythonDir)runtime\python.exe')"
+           Text="The bundled Python runtime is missing: $(PythonDir)runtime\python.exe. Run tools\fetch-python.ps1 (downloads the embeddable CPython 3.13 from python.org) and build again." />
+    <ItemGroup>
+      <_PyRuntime Include="$(PythonDir)runtime\**\*" Exclude="$(PythonDir)runtime\**\__pycache__\**;$(PythonDir)runtime\**\*.pyc" />
+      <_PyPackage Include="$(PythonDir)chiptune\**\*" Exclude="$(PythonDir)chiptune\**\__pycache__\**;$(PythonDir)chiptune\**\*.pyc" />
+      <!-- only scripts and docs: rendered audio / projects that example runs leave behind are not shipped -->
+      <_PyExamples Include="$(PythonDir)examples\**\*.py;$(PythonDir)examples\**\*.md;$(PythonDir)examples\**\*.txt" Exclude="$(PythonDir)examples\**\__pycache__\**" />
+      <None Include="$(PythonDir)chiptune_runner.py" Link="python\chiptune_runner.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+      <None Include="@(_PyRuntime)" Link="python\runtime\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+      <None Include="@(_PyPackage)" Link="python\chiptune\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+      <None Include="@(_PyExamples)" Link="python\examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+  </Target>
+</Project>

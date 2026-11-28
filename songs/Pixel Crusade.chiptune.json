@@ -1,0 +1,3950 @@
+{
+  "name": "Pixel Crusade",
+  "consoleId": "nes",
+  "bpm": 150,
+  "stepsPerBeat": 4,
+  "lengthSteps": 256,
+  "loop": true,
+  "echoEnabled": false,
+  "channels": [
+    {
+      "name": "Pulse 1",
+      "instrument": 1,
+      "volume": 1,
+      "pan": 0,
+      "muted": false,
+      "notes": [
+        {
+          "step": 0,
+          "length": 2,
+          "pitch": 69,
+          "volume": 13
+        },
+        {
+          "step": 2,
+          "length": 2,
+          "pitch": 72,
+          "volume": 13
+        },
+        {
+          "step": 4,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 8,
+          "length": 2,
+          "pitch": 74,
+          "volume": 13
+        },
+        {
+          "step": 10,
+          "length": 2,
+          "pitch": 72,
+          "volume": 13
+        },
+        {
+          "step": 12,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 16,
+          "length": 6,
+          "pitch": 77,
+          "volume": 13
+        },
+        {
+          "step": 22,
+          "length": 2,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 24,
+          "length": 2,
+          "pitch": 74,
+          "volume": 13
+        },
+        {
+          "step": 26,
+          "length": 2,
+          "pitch": 72,
+          "volume": 13
+        },
+        {
+          "step": 28,
+          "length": 4,
+          "pitch": 69,
+          "volume": 13
+        },
+        {
+          "step": 32,
+          "length": 2,
+          "pitch": 67,
+          "volume": 13
+        },
+        {
+          "step": 34,
+          "length": 2,
+          "pitch": 72,
+          "volume": 13
+        },
+        {
+          "step": 36,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 40,
+          "length": 4,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 44,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 48,
+          "length": 6,
+          "pitch": 74,
+          "volume": 13
+        },
+        {
+          "step": 54,
+          "length": 2,
+          "pitch": 71,
+          "volume": 13
+        },
+        {
+          "step": 56,
+          "length": 4,
+          "pitch": 67,
+          "volume": 13
+        },
+        {
+          "step": 62,
+          "length": 2,
+          "pitch": 71,
+          "volume": 13
+        },
+        {
+          "step": 64,
+          "length": 2,
+          "pitch": 69,
+          "volume": 13
+        },
+        {
+          "step": 66,
+          "length": 2,
+          "pitch": 72,
+          "volume": 13
+        },
+        {
+          "step": 68,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 72,
+          "length": 4,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 76,
+          "length": 2,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 78,
+          "length": 2,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 80,
+          "length": 4,
+          "pitch": 77,
+          "volume": 13
+        },
+        {
+          "step": 84,
+          "length": 4,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 88,
+          "length": 6,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 94,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 96,
+          "length": 4,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 100,
+          "length": 4,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 104,
+          "length": 4,
+          "pitch": 74,
+          "volume": 13
+        },
+        {
+          "step": 108,
+          "length": 2,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 110,
+          "length": 2,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 112,
+          "length": 8,
+          "pitch": 80,
+          "volume": 13
+        },
+        {
+          "step": 120,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 124,
+          "length": 2,
+          "pitch": 71,
+          "volume": 13
+        },
+        {
+          "step": 126,
+          "length": 2,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 128,
+          "length": 4,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 132,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 134,
+          "length": 2,
+          "pitch": 77,
+          "volume": 13
+        },
+        {
+          "step": 136,
+          "length": 4,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 140,
+          "length": 4,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 144,
+          "length": 4,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 148,
+          "length": 2,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 150,
+          "length": 2,
+          "pitch": 74,
+          "volume": 13
+        },
+        {
+          "step": 152,
+          "length": 4,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 156,
+          "length": 4,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 160,
+          "length": 6,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 166,
+          "length": 2,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 168,
+          "length": 4,
+          "pitch": 71,
+          "volume": 13
+        },
+        {
+          "step": 172,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 176,
+          "length": 8,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 186,
+          "length": 2,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 188,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 190,
+          "length": 2,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 192,
+          "length": 4,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 196,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 198,
+          "length": 2,
+          "pitch": 77,
+          "volume": 13
+        },
+        {
+          "step": 200,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 202,
+          "length": 2,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 204,
+          "length": 4,
+          "pitch": 89,
+          "volume": 13
+        },
+        {
+          "step": 208,
+          "length": 6,
+          "pitch": 86,
+          "volume": 13
+        },
+        {
+          "step": 214,
+          "length": 2,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 216,
+          "length": 4,
+          "pitch": 79,
+          "volume": 13
+        },
+        {
+          "step": 220,
+          "length": 2,
+          "pitch": 83,
+          "volume": 13
+        },
+        {
+          "step": 222,
+          "length": 2,
+          "pitch": 86,
+          "volume": 13
+        },
+        {
+          "step": 224,
+          "length": 4,
+          "pitch": 88,
+          "volume": 13
+        },
+        {
+          "step": 228,
+          "length": 2,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 230,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 232,
+          "length": 4,
+          "pitch": 76,
+          "volume": 13
+        },
+        {
+          "step": 236,
+          "length": 2,
+          "pitch": 81,
+          "volume": 13
+        },
+        {
+          "step": 238,
+          "length": 2,
+          "pitch": 84,
+          "volume": 13
+        },
+        {
+          "step": 240,
+          "length": 12,
+          "pitch": 81,
+          "volume": 13
+        }
+      ]
+    },
+    {
+      "name": "Pulse 2",
+      "instrument": 2,
+      "volume": 1,
+      "pan": 0,
+      "muted": false,
+      "notes": [
+        {
+          "step": 0,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 3,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 6,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 8,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 11,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 14,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 16,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 19,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 22,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 24,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 27,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 30,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 32,
+          "length": 3,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 35,
+          "length": 3,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 38,
+          "length": 2,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 40,
+          "length": 3,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 43,
+          "length": 3,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 46,
+          "length": 2,
+          "pitch": 60,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 48,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 51,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 54,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 56,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 59,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 62,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 64,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 67,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 70,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 72,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 75,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 78,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 80,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 83,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 86,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 88,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 91,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 94,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 96,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 99,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 102,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 104,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 107,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 110,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 112,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 115,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 118,
+          "length": 2,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 120,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 123,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 126,
+          "length": 2,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 128,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 131,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 134,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 136,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 139,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 142,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 144,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 147,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 150,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 152,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 155,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 158,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 160,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 163,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 166,
+          "length": 2,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 168,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 171,
+          "length": 3,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 174,
+          "length": 2,
+          "pitch": 52,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 176,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 179,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 182,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 184,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 187,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 190,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 192,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 195,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 198,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 200,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 203,
+          "length": 3,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 206,
+          "length": 2,
+          "pitch": 53,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 208,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 211,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 214,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 216,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 219,
+          "length": 3,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 222,
+          "length": 2,
+          "pitch": 55,
+          "volume": 7,
+          "instrument": 5
+        },
+        {
+          "step": 224,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 227,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 230,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 232,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 235,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 238,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 240,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 243,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 246,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 248,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 251,
+          "length": 3,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        },
+        {
+          "step": 254,
+          "length": 2,
+          "pitch": 57,
+          "volume": 7,
+          "instrument": 6
+        }
+      ]
+    },
+    {
+      "name": "Triangle",
+      "instrument": 9,
+      "volume": 1,
+      "pan": 0,
+      "muted": false,
+      "notes": [
+        {
+          "step": 0,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 2,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 4,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 6,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 8,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 10,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 12,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 14,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 16,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 18,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 20,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 22,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 24,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 26,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 28,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 30,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 32,
+          "length": 2,
+          "pitch": 48,
+          "volume": 15
+        },
+        {
+          "step": 34,
+          "length": 2,
+          "pitch": 48,
+          "volume": 15
+        },
+        {
+          "step": 36,
+          "length": 2,
+          "pitch": 60,
+          "volume": 15
+        },
+        {
+          "step": 38,
+          "length": 2,
+          "pitch": 48,
+          "volume": 15
+        },
+        {
+          "step": 40,
+          "length": 2,
+          "pitch": 48,
+          "volume": 15
+        },
+        {
+          "step": 42,
+          "length": 2,
+          "pitch": 60,
+          "volume": 15
+        },
+        {
+          "step": 44,
+          "length": 2,
+          "pitch": 48,
+          "volume": 15
+        },
+        {
+          "step": 46,
+          "length": 2,
+          "pitch": 60,
+          "volume": 15
+        },
+        {
+          "step": 48,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 50,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 52,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 54,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 56,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 58,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 60,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 62,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 64,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 66,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 68,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 70,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 72,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 74,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 76,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 78,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 80,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 82,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 84,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 86,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 88,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 90,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 92,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 94,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 96,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 98,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 100,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 102,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 104,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 106,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 108,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 110,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 112,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 114,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 116,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 118,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 120,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 122,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 124,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 126,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 128,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 130,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 132,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 134,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 136,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 138,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 140,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 142,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 144,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 146,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 148,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 150,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 152,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 154,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 156,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 158,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 160,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 162,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 164,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 166,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 168,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 170,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 172,
+          "length": 2,
+          "pitch": 40,
+          "volume": 15
+        },
+        {
+          "step": 174,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15
+        },
+        {
+          "step": 176,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 178,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 180,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 182,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 184,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 186,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 188,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 190,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 192,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 194,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 196,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 198,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 200,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 202,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 204,
+          "length": 2,
+          "pitch": 41,
+          "volume": 15
+        },
+        {
+          "step": 206,
+          "length": 2,
+          "pitch": 53,
+          "volume": 15
+        },
+        {
+          "step": 208,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 210,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 212,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 214,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 216,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 218,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 220,
+          "length": 2,
+          "pitch": 43,
+          "volume": 15
+        },
+        {
+          "step": 222,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15
+        },
+        {
+          "step": 224,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 226,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 228,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 230,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 232,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 234,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 236,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 238,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 240,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 242,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 244,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 246,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 248,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 250,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        },
+        {
+          "step": 252,
+          "length": 2,
+          "pitch": 45,
+          "volume": 15
+        },
+        {
+          "step": 254,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15
+        }
+      ]
+    },
+    {
+      "name": "Noise",
+      "instrument": 13,
+      "volume": 1,
+      "pan": 0,
+      "muted": false,
+      "notes": [
+        {
+          "step": 0,
+          "length": 4,
+          "pitch": 88,
+          "volume": 15,
+          "instrument": 17
+        },
+        {
+          "step": 4,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 6,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 8,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 9,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 10,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 12,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 14,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 15,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 16,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 18,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 20,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 22,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 24,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 25,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 26,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 28,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 30,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 31,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 32,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 34,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 36,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 38,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 40,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 41,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 42,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 44,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 46,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 47,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 48,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 50,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 52,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 54,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 56,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 57,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 58,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 60,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 62,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 63,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 64,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 66,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 68,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 70,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 72,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 73,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 74,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 76,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 78,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 79,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 80,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 82,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 84,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 86,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 88,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 89,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 90,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 92,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 94,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 95,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 96,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 98,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 100,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 102,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 104,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 105,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 106,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 108,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 110,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 111,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 112,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 114,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 116,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 118,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 120,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 121,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 122,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 124,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 126,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 127,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 128,
+          "length": 4,
+          "pitch": 88,
+          "volume": 15,
+          "instrument": 17
+        },
+        {
+          "step": 132,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 134,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 136,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 137,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 138,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 140,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 142,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 143,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 144,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 146,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 148,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 150,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 152,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 153,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 154,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 156,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 158,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 159,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 160,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 162,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 164,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 166,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 168,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 169,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 170,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 172,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 174,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 175,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 176,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 178,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 180,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 182,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 184,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 185,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 186,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 188,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 190,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 191,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 192,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 194,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 196,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 198,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 200,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 201,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 202,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 204,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 206,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 207,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 208,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 210,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 212,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 214,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 216,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 217,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 218,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 220,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 222,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 223,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 224,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 226,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 228,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 230,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 232,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 233,
+          "length": 1,
+          "pitch": 62,
+          "volume": 10,
+          "instrument": 16
+        },
+        {
+          "step": 234,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 236,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 238,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 239,
+          "length": 1,
+          "pitch": 96,
+          "volume": 7,
+          "instrument": 13
+        },
+        {
+          "step": 240,
+          "length": 1,
+          "pitch": 62,
+          "volume": 15,
+          "instrument": 16
+        },
+        {
+          "step": 242,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 244,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 246,
+          "length": 1,
+          "pitch": 96,
+          "volume": 9,
+          "instrument": 13
+        },
+        {
+          "step": 248,
+          "length": 1,
+          "pitch": 79,
+          "volume": 9,
+          "instrument": 15
+        },
+        {
+          "step": 249,
+          "length": 1,
+          "pitch": 79,
+          "volume": 10,
+          "instrument": 15
+        },
+        {
+          "step": 250,
+          "length": 1,
+          "pitch": 79,
+          "volume": 11,
+          "instrument": 15
+        },
+        {
+          "step": 251,
+          "length": 1,
+          "pitch": 79,
+          "volume": 12,
+          "instrument": 15
+        },
+        {
+          "step": 252,
+          "length": 1,
+          "pitch": 79,
+          "volume": 13,
+          "instrument": 15
+        },
+        {
+          "step": 253,
+          "length": 1,
+          "pitch": 79,
+          "volume": 14,
+          "instrument": 15
+        },
+        {
+          "step": 254,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        },
+        {
+          "step": 255,
+          "length": 1,
+          "pitch": 79,
+          "volume": 15,
+          "instrument": 15
+        }
+      ]
+    },
+    {
+      "name": "DPCM",
+      "instrument": 18,
+      "volume": 1,
+      "pan": 0,
+      "muted": false,
+      "notes": [
+        {
+          "step": 0,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 4,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 8,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 12,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 16,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 20,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 24,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 28,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 32,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 36,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 40,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 44,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 48,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 52,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 56,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 60,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 64,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 68,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 72,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 76,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 80,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 84,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 88,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 92,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 96,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 100,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 104,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 108,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 112,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 116,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 120,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 124,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 128,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 132,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 136,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 140,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 144,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 148,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 152,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 156,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 160,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 164,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 168,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 172,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 176,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 180,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 184,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 188,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 192,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 196,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 200,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 204,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 208,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 212,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 216,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 220,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 224,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 228,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 232,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 236,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 240,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 18
+        },
+        {
+          "step": 244,
+          "length": 4,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 19
+        },
+        {
+          "step": 248,
+          "length": 2,
+          "pitch": 60,
+          "volume": 15,
+          "instrument": 20
+        },
+        {
+          "step": 250,
+          "length": 2,
+          "pitch": 57,
+          "volume": 15,
+          "instrument": 20
+        },
+        {
+          "step": 252,
+          "length": 2,
+          "pitch": 55,
+          "volume": 15,
+          "instrument": 20
+        },
+        {
+          "step": 254,
+          "length": 2,
+          "pitch": 52,
+          "volume": 15,
+          "instrument": 20
+        }
+      ]
+    }
+  ],
+  "instruments": [
+    {
+      "id": 1,
+      "name": "Lead",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 150,
+      "sustain": 0.75,
+      "releaseMs": 60,
+      "duty": 2,
+      "vibratoDepth": 0.25,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 250,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 2,
+      "name": "Lead 25%",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 150,
+      "sustain": 0.75,
+      "releaseMs": 60,
+      "duty": 1,
+      "vibratoDepth": 0.2,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 250,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 3,
+      "name": "Thin 12.5%",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 120,
+      "sustain": 0.7,
+      "releaseMs": 50,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 4,
+      "name": "Pluck",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 220,
+      "sustain": 0.15,
+      "releaseMs": 80,
+      "duty": 1,
+      "dutySeq": [
+        0,
+        0,
+        1
+      ],
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 5,
+      "name": "Arp Major",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 120,
+      "sustain": 0.65,
+      "releaseMs": 50,
+      "duty": 2,
+      "arpeggio": [
+        0,
+        0,
+        4,
+        4,
+        7,
+        7
+      ],
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 6,
+      "name": "Arp Minor",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 120,
+      "sustain": 0.65,
+      "releaseMs": 50,
+      "duty": 2,
+      "arpeggio": [
+        0,
+        0,
+        3,
+        3,
+        7,
+        7
+      ],
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 7,
+      "name": "Arp Octave",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 120,
+      "sustain": 0.65,
+      "releaseMs": 50,
+      "duty": 1,
+      "arpeggio": [
+        0,
+        0,
+        12,
+        12
+      ],
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 8,
+      "name": "Bass",
+      "for": "pulse",
+      "attackMs": 0,
+      "decayMs": 100,
+      "sustain": 0.8,
+      "releaseMs": 30,
+      "duty": 1,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 9,
+      "name": "Triangle Bass",
+      "for": "triangle",
+      "attackMs": 0,
+      "decayMs": 0,
+      "sustain": 1,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 10,
+      "name": "Triangle Lead",
+      "for": "triangle",
+      "attackMs": 0,
+      "decayMs": 0,
+      "sustain": 1,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0.2,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 200,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 11,
+      "name": "Tri Kick",
+      "for": "triangle",
+      "defaultNote": 60,
+      "attackMs": 0,
+      "decayMs": 110,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": -5,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 12,
+      "name": "Tri Tom",
+      "for": "triangle",
+      "defaultNote": 55,
+      "attackMs": 0,
+      "decayMs": 170,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": -1.5,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 13,
+      "name": "Noise Hat",
+      "for": "noise",
+      "defaultNote": 96,
+      "attackMs": 0,
+      "decayMs": 45,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 14,
+      "name": "Noise Open Hat",
+      "for": "noise",
+      "defaultNote": 96,
+      "attackMs": 0,
+      "decayMs": 240,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 15,
+      "name": "Noise Snare",
+      "for": "noise",
+      "defaultNote": 79,
+      "attackMs": 0,
+      "decayMs": 140,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 16,
+      "name": "Noise Kick",
+      "for": "noise",
+      "defaultNote": 62,
+      "attackMs": 0,
+      "decayMs": 90,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": -3,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 17,
+      "name": "Noise Crash",
+      "for": "noise",
+      "defaultNote": 88,
+      "attackMs": 0,
+      "decayMs": 700,
+      "sustain": 0,
+      "releaseMs": 0,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 18,
+      "name": "DPCM Kick",
+      "for": "dpcm",
+      "defaultNote": 60,
+      "attackMs": 0,
+      "decayMs": 0,
+      "sustain": 1,
+      "releaseMs": 400,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "wave": "kick",
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 19,
+      "name": "DPCM Snare",
+      "for": "dpcm",
+      "defaultNote": 60,
+      "attackMs": 0,
+      "decayMs": 0,
+      "sustain": 1,
+      "releaseMs": 400,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "wave": "snare",
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    },
+    {
+      "id": 20,
+      "name": "DPCM Tom",
+      "for": "dpcm",
+      "defaultNote": 60,
+      "attackMs": 0,
+      "decayMs": 0,
+      "sustain": 1,
+      "releaseMs": 400,
+      "duty": 0,
+      "vibratoDepth": 0,
+      "vibratoRate": 6,
+      "vibratoDelayMs": 0,
+      "slideSemisPerFrame": 0,
+      "wave": "tom",
+      "noiseShort": false,
+      "noisePeriod": 0,
+      "pulseWidth": 0,
+      "pwmDepth": 0,
+      "pwmRate": 0
+    }
+  ]
+}

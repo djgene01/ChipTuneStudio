@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- DSP code: always compile optimised (a Debug build of the renderer is several times slower; results are identical) -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\songs\Pixel Crusade.chiptune.json" LogicalName="ChipTuneStudio.Examples.nes.json" />
+  </ItemGroup>
+</Project>

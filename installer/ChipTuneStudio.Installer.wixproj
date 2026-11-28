@@ -1,0 +1,26 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>ChipTuneStudio-1.6.0-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)publish</PublishDir>
+    <DefineConstants>PublishDir=$(PublishDir)</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <!--
+    Package.wxs harvests whatever is in PublishDir. Refuse to package a stale or incomplete publish folder
+    (for example one made before Python scripting and MP3 export existed): build.ps1 makes a fresh one.
+  -->
+  <Target Name="CheckPublishPayload" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <_Payload Include="ChipTuneStudio.exe;NAudio.Wasapi.dll;NAudio.Core.dll;NAudio.Midi.dll;python\chiptune_runner.py;python\runtime\python.exe;python\runtime\python313.zip;python\runtime\python313._pth;python\chiptune\__init__.py;python\chiptune\API.md;python\chiptune\consoles.json" />
+      <_PayloadMissing Include="@(_Payload)" Condition="!Exists('$(PublishDir)\%(Identity)')" />
+    </ItemGroup>
+    <Error Condition="'@(_PayloadMissing)' != ''"
+           Text="PublishDir '$(PublishDir)' is not a complete, current publish of ChipTune Studio (missing: @(_PayloadMissing, ', ')). Run installer\build.ps1, which publishes the app first." />
+  </Target>
+</Project>

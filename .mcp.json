@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chiptune-studio": {
+      "command": "src\\ChipTuneStudio.App\\bin\\Debug\\net10.0-windows\\ChipTuneStudio.exe",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}
