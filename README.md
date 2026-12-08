@@ -17,6 +17,10 @@
   <img alt="Python scripting" src="https://img.shields.io/badge/scripting-Python%203.13-3776AB.svg">
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="ChipTune Studio piano roll editing an NES song" width="900">
+</p>
+
 ChipTune Studio is a Windows desktop studio for composing **chiptune and polyphonic music**, built to be driven by Claude.
 It emulates the sound chips of 14 retro consoles and computers, adds a free-form polyphonic "studio" console with a
 real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
