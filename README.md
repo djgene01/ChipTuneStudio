@@ -1,9 +1,94 @@
-# ChipTune Studio
+<p align="center">
+  <img src="art/icon-256.png" width="128" alt="ChipTune Studio icon">
+</p>
 
-A Windows desktop studio for composing **chiptune and polyphonic music**, built to be driven by Claude.
-It emulates the sound chips of 14 retro consoles and computers, adds a free-form polyphonic "studio" console, and hosts an
-**MCP server** so Claude can write songs note by note - or write a whole song as a **Python script** - then
-play it and export it as **WAV or MP3**.
+<h1 align="center">ChipTune Studio</h1>
+
+<p align="center">
+  <b>Compose retro game music for 14 classic sound chips, plus a full polyphonic synth, by hand or with an AI.</b><br>
+  NES · Game Boy · C64 SID · Genesis FM · SNES · Amiga · AdLib/OPL3 · X68000 · and more
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4.svg">
+  <img alt="Windows" src="https://img.shields.io/badge/platform-Windows-0078D6.svg">
+  <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-orange.svg">
+  <img alt="Python scripting" src="https://img.shields.io/badge/scripting-Python%203.13-3776AB.svg">
+</p>
+
+ChipTune Studio is a Windows desktop studio for composing **chiptune and polyphonic music**, built to be driven by Claude.
+It emulates the sound chips of 14 retro consoles and computers, adds a free-form polyphonic "studio" console with a
+real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
+**Python script**, then play it, measure the mix and export it as **WAV or MP3**.
+
+## 🎧 Listen
+
+Every clip below was rendered by the engine itself. These are the built-in example songs, made with
+`chiptune-cli example <id>` and `chiptune-cli render`. Click a title to play it.
+
+### Consoles
+
+| Console | Chip | Sample |
+|---------|------|--------|
+| NES / Famicom | Ricoh 2A03 | [▶ Pixel Crusade](docs/samples/nes.mp3?raw=true) |
+| Famicom + Konami VRC6 | 2A03 + VRC6 | [▶ Moonlit Ramparts](docs/samples/vrc6.mp3?raw=true) |
+| Game Boy | DMG APU | [▶ Pocket Meadow](docs/samples/gb.mp3?raw=true) |
+| Sega Master System / Game Gear | SN76489 | [▶ Sky Harbor](docs/samples/sms.mp3?raw=true) |
+| Atari 2600 | TIA | [▶ Cavern Hop](docs/samples/atari2600.mp3?raw=true) |
+| ZX Spectrum 128 / MSX / CPC / Atari ST | AY-3-8910 | [▶ Spectrum Sprint](docs/samples/ay.mp3?raw=true) |
+| Commodore 64 | SID 6581 | [▶ Datasette Dreams](docs/samples/c64.mp3?raw=true) |
+| PC Engine / TurboGrafx-16 | HuC6280 | [▶ Turbo Shoreline](docs/samples/pce.mp3?raw=true) |
+| Sega Genesis / Mega Drive | YM2612 + PSG | [▶ Chrome Highway](docs/samples/genesis.mp3?raw=true) |
+| Super Nintendo | SPC700 + echo | [▶ Mistwood Overworld](docs/samples/snes.mp3?raw=true) |
+| Commodore Amiga | Paula | [▶ Paula's Groove](docs/samples/amiga.mp3?raw=true) |
+| AdLib / Sound Blaster | YM3812 (OPL2) | [▶ Turbo Button](docs/samples/adlib.mp3?raw=true) |
+| Sound Blaster 16 | YMF262 (OPL3) | [▶ Sixteen Bit Sunrise](docs/samples/opl3.mp3?raw=true) |
+| Sharp X68000 / arcade | YM2151 (OPM) | [▶ Neon Arcade Run](docs/samples/x68000.mp3?raw=true) |
+| **Chip Studio** (polyphonic) | 12+ stereo tracks | [▶ Neon Arcade Skyline](docs/samples/studio.mp3?raw=true) |
+
+### Synth engine (studio console)
+
+| Engine | What you hear | Sample |
+|--------|---------------|--------|
+| Full synth showcase | DX FM, filters, sidechain, automation, reverb/delay, limiter | [▶ Midnight Operator](docs/samples/studio-synth.mp3?raw=true) |
+| Ladder filter + distortion | Moog-style ladder, tube / sinefold / bit-crusher, curved envelopes | [▶ Ladder Lights](docs/samples/ladder-lights.mp3?raw=true) |
+| Chip voices | square, PWM, chip keys, arpeggio, pulse bass, laser | [▶ Chip voices](docs/samples/synth-chip.mp3?raw=true) |
+| DX7-style 6-operator FM | e-piano, bell, marimba, bass, brass, koto | [▶ DX FM](docs/samples/synth-dx-fm.mp3?raw=true) |
+| Analog subtractive | acid bass, supersaw, Juno pad, hoover, sync lead, reese | [▶ Analog](docs/samples/synth-analog.mp3?raw=true) |
+| 808 drum machine | kick, snare, clap, hats, tom, cowbell, crash | [▶ 808 kit](docs/samples/drums-808.mp3?raw=true) |
+| 909 drum machine | kick, snare, clap, hats, tom, crash, ride | [▶ 909 kit](docs/samples/drums-909.mp3?raw=true) |
+
+## ✨ Highlights
+
+- **14 emulated sound chips**, each with its real channel limits and character, plus a 32-track polyphonic studio.
+- **A real synth**: multi-mode and ladder filters, unison/supersaw, hard sync, ring mod, DX7 FM (with `.syx` import and
+  export), distortion, 808/909 drum machines, SoundFont (`.sf2`) and WAV sample import.
+- **Mixing tools**: reverb, delay, chorus, compressor, look-ahead limiter, sends, sidechain ducking, EQ and automation.
+- **AI-native**: a built-in **MCP server** lets Claude compose, listen through a mix analyzer (LUFS, spectrum,
+  per-track levels) and export.
+- **Python scripting**: write a whole song in a few lines with the bundled `chiptune` package.
+- **MIDI import/export**, plus a headless **CLI** for rendering and analysis.
+
+## 🚀 Quick start
+
+1. Download the MSI from [Releases](../../releases) and install it, or build from source (see [Building](#building)).
+2. Open ChipTune Studio, pick a console, then press **EXAMPLE** and then play.
+3. To compose with Claude, connect the MCP server (see [Connecting Claude](#connecting-claude-mcp)) and ask:
+   *"Write a 16-bar Game Boy town theme and export it as MP3."*
+
+```python
+from chiptune import Song
+
+song = Song("studio", name="Hello", bpm=120, key="A minor")
+song.pad.comp("Am F C G")
+song.bass.bass("Am F C G", style="octave")
+song.lead.seq("E5:4 G5:4 A5:8 | G5:4 E5:4 C5:8 | E5:4 G5:4 C6:8 | B5:4 G5:4 D5:8")
+song.drums(kick="x...x...x...x...", snare="....x.......x...", hat="x.x.x.x.x.x.x.x.", bars=4)
+song.load()
+```
+
+## Architecture
 
 - **Engine** (`src/ChipTuneStudio.Core`, .NET 10, no dependencies): chip voices, a synth voice (filters, unison,
   DX-style 6-operator FM), effects, automation, steps-based song model, offline renderer with mix analysis.
@@ -412,3 +497,18 @@ target PC.
   That is its purpose, so only connect MCP clients you trust, and read a script before running one you did not
   write. Scripts are killed (with their child processes) on timeout, on CANCEL and when they finish.
 - Tools that write files only write `.wav`, `.mp3` and `.chiptune.json`.
+
+## Contributing
+
+Contributions are welcome! Good first ideas:
+
+- a new console or sound chip,
+- new instrument presets or example songs,
+- bug reports with a `.chiptune.json` project that shows the problem.
+
+Before opening a pull request, run `chiptune-cli selftest` and the Python tests (see [Building](#building)).
+If you like the project, a ⭐ on GitHub helps other people find it.
+
+## License
+
+[MIT](LICENSE) © 2026 Eugene Bosman
