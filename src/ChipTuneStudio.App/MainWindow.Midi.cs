@@ -205,7 +205,7 @@ public partial class MainWindow
     /// </summary>
     public void MidiKey(int note, int velocity)
     {
-        if (_selectedChannel < 0 || _selectedChannel >= Song.Channels.Count || _selectedChannel >= Console.Channels.Length) return;
+        if (_selectedChannel < 0 || _selectedChannel >= Song.Channels.Count || _selectedChannel >= Console.ChannelCount(Song)) return;
         if (velocity <= 0)
         {
             _heldKeys.Remove(note);
@@ -224,7 +224,7 @@ public partial class MainWindow
             return;
         }
 
-        var spec = Console.Channels[_selectedChannel];
+        var spec = Console.SpecOf(Song, _selectedChannel);
         int pitch = Math.Clamp(note, 0, 127);
         if (spec.MaxNote - spec.MinNote >= 11)
         {

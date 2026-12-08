@@ -68,14 +68,14 @@ public sealed class McpServer
         {
             ["protocolVersion"] = want != null && Supported.Contains(want) ? want : "2025-06-18",
             ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
-            ["serverInfo"] = new JsonObject { ["name"] = "chiptune-studio", ["title"] = "ChipTune Studio", ["version"] = "1.6.0" },
+            ["serverInfo"] = new JsonObject { ["name"] = "chiptune-studio", ["title"] = "ChipTune Studio", ["version"] = "1.9.0" },
             ["instructions"] =
                 "Controls the ChipTune Studio desktop app: compose chiptune and polyphonic music for emulated retro console sound chips and export it as WAV or MP3. " +
                 "There are two ways to compose. (1) Direct tools, good for small edits and short tunes: list_consoles -> new_song (pick a console template) -> " +
                 "get_console_info for the chip's channels, limits and composing tips -> list_instruments -> write_sequence / add_notes per channel -> play. " +
                 "(2) Python, best for whole songs: call get_python_api, then run_python with a script that builds the song with the bundled 'chiptune' package, " +
                 "loads it into the studio and exports it; the script is kept with the song (get_script) so it can be revised and re-run. " +
-                "Classic console channels are monophonic (one note at a time); the 'studio' console has 12 polyphonic tracks (8 notes each) for chords and full arrangements. " +
+                "Classic console channels are monophonic (one note at a time); the 'studio' console has 12 polyphonic tracks (8 notes each; add_channel adds more, up to 32, and set_channel polyphony raises a track to up to 32 notes) for chords and full arrangements. " +
                 "Time is in steps (default 4 steps per beat, 16 per 4/4 bar). Notes are names like C4, F#3, Bb5 (C4 = middle C). " +
                 "The 'studio' console is also a synthesizer: its instruments can have a resonant filter with envelope / LFO, unison / supersaw, a sub oscillator, glide, up to three oscillators with hard sync / ring modulation / noise, or a DX7-style 6-operator FM patch, and there are synthesised 808 / 909 style drum-machine kits " +
                 "(upsert_instrument; 'DX ...', analog and '808 ...' / '909 ...' presets are in list_instruments; import_dx7_sysex loads the user's own .syx patches; import_sample embeds a WAV file and import_soundfont presets of an .sf2 file as instruments - also usable on the snes / amiga sample channels), and notes carry velocity. " +

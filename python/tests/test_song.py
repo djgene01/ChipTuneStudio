@@ -419,7 +419,8 @@ class InstrumentTests(unittest.TestCase):
         self.assertEqual(s.instrument("Lead").data, console("nes").instruments[0])     # base untouched
         self.assertIs(s.instrument("Mine"), i)
         self.assertEqual(set(chiptune.INSTRUMENT_FIELDS.values()) - set(d),
-                         {"noisePeriod", "fm", "filter", "unison", "subLevel", "glideMs", "dx", "analog", "drum", "sample"} - set(d))
+                         {"noisePeriod", "fm", "filter", "distortion", "envelopeCurve", "unison", "subLevel", "glideMs", "dx", "analog",
+                          "drum", "sample"} - set(d))
         json.dumps(s.to_dict())
 
     def test_int_fields_stay_ints(self):

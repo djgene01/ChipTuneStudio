@@ -221,6 +221,69 @@ public sealed class DrumVoice
                 _gain = 0.7;
                 break;
 
+            case 12: // conga / bongo: a tuned skin with a slap
+                _fA = 200 * r; _fB = _fA * 1.6; _pAmt = 0.15 + 0.25 * snap; _pK = K(0.012);
+                longest = Map(decay, 0.03, 0.22);
+                _aA = 0.9; _kA = K(longest); _aB = 0.25; _kB = K(longest * 0.5);
+                _nA = 0.1 + 0.5 * snap; _nK = K(0.004); _f1.Set(2, 1800 * (0.7 + 0.6 * tone), 1, _sr);
+                _gain = 0.9;
+                break;
+
+            case 13: // timbale: a brighter, ringing skin with a stick click
+                _fA = 330 * r; _fB = _fA * 1.47; _pAmt = 0.08; _pK = K(0.01);
+                longest = Map(decay, 0.04, 0.3);
+                _aA = 0.8; _kA = K(longest); _aB = 0.5; _kB = K(longest * 0.6);
+                _nA = 0.35 + 0.3 * snap; _nK = K(0.006); _f1.Set(1, 2000 + 3000 * tone, 0.7, _sr);
+                _gain = 0.8;
+                break;
+
+            case 14: // tambourine / jingles: high metallic squares and noise with a shaken tail
+                for (int i = 0; i < 6; i++) { _mInc[i] = Math.Min(Metal808[i] * 1.9 * r / _sr, 0.45); _mPh[i] = i * 0.173; }
+                _f2.Set(2, 8200 * r, 2, _sr); _f1.Set(1, 6000 + 3000 * tone, 0.7, _sr);
+                longest = Map(decay, 0.03, 0.18);
+                _aA = 1; _kA = K(0.008); _aB = 0.55; _kB = K(longest);
+                _noiseMix = 0.4 + 0.6 * snap; _fA = 34;
+                _gain = 5;
+                break;
+
+            case 15: // triangle / bell tree: three high inharmonic sines
+                _fA = 4200 * r; _fB = _fA * 1.53; _mInc[0] = Math.Min(_fA * 2.31 / _sr, 0.45); _mPh[0] = 0;
+                longest = Map(decay, 0.04, 0.9);
+                _aA = 0.6; _kA = K(longest); _aB = 0.4; _kB = K(longest * 0.8); _nA = 0.25; _nK = K(longest * 0.5);
+                _cA = 0.05 + 0.15 * tone; _cK = K(0.0005);
+                _gain = 0.6;
+                break;
+
+            case 16: // whistle: a trilled sine with breath noise, held for the decay time
+                _fA = 2350 * r; _fB = 24; _pAmt = 0.02 + 0.05 * snap;
+                _atk = Math.Max(1, (int)(0.004 * _sr)); _gap = (int)(Map(decay, 0.06, 0.4) * _sr);
+                longest = 0.012;
+                _aA = 1; _kA = K(longest); _nA = 0.06 + 0.1 * tone; _f1.Set(2, _fA, 3, _sr);
+                _gain = 0.72;
+                break;
+
+            case 17: // guiro: band-passed noise scraped over a ratchet
+                _f1.Set(2, 3500 * r * (0.7 + 0.6 * tone), 2, _sr); _fA = 45 + 40 * snap;
+                _atk = Math.Max(1, (int)(0.003 * _sr)); _gap = (int)(Map(decay, 0.06, 0.45) * _sr);
+                longest = 0.01;
+                _aA = 1; _kA = K(longest);
+                _gain = 1.6;
+                break;
+
+            case 18: // cuica: a nasal tone whose pitch slides (snap above 0.5 = up, below = down)
+                _fA = 480 * r; _pAmt = snap >= 0.5 ? 0.5 : -0.3; _pK = K(Map(decay, 0.03, 0.12));
+                longest = Map(decay, 0.06, 0.3);
+                _aA = 1; _kA = K(longest); _atk = Math.Max(1, (int)(0.006 * _sr));
+                _gain = 1.05;
+                break;
+
+            case 19: // vibraslap: a slowing rattle
+                _f1.Set(2, 2800 * r * (0.8 + 0.4 * tone), 3, _sr); _fA = 30;
+                longest = Map(decay, 0.15, 0.7);
+                _aA = 1; _kA = K(longest);
+                _gain = 2.9;
+                break;
+
             default: // shaker
                 _f1.Set(1, 4500 + 4500 * tone, 0.7, _sr);
                 _atk = Math.Max(1, (int)((0.002 + 0.010 * (1 - snap)) * _sr));
@@ -346,6 +409,68 @@ public sealed class DrumVoice
                 _phA += _fA / _sr;
                 s = Math.Sin(tau * _phA) * _aA + _cA;
                 _aA *= _kA; _cA *= _cK;
+                break;
+            }
+            case 12: case 13:
+            {
+                double m = 1 + _pAmt * _pe;
+                _pe *= _pK;
+                _phA += _fA * m / _sr; _phB += _fB * m / _sr;
+                s = Math.Sin(tau * _phA) * _aA + Math.Sin(tau * _phB) * _aB + _f1.Run(Noise()) * _nA;
+                _aA *= _kA; _aB *= _kB; _nA *= _nK;
+                break;
+            }
+            case 14:
+            {
+                double m = 0;
+                for (int i = 0; i < 6; i++) m += Square(ref _mPh[i], _mInc[i]);
+                m = m / 6 + Noise() * _noiseMix * 0.5;
+                double w = 0.6 + 0.4 * Math.Sin(tau * _fA * _t / _sr);
+                s = _f1.Run(_f2.Run(m)) * (_aA + _aB * w);
+                _aA *= _kA; _aB *= _kB;
+                break;
+            }
+            case 15:
+            {
+                _phA += _fA / _sr; _phB += _fB / _sr; _mPh[0] += _mInc[0];
+                s = Math.Sin(tau * _phA) * _aA + Math.Sin(tau * _phB) * _aB + Math.Sin(tau * _mPh[0]) * _nA + _cA;
+                _aA *= _kA; _aB *= _kB; _nA *= _nK; _cA *= _cK;
+                break;
+            }
+            case 16:
+            {
+                double tr = Math.Sin(tau * _fB * _t / _sr);
+                _phA += _fA * (1 + _pAmt * tr) / _sr;
+                double env = _t < _atk ? (double)_t / _atk : _t < _atk + _gap ? 1 : _aA;
+                if (_t >= _atk + _gap) _aA *= _kA;
+                s = (Math.Sin(tau * _phA) * (0.8 + 0.2 * tr) + _f1.Run(Noise()) * _nA * 4) * env;
+                break;
+            }
+            case 17:
+            {
+                double env = _t < _atk ? (double)_t / _atk : _t < _atk + _gap ? 1 : _aA;
+                if (_t >= _atk + _gap) _aA *= _kA;
+                double ph = _fA * _t / _sr;
+                ph -= Math.Floor(ph);
+                double rat = (1 - ph) * (1 - ph);
+                s = _f1.Run(Noise()) * rat * env;
+                break;
+            }
+            case 18:
+            {
+                _phA += _fA * (1 + _pAmt * (1 - _pe)) / _sr;
+                _pe *= _pK;
+                double x = Math.Sin(tau * _phA) + 0.4 * Math.Sin(2 * tau * _phA);
+                s = Math.Tanh(1.5 * x) * 0.8 * (_t < _atk ? (double)_t / _atk : 1) * _aA;
+                _aA *= _kA;
+                break;
+            }
+            case 19:
+            {
+                _phA += _fA * (0.6 + 0.4 * _aA) / _sr;
+                double ph = _phA - Math.Floor(_phA), rat = (1 - ph) * (1 - ph) * (1 - ph);
+                s = _f1.Run(Noise()) * rat * _aA;
+                _aA *= _kA;
                 break;
             }
             default:

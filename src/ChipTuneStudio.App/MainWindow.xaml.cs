@@ -55,6 +55,8 @@ public partial class MainWindow : Window
 
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         InitEditor();          // editor shortcuts first: step record only gets the keys they leave
+        InitDrums();
+        RegisterArrangeCommands();
         PreviewKeyDown += RecordKeyDown;
         InitSynthUi();
         Loaded += (_, _) =>
@@ -99,6 +101,9 @@ public partial class MainWindow : Window
         StatusText.Text = "";
         if (_overlayKind == "mix") CloseOverlay(); // it showed the previous song
         Roll.Marker = 0; Roll.LoopFrom = Roll.LoopTo = 0;
+        ResetDrumState();
+        RefreshArrange();
+        RollScroll.ScrollToHorizontalOffset(0); // a new song starts at bar 1
         UpdatePlayTip();
         Commit("load " + song.Name, load: true);
     }
@@ -148,6 +153,8 @@ public partial class MainWindow : Window
             ShowStatus("PLAYBACK FAILED", true);
             throw;
         }
+        try { PreparePlayback(song); } catch { }
+        _playArgs = (fromStep, toStep, loopOverride);
         var con = Console;
         bool loop = loopOverride ?? Song.Loop;
         LoopBox.IsChecked = Song.Loop;
@@ -171,7 +178,7 @@ public partial class MainWindow : Window
                 MessageBox.Show(this, ex.Message, "ChipTune Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            Playhead.Height = Roll.Height;
+            Playhead.Height = DrumsVisible ? Drums.Height : Roll.Height;
             Playhead.Visibility = Visibility.Visible;
             PlayButton.Content = "▶ REPLAY";
             _timer.Start();
@@ -234,82 +241,18 @@ public partial class MainWindow : Window
             Playhead.Height = Roll.Height;
             RefreshSynthUi();
             RefreshEditor();
+            RefreshArrange();
         }
         finally { _updating = false; }
-    }
-
-    void RebuildChannels()
-    {
-        ChannelPanel.Children.Clear();
-        _channelRows.Clear();
-        _channelCounts.Clear();
-        _channelCursors.Clear();
-        for (int i = 0; i < Song.Channels.Count; i++)
-        {
-            int index = i;
-            var ch = Song.Channels[i];
-            var color = PianoRoll.ChannelColors[i % PianoRoll.ChannelColors.Length];
-
-            var cursor = new PixelText { Text = "▶", Foreground = (Brush)FindResource("Gold"), Margin = new Thickness(0, 0, 5, 0) };
-            var name = new PixelText { Text = ch.Name, Foreground = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left };
-            var mute = new CheckBox { Content = "MUTE", IsChecked = ch.Muted, Margin = new Thickness(6, 0, 0, 0) };
-            mute.Click += (_, _) => { ch.Muted = mute.IsChecked == true; _dirty = true; _handEdited = true; UpdateTitle(); Roll.InvalidateVisual(); Commit(ch.Muted ? "mute " + ch.Name : "unmute " + ch.Name); };
-            var head = new DockPanel();
-            DockPanel.SetDock(mute, Dock.Right);
-            DockPanel.SetDock(cursor, Dock.Left);
-            head.Children.Add(mute);
-            int poly = i < Console.Channels.Length ? Console.Channels[i].Polyphony : 1;
-            if (poly > 1)
-            {
-                var badge = new PixelText { Text = "POLY " + poly, Foreground = (Brush)FindResource("Sky"), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Polyphonic track: up to {poly} notes at once (chords)" };
-                DockPanel.SetDock(badge, Dock.Right);
-                head.Children.Add(badge);
-            }
-            head.Children.Add(cursor);
-            head.Children.Add(name);
-
-            var instrument = new ComboBox { ItemsSource = Song.Instruments, SelectedItem = Song.FindInstrument(ch.Instrument), Margin = new Thickness(0, 5, 0, 0) };
-            instrument.SelectionChanged += (_, _) =>
-            {
-                if (_updating || instrument.SelectedItem is not Instrument ins) return;
-                ch.Instrument = ins.Id; _dirty = true; _handEdited = true; UpdateTitle();
-                Commit("change instrument of " + ch.Name);
-            };
-            var volLabel = new PixelText { Text = "VOL", Foreground = (Brush)FindResource("Sky"), Margin = new Thickness(0, 0, 6, 0) };
-            var volume = new Slider { Minimum = 0, Maximum = ch.Volume > 1 ? Math.Max(2, Math.Ceiling(ch.Volume)) : 1, Value = double.IsFinite(ch.Volume) ? ch.Volume : 1, Width = 96, ToolTip = ch.Volume > 1 ? "Channel volume (this track is boosted above 1, so the gauge has a wider range)" : "Channel volume", VerticalAlignment = VerticalAlignment.Center };
-            volume.ValueChanged += (_, _) => { if (_updating) return; ch.Volume = volume.Value; MarkEdited("change volume of " + ch.Name); };
-            var count = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xC4, 0xF8)), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
-            var second = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
-            DockPanel.SetDock(volLabel, Dock.Left);
-            DockPanel.SetDock(volume, Dock.Left);
-            second.Children.Add(volLabel);
-            second.Children.Add(volume);
-            second.Children.Add(count);
-
-            var stack = new StackPanel();
-            stack.Children.Add(head);
-            stack.Children.Add(instrument);
-            stack.Children.Add(second);
-            AddSynthRows(stack, ch);
-            var row = new Border
-            {
-                Child = stack, Padding = new Thickness(7, 7, 7, 8), Margin = new Thickness(0, 0, 4, 5), CornerRadius = new CornerRadius(3),
-                BorderBrush = new SolidColorBrush(color), BorderThickness = new Thickness(4, 0, 0, 0), Cursor = Cursors.Hand,
-            };
-            row.PreviewMouseLeftButtonDown += (_, _) => SelectChannel(index);
-            _channelRows.Add(row);
-            _channelCounts.Add(count);
-            _channelCursors.Add(cursor);
-            ChannelPanel.Children.Add(row);
-        }
-        UpdateCounts();
-        HighlightChannel();
     }
 
     void UpdateCounts()
     {
         for (int i = 0; i < _channelCounts.Count && i < Song.Channels.Count; i++)
-            _channelCounts[i].Text = $"{Song.Channels[i].Notes.Count} notes";
+        {
+            var ch = Song.Channels[i];
+            _channelCounts[i].Text = $"{ch.Notes.Count} notes";
+        }
     }
 
     void HighlightChannel()
@@ -332,20 +275,23 @@ public partial class MainWindow : Window
         HighlightChannel();
         RefreshAutomationStrip();
         UpdateHint();
+        OnChannelSelected();
     }
 
     void UpdatePlayhead()
     {
         if (_audio.CurrentStep is not { } step) { StopPlayback(); return; }
-        double x = Roll.XOf(step), left = RollScroll.HorizontalOffset;
+        bool drums = DrumsVisible;
+        double gutter = drums ? DrumGrid.Gutter : PianoRoll.Gutter;
+        double x = drums ? Drums.XOf(step) : Roll.XOf(step), left = RollScroll.HorizontalOffset;
         // follow the playhead, but never pull the view away from under a drag
-        if (!Roll.IsDragging && (x < left + PianoRoll.Gutter || x > left + RollScroll.ViewportWidth - 40))
+        if (!Roll.IsDragging && !Drums.IsDragging && (x < left + gutter || x > left + RollScroll.ViewportWidth - 40))
         {
-            RollScroll.ScrollToHorizontalOffset(Math.Max(0, x - PianoRoll.Gutter - 60));
-            left = Math.Max(0, x - PianoRoll.Gutter - 60);
+            RollScroll.ScrollToHorizontalOffset(Math.Max(0, x - gutter - 60));
+            left = Math.Max(0, x - gutter - 60);
         }
         Playhead.Margin = new Thickness(x, 0, 0, 0);
-        Playhead.Visibility = x < left + PianoRoll.Gutter - 1 ? Visibility.Hidden : Visibility.Visible; // not across the keyboard column
+        Playhead.Visibility = x < left + gutter - 1 ? Visibility.Hidden : Visibility.Visible; // not across the keyboard column
     }
 
     // ------------------------------------------------------------------ helpers
@@ -512,30 +458,15 @@ public partial class MainWindow : Window
     static readonly Brush DimBrush = new SolidColorBrush(Color.FromRgb(0x90, 0x9C, 0xD8));
     static readonly Brush OkBrush = new SolidColorBrush(Color.FromRgb(0x7C, 0xF0, 0x9C));
 
-    void RollTab_Click(object sender, RoutedEventArgs e) => ShowView(false);
+    void RollTab_Click(object sender, RoutedEventArgs e) { SetNoteView("roll"); ShowView(false); }
     void ScriptTab_Click(object sender, RoutedEventArgs e) => ShowView(true);
-
-    /// <summary>
-    /// In a narrow window the SCRIPT view would be left with a ~300 px wide editor, so the instrument panel
-    /// steps aside while a script is being edited (it returns in the PIANO ROLL view or when the window is widened).
-    /// </summary>
-    void UpdateResponsiveLayout()
-    {
-        const double narrow = 1180;
-        InstrumentPanel.Visibility = _scriptVisible && ActualWidth < narrow ? Visibility.Collapsed : Visibility.Visible;
-        LayoutOverlay();
-    }
 
     public void ShowView(bool script)
     {
         _scriptVisible = script;
         ScriptView.Visibility = script ? Visibility.Visible : Visibility.Collapsed;
         RollView.Visibility = script ? Visibility.Collapsed : Visibility.Visible;
-        var gold = (Brush)FindResource("Gold");
-        RollTab.Foreground = script ? Brushes.White : gold;
-        ScriptTab.Foreground = script ? gold : Brushes.White;
-        RollTab.Opacity = script ? 0.7 : 1;
-        ScriptTab.Opacity = script ? 1 : 0.7;
+        ApplyNoteView();
         UpdateResponsiveLayout();
         if (script)
         {
@@ -810,9 +741,9 @@ public partial class MainWindow : Window
         if (SelectedInstrument is not { } ins) return;
         StopPlayback();
         int pitch = ins.DefaultNote ?? 60;
-        if (ins.DefaultNote == null && _selectedChannel < Console.Channels.Length)
+        if (ins.DefaultNote == null && _selectedChannel < Console.ChannelCount(Song))
         {
-            var spec = Console.Channels[_selectedChannel];
+            var spec = Console.SpecOf(Song, _selectedChannel);
             while (pitch < spec.MinNote) pitch += 12;
             while (pitch > spec.MaxNote) pitch -= 12;
         }
@@ -822,8 +753,12 @@ public partial class MainWindow : Window
     void InstrumentUse_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedInstrument is not { } ins) return;
-        Song.Channels[_selectedChannel].Instrument = ins.Id;
-        SongEdited();
+        var ch = Song.Channels[_selectedChannel];
+        if (ch.Instrument == ins.Id) { ShowStatus($"{ch.Name.ToUpperInvariant()} ALREADY PLAYS {ins.Name.ToUpperInvariant()}"); return; }
+        ch.Instrument = ins.Id;
+        SongEdited($"use {ins.Name} on {ch.Name}");
+        bool fits = _selectedChannel >= Console.ChannelCount(Song) || Midi.KindOk(ins.For, Console.SpecOf(Song, _selectedChannel).Kind);
+        ShowStatus(fits ? $"{ch.Name.ToUpperInvariant()} NOW PLAYS {ins.Name.ToUpperInvariant()}" : $"{ins.Name.ToUpperInvariant()} IS MADE FOR '{ins.For}' CHANNELS - IT MAY BE SILENT ON {ch.Name.ToUpperInvariant()}", !fits);
     }
 
     void CopyClaudeCode_Click(object sender, RoutedEventArgs e) =>

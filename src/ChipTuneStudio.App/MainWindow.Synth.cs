@@ -136,7 +136,7 @@ public partial class MainWindow
         AutoStrip.SelectedChannel = _selectedChannel;
         AutoStrip.Offset = RollScroll.HorizontalOffset;
         AutoStrip.StepW = Roll.StepW;
-        AutoStrip.Visibility = AutomationStrip.LanesOf(Song, _selectedChannel).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AutoStrip.Visibility = !DrumsVisible && AutomationStrip.LanesOf(Song, _selectedChannel).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         AutoStrip.InvalidateVisual();
     }
 
@@ -163,10 +163,11 @@ public partial class MainWindow
             b.ToolTip = f == "ALL" ? $"Show all {n} instruments" : $"Show only the {n} {f} instruments";
         }
 
-        int keep = SelectedInstrument?.Id ?? _selectedInstrumentId;
+        int keep = _selectedInstrumentId != 0 && Song.FindInstrument(_selectedInstrumentId) != null ? _selectedInstrumentId : SelectedInstrument?.Id ?? 0;
+        _usedCache = null;
         bool synth = Console.SupportsSynthFeatures;
         var items = Song.Instruments
-            .Where(i => _family == "ALL" || StudioTools.Family(i).ToUpperInvariant() == _family)
+            .Where(i => (_family == "ALL" || StudioTools.Family(i).ToUpperInvariant() == _family) && InstrumentShown(i))
             .Select(i => new InstrumentItem(i, synth ? StudioTools.Family(i) : i.For)).ToList();
         bool was = _updating;
         _updating = true;

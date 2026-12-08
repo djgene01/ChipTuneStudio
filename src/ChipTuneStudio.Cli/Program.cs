@@ -178,7 +178,7 @@ public static partial class Program
                 volume = c.Volume,
                 pan = c.Pan,
                 muted = c.Muted,
-                polyphony = i < con.Channels.Length ? con.Channels[i].Polyphony : 1,
+                polyphony = i < con.ChannelCount(song) ? con.SpecOf(song, i).Polyphony : 1,
                 notes = c.Notes.Count,
                 maxSimultaneousNotes = MaxOverlap(c),
             }),

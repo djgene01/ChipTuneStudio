@@ -206,7 +206,7 @@ public static partial class Renderer
         {
             var ch = song.Channels[c];
             if (ch.Muted) continue;
-            var spec = con.Channels[c];
+            var spec = con.SpecOf(song, c);
             float[] L = bufL[c], R = bufR[c] ?? L;
             bool canPan = spec.FixedPan == null && con.Stereo;
             double fixedPan = spec.FixedPan ?? 0;

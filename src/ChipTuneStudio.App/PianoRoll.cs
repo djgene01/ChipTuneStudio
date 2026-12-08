@@ -112,7 +112,7 @@ public sealed class PianoRoll : FrameworkElement
     /// <summary>The song's console: polyphony and note range of each channel.</summary>
     public ConsoleTemplate? Console { get; set; }
 
-    ChannelSpec? Spec => Console != null && SelectedChannel >= 0 && SelectedChannel < Console.Channels.Length ? Console.Channels[SelectedChannel] : null;
+    ChannelSpec? Spec => Console != null && Song != null && SelectedChannel >= 0 && SelectedChannel < Console.ChannelCount(Song) ? Console.SpecOf(Song, SelectedChannel) : null;
     public int Polyphony => Math.Max(1, Spec?.Polyphony ?? 1);
     Channel? Current => Song != null && SelectedChannel >= 0 && SelectedChannel < Song.Channels.Count ? Song.Channels[SelectedChannel] : null;
 
@@ -671,6 +671,7 @@ public sealed class PianoRoll : FrameworkElement
                 // the note keeps NOTE LEN until the mouse leaves the step it was put on; from then on the drag sets the length
                 if (step != _downStep) _lengthDrag = true;
                 int lenNow = _lengthDrag ? Math.Max(1, step - _dragNote!.Step + 1) : Math.Max(1, DefaultLength);
+                lenNow = Math.Min(lenNow, Math.Max(1, Song.LengthSteps - _dragNote!.Step));
                 if (lenNow != _dragNote!.Length) { _dragNote.Length = lenNow; InvalidateVisual(); }
                 break;
             }
@@ -680,7 +681,7 @@ public sealed class PianoRoll : FrameworkElement
                 bool any = false;
                 foreach (var (n, _, _, l) in _origin)
                 {
-                    int len = Math.Max(1, l + delta);
+                    int len = Math.Min(Math.Max(1, l + delta), Math.Max(1, Song.LengthSteps - n.Step));
                     if (len != n.Length) { n.Length = len; any = true; }
                 }
                 if (any) { _changed = true; InvalidateVisual(); }

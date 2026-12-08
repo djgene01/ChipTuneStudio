@@ -36,12 +36,15 @@
                     <Button Content="SAVE AS" Click="SaveAs_Click" ToolTip="Save the project under a new name"/>
                     <Button x:Name="ExportButton" Content="EXPORT" Click="Export_Click" ToolTip="Render the song to a WAV or MP3 file"/>
                     <Button x:Name="FxButton" Content="FX" Click="Fx_Click" ToolTip="Song effects: reverb, delay, chorus, compressor, limiter"/>
+                    <Button x:Name="MixerButton" Content="MIXER" Click="Mixer_Click" ToolTip="Mixer: volume, pan, mute, solo, effect sends and level meters of every channel (F4)"/>
                     <Button x:Name="MixButton" Content="MIX" Click="Mix_Click" ToolTip="Analyse the mix: loudness (LUFS), peak, clipping, spectrum and track levels"/>
                     <Rectangle Width="2" Fill="#50FFFFFF" Margin="8,3"/>
-                    <Button x:Name="PlayButton" Content="▶ PLAY" Click="Play_Click" MinWidth="96" Style="{StaticResource GreenButton}"/>
-                    <Button Content="■ STOP" Click="Stop_Click" Style="{StaticResource RedButton}" ToolTip="Stop (Space)"/>
-                    <CheckBox x:Name="LoopBox" Content="LOOP" Click="Settings_Changed" ToolTip="Repeat the whole song when it is played (a loop range dragged on the ruler always repeats)"/>
-                    <CheckBox x:Name="EchoBox" Content="ECHO" Click="Settings_Changed" ToolTip="Echo unit (consoles that have one: SNES, Chip Studio)"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PlayButton" Content="▶ PLAY" Click="Play_Click" MinWidth="96" Style="{StaticResource GreenButton}"/>
+                        <Button Content="■ STOP" Click="Stop_Click" Style="{StaticResource RedButton}" ToolTip="Stop (Space)"/>
+                        <CheckBox x:Name="LoopBox" Content="LOOP" Click="Settings_Changed" ToolTip="Repeat the whole song when it is played (a loop range dragged on the ruler always repeats)"/>
+                        <CheckBox x:Name="EchoBox" Content="ECHO" Click="Settings_Changed" ToolTip="Echo unit (consoles that have one: SNES, Chip Studio)"/>
+                    </StackPanel>
                     <Rectangle Width="2" Fill="#50FFFFFF" Margin="8,3"/>
                     <!-- each label stays glued to its box when the toolbar wraps -->
                     <StackPanel Orientation="Horizontal">
@@ -78,90 +81,141 @@
             </DockPanel>
         </ContentControl>
 
+        <Grid x:Name="MainGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftCol" Width="300" MinWidth="210"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*" MinWidth="300"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition x:Name="RightCol" Width="330" MinWidth="250"/>
+        </Grid.ColumnDefinitions>
         <!-- channels ("party") -->
-        <ContentControl DockPanel.Dock="Left" Width="300" Style="{StaticResource GameWindow}">
+        <ContentControl x:Name="ChannelsPanel" Grid.Column="0" Style="{StaticResource GameWindow}">
             <DockPanel>
                 <local:PixelText DockPanel.Dock="Top" x:Name="EraText" Style="{StaticResource Header}" HorizontalAlignment="Left"/>
                 <TextBlock DockPanel.Dock="Top" x:Name="ChipText" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="78" Margin="2,0,2,8" Foreground="#D8E0FF" VerticalAlignment="Top"/>
                 <Rectangle DockPanel.Dock="Top" Height="2" Fill="#50FFFFFF" Margin="0,0,0,8"/>
-                <local:PixelText DockPanel.Dock="Top" Text="CHANNELS" Style="{StaticResource Header}" HorizontalAlignment="Left"/>
+                <DockPanel DockPanel.Dock="Top">
+                    <local:PixelText x:Name="SoloTag" DockPanel.Dock="Right" Text="SOLO ON" Foreground="{StaticResource Gold}" Visibility="Collapsed" Margin="0,0,4,0" ToolTip="Some channels are soloed: only they are heard when playing. Exports and the saved song are not affected. Click to clear" Cursor="Hand" MouseLeftButtonDown="SoloTag_Click"/>
+                    <local:PixelText Text="CHANNELS" Style="{StaticResource Header}" HorizontalAlignment="Left"/>
+                </DockPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="ChannelPanel"/>
                 </ScrollViewer>
             </DockPanel>
         </ContentControl>
 
+        <GridSplitter x:Name="LeftSplit" Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" ResizeBehavior="PreviousAndNext" Focusable="False" ToolTip="Drag to resize the channel list (F2 hides it)" DragCompleted="Split_DragCompleted"/>
+        <GridSplitter x:Name="RightSplit" Grid.Column="3" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" ResizeBehavior="PreviousAndNext" Focusable="False" ToolTip="Drag to resize the instrument panel (F3 hides it)" DragCompleted="Split_DragCompleted"/>
         <!-- instruments ("items") -->
-        <ContentControl x:Name="InstrumentPanel" DockPanel.Dock="Right" Width="330" Style="{StaticResource GameWindow}">
+        <ContentControl x:Name="InstrumentPanel" Grid.Column="4" Style="{StaticResource GameWindow}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="5*" MinHeight="44"/>
+                    <RowDefinition Height="3*" MinHeight="60"/>
+                    <RowDefinition Height="5"/>
+                    <RowDefinition Height="7*" MinHeight="60"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="IMPORT" Click="Import_Click" Margin="0,0,0,4" Padding="5,3,4,2" ToolTip="Import instruments: a WAV sample (.wav), SoundFont presets (.sf2) or Yamaha DX7 voices (.syx)"/>
-                    <local:PixelText Text="INSTRUMENTS" Style="{StaticResource Header}" HorizontalAlignment="Left"/>
-                </DockPanel>
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="IMPORT" Click="Import_Click" Margin="0,0,0,4" Padding="5,3,4,2" ToolTip="Import instruments: a WAV sample (.wav), SoundFont presets (.sf2) or Yamaha DX7 voices (.syx)"/>
+                        <local:PixelText Text="INSTRUMENTS" Style="{StaticResource Header}" HorizontalAlignment="Left"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,4">
+                        <Button x:Name="UsedButton" DockPanel.Dock="Right" Content="USED" Click="InstrumentUsed_Click" Margin="3,0,0,0" Padding="5,3,4,2" ToolTip="Show only the instruments this song uses"/>
+                        <Grid>
+                            <TextBox x:Name="InstrumentSearch" TextChanged="InstrumentSearch_Changed" PreviewKeyDown="InstrumentSearch_KeyDown" ToolTip="Type to search the instruments by name or family (Esc clears; Down moves into the list)"/>
+                            <TextBlock x:Name="InstrumentSearchHint" Text="search…" Foreground="#8090D0" Margin="7,0,0,0" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                        </Grid>
+                    </DockPanel>
+                </StackPanel>
                 <DockPanel Grid.Row="1">
                     <WrapPanel x:Name="FamilyBar" DockPanel.Dock="Top" Margin="0,0,0,4" Visibility="Collapsed"/>
-                    <ListBox x:Name="InstrumentList" SelectionChanged="Instrument_Selected"/>
+                    <ListBox x:Name="InstrumentList" SelectionChanged="Instrument_Selected" MouseDoubleClick="InstrumentList_DoubleClick"/>
                 </DockPanel>
-                <StackPanel Grid.Row="2">
-                    <StackPanel x:Name="MachinePanel" Margin="2,10,2,0" Visibility="Collapsed"/>
-                    <local:PixelText Text="PARAMETERS (JSON)" Style="{StaticResource Header}" HorizontalAlignment="Left" Margin="2,10,2,6"/>
-                </StackPanel>
-                <TextBox x:Name="InstrumentJson" Grid.Row="3" Margin="0" AcceptsReturn="True" AcceptsTab="True" FontSize="12"
-                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
-                <WrapPanel Grid.Row="4" Margin="-2,6,-2,-2">
-                    <Button Content="APPLY" Padding="4,4,3,3" Margin="1,2" Click="InstrumentApply_Click" ToolTip="Apply the edited JSON to the selected instrument"/>
-                    <Button Content="COPY" Padding="4,4,3,3" Margin="1,2" Click="InstrumentDuplicate_Click" ToolTip="Duplicate the selected instrument"/>
-                    <Button Content="♪ TEST" Padding="4,4,3,3" Margin="1,2" Click="InstrumentAudition_Click" ToolTip="Play the instrument on the selected channel"/>
+                <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" ResizeDirection="Rows" Cursor="SizeNS" Focusable="False"/>
+                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel x:Name="MachinePanel" Margin="2,2,6,0"/>
+                </ScrollViewer>
+                <DockPanel x:Name="JsonPanel" Grid.Row="4" Visibility="Collapsed" Height="190" Margin="0,6,0,0">
+                    <local:PixelText DockPanel.Dock="Top" Text="PARAMETERS (JSON)" Style="{StaticResource Header}" HorizontalAlignment="Left" Margin="2,0,2,5"/>
+                    <TextBox x:Name="InstrumentJson" Margin="0" AcceptsReturn="True" AcceptsTab="True" FontSize="12"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                </DockPanel>
+                <WrapPanel Grid.Row="5" Margin="-2,6,-2,-2">
+                    <Button Content="♪ TEST" Padding="6,4,5,3" Margin="1,2" Click="InstrumentAudition_Click" Style="{StaticResource GreenButton}" ToolTip="Hear the selected instrument (also: double-click it in the list, or click the piano keys at the left of the roll)"/>
                     <Button Content="EQUIP" Padding="4,4,3,3" Margin="1,2" Click="InstrumentUse_Click" ToolTip="Make this the selected channel's instrument"/>
+                    <Button Content="NEW" Padding="4,4,3,3" Margin="1,2" Click="InstrumentNew_Click" ToolTip="New instrument (a copy of the selected channel's standard sound to start from)"/>
+                    <Button Content="COPY" Padding="4,4,3,3" Margin="1,2" Click="InstrumentDuplicate_Click" ToolTip="Duplicate the selected instrument"/>
+                    <Button Content="DELETE" Padding="4,4,3,3" Margin="1,2" Click="InstrumentDelete_Click" ToolTip="Delete the selected instrument (asks first when the song uses it)"/>
+                    <Button x:Name="JsonButton" Content="JSON" Padding="4,4,3,3" Margin="1,2" Click="InstrumentJsonToggle_Click" ToolTip="Advanced: show / hide every parameter of the instrument as editable JSON"/>
+                    <Button x:Name="ApplyButton" Content="APPLY" Padding="4,4,3,3" Margin="1,2" Click="InstrumentApply_Click" Visibility="Collapsed" ToolTip="Apply the edited JSON to the selected instrument"/>
                 </WrapPanel>
             </Grid>
         </ContentControl>
 
         <!-- centre ("stage"): piano roll and script views -->
-        <ContentControl Style="{StaticResource GameWindow}" Padding="3">
+        <ContentControl Grid.Column="2" Style="{StaticResource GameWindow}" Padding="3">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,2">
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                        <Button x:Name="RollTab" Content="PIANO ROLL" Click="RollTab_Click" ToolTip="Edit notes with the mouse and keyboard (F1 lists the shortcuts)"/>
+                        <Button x:Name="LeftToggle" Content="◀" Click="LeftToggle_Click" Padding="5,3,4,2" ToolTip="Hide / show the channel list (F2)"/>
+                        <Button x:Name="RollTab" Content="ROLL" Click="RollTab_Click" ToolTip="Edit notes with the mouse and keyboard (F1 lists the shortcuts)"/>
+                        <Button x:Name="DrumTab" Content="DRUMS" Click="DrumTab_Click" ToolTip="Step sequencer for drums: one row per drum sound, click the cells (D switches between piano roll and drum grid)"/>
                         <Button x:Name="ScriptTab" Content="SCRIPT" Click="ScriptTab_Click" ToolTip="The Python script that generates this song"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="MidiInButton" Content="MIDI IN" Click="MidiIn_Click" ToolTip="Connect a MIDI keyboard: keys play the selected channel's instrument; with REC on they are written into the piano roll"/>
-                        <Button x:Name="RecButton" Content="REC" Click="Rec_Click" ToolTip="Step record: each key (or chord) played on the MIDI keyboard is written at the cursor, which then moves on by NOTE LEN. Click the roll or use the arrow keys to move the cursor; Backspace steps back"/>
+                        <Button x:Name="UndoButton" Content="UNDO" Click="Undo_Click"/>
+                        <Button x:Name="RedoButton" Content="REDO" Click="Redo_Click"/>
+                        <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        <Button Content="?" Click="Help_Click" ToolTip="All keyboard and mouse shortcuts (F1)"/>
+                        <Button x:Name="RightToggle" Content="▶" Click="RightToggle_Click" Padding="5,3,4,2" ToolTip="Hide / show the instrument panel (F3)"/>
                     </StackPanel>
                     <local:PixelText x:Name="StatusText" Foreground="{StaticResource Sky}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,6,0" ClipToBounds="True"/>
                 </DockPanel>
                 <Grid>
                     <DockPanel x:Name="RollView">
                     <WrapPanel x:Name="EditBar" DockPanel.Dock="Top" Margin="0,0,0,2">
-                        <Button x:Name="UndoButton" Content="UNDO" Click="Undo_Click" Padding="5,3,4,2" Margin="1,2"/>
-                        <Button x:Name="RedoButton" Content="REDO" Click="Redo_Click" Padding="5,3,4,2" Margin="1,2"/>
-                        <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        <StackPanel x:Name="ToolGroup" Orientation="Horizontal">
                         <Button x:Name="DrawButton" Content="DRAW" Click="Tool_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Draw tool (B or 1): click adds a note, dragging right sets its length. Notes can be moved, resized and copied in every tool"/>
                         <Button x:Name="SelectButton" Content="SELECT" Click="Tool_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Select tool (V or 2): drag a box around notes; Shift adds to the selection. In the draw tool, Shift+drag does the same"/>
                         <Button x:Name="EraseButton" Content="ERASE" Click="Tool_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Erase tool (E or 3): click or drag over notes to delete them. In the other tools: double-click a note, or select and press Del"/>
                         <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
-                        <Button Content="−" Click="ZoomOut_Click" Padding="6,3,5,2" Margin="1,2" ToolTip="Zoom out (Ctrl −, or Ctrl+mouse wheel)"/>
+                        </StackPanel>
+                        <StackPanel x:Name="DrumGroup" Orientation="Horizontal" Visibility="Collapsed">
+                            <StackPanel x:Name="KitGroup" Orientation="Horizontal" ToolTip="Drum kit of this channel: the classic drums or one of the drum machines. Switching moves the hits to the same drums of the other kit">
+                                <local:PixelText Text="KIT" Style="{StaticResource Label}" Margin="2,0,3,0"/>
+                                <ComboBox x:Name="KitBox" Width="92" SelectionChanged="Kit_Changed"/>
+                            </StackPanel>
+                            <Button Content="+ ROW" Click="DrumAddRow_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Add a row for another drum sound (or any instrument) to the grid"/>
+                            <Button Content="DUP BAR" Click="DrumDupBar_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Copy this channel's hits of the bar at the marker into the next bar (Ctrl+B) - press again to keep going"/>
+                            <Button Content="CLEAR BAR" Click="DrumClearBar_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Remove this channel's hits of the bar at the marker"/>
+                            <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        </StackPanel>
+                        <Button Content="-" Click="ZoomOut_Click" Padding="6,3,5,2" Margin="1,2" ToolTip="Zoom out (Ctrl −, or Ctrl+mouse wheel)"/>
                         <Button Content="+" Click="ZoomIn_Click" Padding="6,3,5,2" Margin="1,2" ToolTip="Zoom in (Ctrl +, or Ctrl+mouse wheel)"/>
                         <Button Content="FIT" Click="ZoomFit_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Fit the whole song in the window (F). Ctrl+0 = normal zoom"/>
                         <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        <StackPanel x:Name="RollOptionGroup" Orientation="Horizontal">
                         <Button x:Name="GhostButton" Content="GHOST" Click="Ghost_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Show the notes of the other channels faintly behind this one (G)"/>
                         <Button x:Name="HearButton" Content="HEAR" Click="Hear_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Play a note when it is added or moved to another pitch (H)"/>
                         <Button x:Name="VelButton" Content="VOL" Click="Vel_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Show the note volume lane under the roll: drag in it to set how loud each note is"/>
                         <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
-                        <StackPanel Orientation="Horizontal" ToolTip="Scale highlight: tints the rows that belong to a key, the root note in gold. A visual guide only - it changes no notes">
-                            <local:PixelText Text="KEY" Style="{StaticResource Label}" Margin="2,0,3,0"/>
-                            <ComboBox x:Name="ScaleRootBox" Width="50" SelectionChanged="Scale_Changed"/>
-                            <ComboBox x:Name="ScaleModeBox" Width="104" SelectionChanged="Scale_Changed" IsEnabled="False"/>
                         </StackPanel>
-                        <Button Content="?" Click="Help_Click" Padding="6,3,5,2" Margin="5,2,1,2" ToolTip="All keyboard and mouse shortcuts (F1)"/>
+                        <StackPanel x:Name="RollKeyGroup" Orientation="Horizontal" ToolTip="Scale highlight: tints the rows that belong to a key, the root note in gold. A visual guide only - it changes no notes">
+                            <local:PixelText Text="KEY" Style="{StaticResource Label}" Margin="2,0,3,0"/>
+                            <ComboBox x:Name="ScaleRootBox" Width="48" SelectionChanged="Scale_Changed"/>
+                            <ComboBox x:Name="ScaleModeBox" Width="98" SelectionChanged="Scale_Changed" IsEnabled="False"/>
+                            <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        </StackPanel>
+                        <StackPanel x:Name="RollMidiGroup" Orientation="Horizontal">
+                        <Button x:Name="MidiInButton" Content="MIDI IN" Click="MidiIn_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Connect a MIDI keyboard: keys play the selected channel's instrument; with REC on they are written into the piano roll"/>
+                        <Button x:Name="RecButton" Content="REC" Click="Rec_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Step record: each key (or chord) played on the MIDI keyboard is written at the cursor, which then moves on by NOTE LEN. Click the roll or use the arrow keys to move the cursor; Backspace steps back"/>
+                        <Rectangle Width="2" Fill="#50FFFFFF" Margin="5,4"/>
+                        </StackPanel>
+                        <Button x:Name="BarsButton" Content="BARS ▾" Click="Bars_Click" Padding="5,3,4,2" Margin="1,2" ToolTip="Arrange the song: copy, duplicate, insert and delete bars on all channels, copy a channel, transpose, change the song length. Works on the loop range (drag on the ruler), or on the bar at the marker"/>
                     </WrapPanel>
                     <TextBlock x:Name="HintText" DockPanel.Dock="Bottom" FontSize="11" Foreground="#B8C4F8" Margin="4,3,4,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                     <local:AutomationStrip x:Name="AutoStrip" DockPanel.Dock="Bottom" Height="44" Visibility="Collapsed" ToolTip="Automation lanes of the selected channel (and of the song) - read only; edit them with Claude or a script"/>
@@ -169,10 +223,22 @@
                     <ScrollViewer x:Name="RollScroll" HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Visible" Background="#060620" ScrollChanged="RollScroll_ScrollChanged">
                         <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
                             <local:PianoRoll x:Name="Roll"/>
+                            <local:DrumGrid x:Name="Drums" Visibility="Collapsed"/>
                             <Rectangle x:Name="Playhead" Width="3" Fill="{StaticResource Gold}" HorizontalAlignment="Left" IsHitTestVisible="False" Visibility="Collapsed"/>
                         </Grid>
                     </ScrollViewer>
                     </DockPanel>
+                    <Border x:Name="GuidePanel" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#D0080830" BorderBrush="{StaticResource FieldBorder}" BorderThickness="2" Padding="16,12" Margin="60,40,20,20">
+                        <StackPanel>
+                            <local:PixelText Text="AN EMPTY SONG - HERE IS HOW TO START" Foreground="{StaticResource Gold}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                            <TextBlock Foreground="#D8E0FF" FontSize="13" LineHeight="20" TextWrapping="Wrap" MaxWidth="430">
+                                <Run Foreground="#78E0F8" FontWeight="Bold">1</Run> Pick a channel in the list on the left.<LineBreak/>
+                                <Run Foreground="#78E0F8" FontWeight="Bold">2</Run> Choose its instrument (♪ TEST plays it, EQUIP uses the one picked on the right).<LineBreak/>
+                                <Run Foreground="#78E0F8" FontWeight="Bold">3</Run> Click in the grid to draw notes - drag right for longer ones. For drums open the DRUM GRID.<LineBreak/>
+                                <Run Foreground="#78E0F8" FontWeight="Bold">Space</Run> plays · <Run Foreground="#78E0F8" FontWeight="Bold">Ctrl+Z</Run> undoes · <Run Foreground="#78E0F8" FontWeight="Bold">F1</Run> lists every shortcut · EXAMPLE loads a finished song to study.
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
                     <Grid x:Name="ScriptView" Visibility="Collapsed">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -203,6 +269,7 @@
                 </Grid>
             </DockPanel>
         </ContentControl>
+        </Grid>
     </DockPanel>
 
     <!-- floating menu window for the FX and MIX panels (over the stage, below the command menu) -->

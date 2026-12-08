@@ -184,6 +184,8 @@ public sealed class MidiPartReport
     public int Dropped { get; set; }
     /// <summary>Notes moved by octaves into the channel's range.</summary>
     public int Shifted { get; set; }
+    /// <summary>Number of MIDI tracks merged into this part (every track of MIDI channel 10 forms one drum part).</summary>
+    public int MergedTracks { get; set; } = 1;
     public string? Note { get; set; }
 }
 
@@ -199,6 +201,8 @@ public sealed class MidiImportReport
     public int NotesImported { get; set; }
     public int NotesDropped { get; set; }
     public int NotesShifted { get; set; }
+    /// <summary>Tracks the importer added beyond the console's own channels (studio console).</summary>
+    public int TracksAdded { get; set; }
     public List<MidiPartReport> Parts { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
 
@@ -237,6 +241,29 @@ public static class Midi
         56 => "cowbell", 75 or 76 or 77 => "clave", _ => null,
     };
 
+    /// <summary>Kit piece a console without the General MIDI percussion set uses for a key (null = nothing close).</summary>
+    static string? NearestPieceOfGmNote(int note) => PieceOfGmNote(note) ?? note switch
+    {
+        60 or 62 or 63 or 65 => "tom_hi", 61 or 64 or 66 or 86 or 87 => "tom_low", 67 or 68 => "cowbell", 58 or 83 => "shaker",
+        31 or 32 or 33 or 85 or 27 => "clave", 28 => "clap", 80 or 81 or 84 or 34 => "ride", _ => null,
+    };
+
+    /// <summary>Name of the studio console's instrument for a General MIDI percussion key that the kits do not cover (null = a kit piece).</summary>
+    public static string? GmPercussionName(int note) => note switch
+    {
+        27 or 31 or 32 or 33 => "GM Sticks", 29 => "GM Guiro Short", 30 => "GM Guiro Long", 34 => "GM Triangle Mute",
+        52 => "GM China", 53 => "GM Ride Bell", 54 => "GM Tambourine", 55 => "GM Splash", 56 => "808 Cowbell", 57 => "GM Crash 2", 58 => "GM Vibraslap",
+        59 => "GM Ride 2", 60 => "GM Bongo Hi", 61 => "GM Bongo Low", 62 => "GM Conga Mute", 63 => "GM Conga Hi", 64 => "GM Conga Low",
+        65 => "GM Timbale Hi", 66 => "GM Timbale Low", 67 => "GM Agogo Hi", 68 => "GM Agogo Low", 69 => "GM Cabasa", 70 or 82 => "GM Maracas",
+        71 => "GM Whistle Short", 72 => "GM Whistle Long", 73 => "GM Guiro Short", 74 => "GM Guiro Long", 75 => "GM Claves",
+        76 => "GM Wood Block Hi", 77 => "GM Wood Block Low", 78 => "GM Cuica Mute", 79 => "GM Cuica Open", 80 => "GM Triangle Mute",
+        81 => "GM Triangle Open", 83 => "GM Jingle Bell", 84 => "GM Bell Tree", 85 => "GM Castanets", 86 => "GM Surdo Mute", 87 => "GM Surdo Open",
+        _ => null,
+    };
+
+    /// <summary>True for the General MIDI percussion instruments ("GM ..."): drums that belong to no kit; their default note is their General MIDI key.</summary>
+    public static bool IsGmPercussion(Instrument? i) => i is { Drum: not null, DefaultNote: not null } && i.Name.StartsWith("GM ", StringComparison.Ordinal);
+
     public static int GmNoteOfPiece(string piece) => Array.IndexOf(Pieces, piece) is >= 0 and var i ? PieceGm[i] : 37;
 
     static string Norm(string? s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
@@ -244,7 +271,7 @@ public static class Midi
     /// <summary>Kit piece an instrument is, judged by its drum patch or its name; "tom" = a tom without low / mid / hi; null = not a drum.</summary>
     public static string? PieceOf(Instrument? i)
     {
-        if (i == null) return null;
+        if (i == null || IsGmPercussion(i)) return null;
         string n = Norm(i.Name);
         if (i.Drum is { } d)
         {
@@ -417,7 +444,7 @@ public static class Midi
             if (ch?.Notes == null) continue;
             var notes = ch.Notes.Where(n => n != null && n.Length > 0 && n.Step >= 0 && n.Step < song.LengthSteps).ToList();
             if (notes.Count == 0) continue;
-            var spec = c < con.Channels.Length ? con.Channels[c] : null;
+            var spec = c < con.MaxChannels ? con.SpecOf(song, c) : null;
             var channelInst = song.FindInstrument(ch.Instrument);
             int midiCh = nextChannel;
             nextChannel = (nextChannel + 1) % 16;
@@ -430,7 +457,8 @@ public static class Midi
                 var inst = n.Instrument is int id ? song.FindInstrument(id) ?? channelInst : channelInst;
                 string? piece = PieceOf(inst);
                 int outCh = midiCh, pitch = Math.Clamp(n.Pitch, 0, 127);
-                if (piece != null)
+                if (IsGmPercussion(inst)) { outCh = 9; pitch = Math.Clamp(inst!.DefaultNote ?? 75, 0, 127); drums++; }
+                else if (piece != null)
                 {
                     if (piece == "tom")
                     {
@@ -489,6 +517,7 @@ public static class Midi
     sealed class Part
     {
         public int Track, Channel;
+        public HashSet<int> Tracks = new();
         public List<MidiNote> Notes = new();
         public MidiPartReport Report = new();
     }
@@ -576,9 +605,12 @@ public static class Midi
     /// <summary>
     /// Build a new song for a console from a MIDI file. Timing: the first tempo sets the bpm and note positions follow the
     /// file's ticks (later tempo changes are not followed); notes are quantised to steps. MIDI channel 10 becomes the
-    /// console's drums (General MIDI keys -> kit pieces), the other (track, channel) parts go to the console's channels,
-    /// busiest part first, with an instrument chosen from the General MIDI program. A part with more notes at once than
-    /// its channel can play keeps its highest notes; notes outside a channel's range are moved by octaves.
+    /// console's drums - all its tracks together are one part (General MIDI keys -> kit pieces, and on the studio console
+    /// the General MIDI percussion set for everything the kits lack) - the other (track, channel) parts go to the console's
+    /// channels, busiest part first, with an instrument chosen from the General MIDI program. The studio console adds
+    /// tracks (up to 32) and raises a track's voices (up to 32) as the file needs; on the other consoles a part with more
+    /// notes at once than its channel can play keeps its highest notes, and parts beyond the channel count are left out.
+    /// Notes outside a channel's range are moved by octaves.
     /// </summary>
     public static Song Import(MidiFile f, MidiImportOptions? options, out MidiImportReport report)
     {
@@ -612,31 +644,60 @@ public static class Midi
         foreach (var ch in song.Channels) ch.Notes.Clear();
         bool velocities = con.SupportsSynthFeatures;
 
-        // ---- parts
-        var parts = new Dictionary<(int, int), Part>();
+        // ---- parts: every track of MIDI channel 10 is ONE drum part; a melodic part is a (track, channel), and tracks that
+        // continue the same channel with the same program under the same (or no) name join the part that started it
+        var parts = new List<Part>();
+        var partOf = new Dictionary<(int, int), Part>();
+        Part? drumPart = null;
         foreach (var n in f.Notes)
         {
             if (options.Tracks != null && !options.Tracks.Contains(n.Track + 1)) continue;
             if (options.Channels != null && !options.Channels.Contains(n.Channel + 1)) continue;
-            if (!parts.TryGetValue((n.Track, n.Channel), out var p))
+            if (!partOf.TryGetValue((n.Track, n.Channel), out var p))
             {
-                parts[(n.Track, n.Channel)] = p = new Part { Track = n.Track, Channel = n.Channel };
-                p.Report.Track = n.Track + 1;
-                p.Report.TrackName = n.Track < f.TrackNames.Count ? f.TrackNames[n.Track] : "";
-                p.Report.MidiChannel = n.Channel + 1;
-                p.Report.Program = n.Channel == 9 ? null : f.Programs.TryGetValue((n.Track, n.Channel), out int pr) ? pr : 0;
+                string name = n.Track < f.TrackNames.Count ? f.TrackNames[n.Track] : "";
+                if (n.Channel == 9) p = drumPart;
+                else
+                {
+                    int program = f.Programs.TryGetValue((n.Track, n.Channel), out int pr) ? pr : 0;
+                    p = parts.FirstOrDefault(x => x.Channel == n.Channel && x.Report.Program == program &&
+                                                  (name.Length == 0 || x.Report.TrackName.Equals(name, StringComparison.OrdinalIgnoreCase)));
+                }
+                if (p == null)
+                {
+                    p = new Part { Track = n.Track, Channel = n.Channel };
+                    p.Report.Track = n.Track + 1;
+                    p.Report.TrackName = name;
+                    p.Report.MidiChannel = n.Channel + 1;
+                    p.Report.Program = n.Channel == 9 ? null : f.Programs.TryGetValue((n.Track, n.Channel), out int pr2) ? pr2 : 0;
+                    parts.Add(p);
+                    if (n.Channel == 9) drumPart = p;
+                }
+                p.Tracks.Add(n.Track);
+                partOf[(n.Track, n.Channel)] = p;
             }
             p.Notes.Add(n);
         }
-        foreach (var p in parts.Values) p.Report.Notes = p.Notes.Count;
-        var ordered = parts.Values.OrderByDescending(p => p.Notes.Count).ThenBy(p => p.Track).ThenBy(p => p.Channel).ToList();
-        rep.Parts = parts.Values.OrderBy(p => p.Track).ThenBy(p => p.Channel).Select(p => p.Report).ToList();
+        foreach (var p in parts)
+        {
+            p.Report.Notes = p.Notes.Count;
+            p.Report.MergedTracks = p.Tracks.Count;
+            if (p.Channel == 9 && p.Tracks.Count > 1) p.Report.TrackName = $"drums ({p.Tracks.Count} tracks)";
+        }
+        var ordered = parts.OrderByDescending(p => p.Notes.Count).ThenBy(p => p.Track).ThenBy(p => p.Channel).ToList();
+        rep.Parts = parts.OrderBy(p => p.Track).ThenBy(p => p.Channel).Select(p => p.Report).ToList();
         if (parts.Count == 0) rep.Warnings.Add(f.Notes.Count == 0 ? "the file contains no notes" : "the tracks / channels filter matches no notes");
 
-        var used = new bool[con.Channels.Length];
-        var perChannel = new List<Note>[con.Channels.Length];
-        for (int i = 0; i < perChannel.Length; i++) perChannel[i] = new List<Note>();
-        int beyond = 0;
+        bool flexible = con.FlexibleChannels;
+        var used = new List<bool>();
+        var perChannel = new List<List<Note>>();
+        var drumChannel = new HashSet<int>();
+        void Grow() { while (used.Count < song.Channels.Count) { used.Add(false); perChannel.Add(new List<Note>()); } }
+        Grow();
+        ChannelSpec Spec(int ci) => con.SpecOf(song, ci);
+        // notes a channel may start on one step: its polyphony, or - where the importer can raise it - the console's limit
+        int Limit(int ci) => flexible ? ConsoleTemplate.MaxPolyphony : Math.Max(1, Spec(ci).Polyphony);
+        int beyond = 0, doubled = 0;
 
         // ---- drums (MIDI channel 10)
         var drumParts = ordered.Where(p => p.Channel == 9).ToList();
@@ -650,30 +711,68 @@ public static class Midi
             }
             else
             {
+                // the General MIDI percussion set (hand percussion, extra cymbals) lives on the percussion channel where there is one
+                int percChannel = Array.FindIndex(con.Channels, c => c.Role.StartsWith("perc", StringComparison.OrdinalIgnoreCase));
+                if (percChannel < 0) percChannel = kitMap.TryGetValue("hat", out var hatPiece) ? hatPiece.ChannelIndex : kitMap.Values.First().ChannelIndex;
+                var resolved = new Dictionary<int, (KitPiece? Piece, int Prio)>();
+                var folded = new SortedSet<int>();
+                (KitPiece? Piece, int Prio) Resolve(int key)
+                {
+                    if (resolved.TryGetValue(key, out var got)) return got;
+                    int k = key;
+                    while (k > 87) k -= 12;
+                    while (k < 27) k += 12;
+                    if (k != key) folded.Add(key);
+                    KitPiece? kp = null;
+                    int prio = Pieces.Length;
+                    // a key that IS a kit piece (shaker 70, cowbell 56, ...) plays the kit's own instrument when the kit has one
+                    string? own = PieceOfGmNote(k);
+                    bool kitHasIt = own != null && k == GmNoteOfPiece(own) && kitMap.TryGetValue(own, out var native) && PieceOf(native.Inst) == own;
+                    if (!kitHasIt && GmPercussionName(k) is { } name && song.FindInstrument(name) is { } gm && KindOk(gm.For, Spec(percChannel).Kind))
+                        kp = new KitPiece(gm, percChannel, Math.Clamp(gm.DefaultNote ?? k, Spec(percChannel).MinNote, Spec(percChannel).MaxNote));
+                    else if (NearestPieceOfGmNote(k) is { } piece && kitMap.TryGetValue(piece, out var kitPiece))
+                    {
+                        kp = kitPiece; prio = Array.IndexOf(Pieces, piece);
+                        // the second tom of each General MIDI pair sounds two semitones higher
+                        if (k is 43 or 47 or 50 && Spec(kp.ChannelIndex).Polyphony > 1 && kp.Pitch + 2 <= Spec(kp.ChannelIndex).MaxNote) kp = kp with { Pitch = kp.Pitch + 2 };
+                    }
+                    return resolved[key] = (kp, prio);
+                }
+
                 // (step, priority, piece) per console channel; a monophonic drum channel keeps the highest-priority piece of a step
                 var hits = new Dictionary<int, List<(int Step, int Prio, KitPiece Piece, int Vel, Part From)>>();
                 var unknown = new SortedSet<int>();
                 foreach (var p in drumParts)
                     foreach (var n in p.Notes)
                     {
-                        string? piece = PieceOfGmNote(n.Pitch);
-                        if (piece == null || !kitMap.TryGetValue(piece, out var kp)) { p.Report.Dropped++; unknown.Add(n.Pitch); continue; }
+                        var (kp, prio) = Resolve(n.Pitch);
+                        if (kp == null) { p.Report.Dropped++; unknown.Add(n.Pitch); continue; }
                         int step = Step(n.Tick);
                         if (step >= maxSteps) { p.Report.Dropped++; beyond++; continue; }
                         if (!hits.TryGetValue(kp.ChannelIndex, out var list)) hits[kp.ChannelIndex] = list = new();
-                        list.Add((step, Array.IndexOf(Pieces, piece), kp, n.Velocity, p));
+                        list.Add((step, prio, kp, n.Velocity, p));
                     }
                 if (unknown.Count > 0) rep.Warnings.Add($"drum keys without an equivalent on this console were left out: {string.Join(", ", unknown)}");
+                if (folded.Count > 0) rep.Warnings.Add($"drum keys outside the General MIDI percussion range (27..87) were played with the sounds an octave away: {string.Join(", ", folded)}");
                 foreach (var (ci, list) in hits)
                 {
-                    used[ci] = true;
-                    int poly = Math.Max(1, con.Channels[ci].Polyphony);
-                    var sorted = list.OrderBy(h => h.Step).ThenBy(h => h.Prio).ToList();
+                    used[ci] = true; drumChannel.Add(ci);
+                    int poly = Limit(ci);
+                    var sorted = list.OrderBy(h => h.Step).ThenBy(h => h.Prio).ThenByDescending(h => h.Vel).ToList();
                     var kept = new List<(int Step, int Prio, KitPiece Piece, int Vel, Part From)>();
+                    int at = 0;       // index in kept where the current step starts
                     foreach (var h in sorted)
                     {
-                        bool clash = poly == 1 ? kept.Count > 0 && kept[^1].Step == h.Step
-                            : kept.Count(k => k.Step == h.Step) >= poly || kept.Any(k => k.Step == h.Step && ReferenceEquals(k.Piece.Inst, h.Piece.Inst) && k.Piece.Pitch == h.Piece.Pitch);
+                        if (kept.Count > 0 && kept[^1].Step != h.Step) at = kept.Count;
+                        if (poly > 1)
+                        {
+                            bool same = false;
+                            for (int k = at; k < kept.Count; k++)
+                                if (ReferenceEquals(kept[k].Piece.Inst, h.Piece.Inst) && kept[k].Piece.Pitch == h.Piece.Pitch) { same = true; break; }
+                            // two keys that are the same sound on this console, struck together: one hit (the louder one came first)
+                            if (same) { h.From.Report.Imported++; doubled++; continue; }
+                        }
+                        bool clash = poly == 1 ? kept.Count > at : kept.Count - at >= poly;
                         if (clash) { h.From.Report.Dropped++; continue; }
                         kept.Add(h);
                     }
@@ -689,12 +788,14 @@ public static class Midi
                 }
                 foreach (var p in drumParts)
                 {
-                    var names = hits.Keys.OrderBy(i => i).Select(i => con.Channels[i].Name);
+                    var names = hits.Keys.OrderBy(i => i).Select(i => Spec(i).Name);
                     p.Report.Channel = p.Report.Imported > 0 ? string.Join(" + ", names) : null;
                     p.Report.Instrument = p.Report.Imported > 0 ? (kit == "default" ? "drum kit" : kit + " kit") : null;
+                    if (Limit(hits.Keys.FirstOrDefault()) == 1 && p.Report.Dropped > 0) p.Report.Note = "one-voice drum channel: one hit per step was kept";
                 }
             }
         }
+        bool hasDrums = drumChannel.Count > 0;
 
         // ---- melodic parts: busiest first
         foreach (var p in ordered.Where(p => p.Channel != 9))
@@ -703,13 +804,14 @@ public static class Midi
             var sortedPitches = p.Notes.Select(n => n.Pitch).OrderBy(x => x).ToList();
             int median = sortedPitches[sortedPitches.Count / 2];
             if (family != 4 && median < 43) family = 4; // very low parts are bass lines whatever the program says
+            int wanted = family == 4 && program / 8 != 4 ? 33 : program;
 
             int target = -1;
             Instrument? inst = null;
             bool Try(int ci)
             {
-                if (ci < 0 || ci >= con.Channels.Length || used[ci]) return false;
-                var i = InstrumentFor(song, con.Channels[ci], family == 4 && program / 8 != 4 ? 33 : program);
+                if (ci < 0 || ci >= con.ChannelCount(song) || used[ci]) return false;
+                var i = InstrumentFor(song, Spec(ci), wanted);
                 if (i == null) return false;
                 target = ci; inst = i;
                 return true;
@@ -724,9 +826,24 @@ public static class Midi
                         if (con.Channels[ci].Role.Equals(role, StringComparison.OrdinalIgnoreCase)) placed = Try(ci);
                     if (placed) break;
                 }
+            // the studio console adds a track for the part rather than squeezing it onto a channel made for something else
+            if (!placed && flexible && song.Channels.Count < con.MaxChannels)
+            {
+                string label = p.Report.TrackName.Trim();
+                if (label.Length == 0) label = char.ToUpperInvariant(Families[family][0]) + Families[family][1..];
+                if (label.Length > 24) label = label[..24].TrimEnd();
+                string unique = label;
+                for (int k = 2; song.Channels.Any(c => c.Name.Equals(unique, StringComparison.OrdinalIgnoreCase)); k++) unique = $"{label} {k}";
+                song.Channels.Add(new Channel { Name = unique, Role = FamilyRoles[family][0], Instrument = song.Instruments.FirstOrDefault()?.Id ?? 1 });
+                Grow();
+                placed = Try(song.Channels.Count - 1);
+                if (placed) rep.TracksAdded++;
+                else { song.Channels.RemoveAt(song.Channels.Count - 1); used.RemoveAt(used.Count - 1); perChannel.RemoveAt(perChannel.Count - 1); }
+            }
             for (int ci = 0; ci < con.Channels.Length && !placed; ci++)
                 if (!IsDrumRole(con.Channels[ci])) placed = Try(ci);
-            for (int ci = 0; ci < con.Channels.Length && !placed; ci++) placed = Try(ci);
+            for (int ci = 0; ci < con.Channels.Length && !placed; ci++)
+                if (!hasDrums || !flexible) placed = Try(ci);
             if (!placed)
             {
                 p.Report.Dropped = p.Notes.Count;
@@ -734,7 +851,7 @@ public static class Midi
                 continue;
             }
             used[target] = true;
-            var spec = con.Channels[target];
+            var spec = Spec(target);
             song.Channels[target].Instrument = inst!.Id;
             p.Report.Channel = spec.Name;
             p.Report.Instrument = inst.Name;
@@ -746,7 +863,7 @@ public static class Midi
                 int outside = sortedPitches.Count(x => x + 12 * k < spec.MinNote || x + 12 * k > spec.MaxNote);
                 if (outside < bestOut) { bestOut = outside; bestK = k; }
             }
-            int poly = Math.Max(1, spec.Polyphony);
+            int poly = Limit(target);
             var byStep = new SortedDictionary<int, List<Note>>();
             foreach (var n in p.Notes)
             {
@@ -764,7 +881,18 @@ public static class Midi
                 var note = new Note { Step = step, Length = Math.Min(len, maxSteps - step), Pitch = pitch, Volume = Math.Clamp((int)Math.Round(n.Velocity * 15 / 127.0), 1, 15) };
                 if (velocities) note.Velocity = n.Velocity;
                 if (!byStep.TryGetValue(step, out var at)) byStep[step] = at = new List<Note>();
-                if (at.Any(x => x.Pitch == pitch)) { p.Report.Dropped++; continue; }
+                if (at.FirstOrDefault(x => x.Pitch == pitch) is { } twin)
+                {
+                    // the same key twice on one step (merged tracks, or two notes folded onto one pitch): one note, the longer and louder
+                    if (pitch == n.Pitch && poly > 1)
+                    {
+                        twin.Length = Math.Max(twin.Length, note.Length); twin.Volume = Math.Max(twin.Volume, note.Volume);
+                        if (velocities) twin.Velocity = Math.Max(twin.Velocity ?? 0, n.Velocity);
+                        p.Report.Imported++; doubled++;
+                    }
+                    else p.Report.Dropped++;
+                    continue;
+                }
                 at.Add(note);
             }
             var result = perChannel[target];
@@ -794,32 +922,67 @@ public static class Midi
 
         int skipped = rep.Parts.Count(x => x.Channel == null);
         if (skipped > 0)
-            rep.Warnings.Add($"{skipped} of {rep.Parts.Count} parts did not fit on console '{con.Id}' ({con.Channels.Length} channels) and were left out: " +
+            rep.Warnings.Add($"{skipped} of {rep.Parts.Count} parts did not fit on console '{con.Id}' ({con.MaxChannels} channels) and were left out: " +
                              string.Join(", ", rep.Parts.Where(x => x.Channel == null).Take(8).Select(x => $"track {x.Track}{(x.TrackName.Length > 0 ? $" '{x.TrackName}'" : "")} ch {x.MidiChannel} ({x.Notes} notes)")));
         if (beyond > 0) rep.Warnings.Add($"{beyond} notes lie beyond the longest song the studio holds ({maxSteps} steps) and were left out");
+        if (doubled > 0) rep.Warnings.Add($"{doubled} notes doubled another note of the same sound on the same step and were merged into it");
 
         int last = 0;
-        for (int ci = 0; ci < perChannel.Length; ci++)
+        double stepSeconds = 60.0 / Math.Max(1, song.Bpm) / spb;
+        var raised = new List<string>();
+        for (int ci = 0; ci < perChannel.Count; ci++)
         {
             var list = perChannel[ci];
             list.Sort((a, b) => a.Step != b.Step ? a.Step.CompareTo(b.Step) : a.Pitch.CompareTo(b.Pitch));
             if (list.Count > maxNotesPerChannel)
             {
-                rep.Warnings.Add($"channel '{con.Channels[ci].Name}' got {list.Count} notes; only the first {maxNotesPerChannel} were kept");
+                rep.Warnings.Add($"channel '{Spec(ci).Name}' got {list.Count} notes; only the first {maxNotesPerChannel} were kept");
                 list.RemoveRange(maxNotesPerChannel, list.Count - maxNotesPerChannel);
             }
             foreach (var n in list) last = Math.Max(last, n.End);
             song.Channels[ci].Notes.AddRange(list);
+            if (flexible && list.Count > 0)
+            {
+                // voices the track needs: the most notes sounding at once, counting the time a note rings on after its end
+                int ring = (int)Math.Ceiling((drumChannel.Contains(ci) ? 0.45 : 0.25) / stepSeconds);
+                int need = MaxOverlap(list, ring);
+                if (need > Spec(ci).Polyphony)
+                {
+                    song.Channels[ci].Polyphony = Math.Min(ConsoleTemplate.MaxPolyphony, need);
+                    raised.Add($"{Spec(ci).Name} {song.Channels[ci].Polyphony}");
+                }
+            }
         }
+        if (raised.Count > 0) rep.Warnings.Add("voices per track were raised where the music needs more than the usual 8: " + string.Join(", ", raised));
         int bar = spb * 4;
         if (f.TimeSignature is { } ts && spb * 4 * ts.Numerator % ts.Denominator == 0) bar = Math.Max(1, spb * 4 * ts.Numerator / ts.Denominator);
         song.LengthSteps = Math.Clamp((Math.Max(1, last) + bar - 1) / bar * bar, bar, maxSteps);
         if (con.HasEcho) song.EchoEnabled = false;
+        // a full arrangement at full level overdrives the output: turn the tracks down and let the look-ahead limiter catch the peaks
+        int sounding = song.Channels.Count(c => c.Notes.Count > 0);
+        if (flexible && sounding >= 8)
+        {
+            double level = sounding >= 16 ? 0.55 : sounding >= 12 ? 0.65 : 0.75;
+            foreach (var c in song.Channels) if (c.Notes.Count > 0) c.Volume = level;
+            song.Fx = new SongFx { Limiter = new LimiterSettings() };
+            rep.Warnings.Add($"{sounding} tracks play: their volume was set to {level.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} and the song's limiter switched on so the mix does not distort (change both in the MIXER / FX panel)");
+        }
 
         rep.Bpm = song.Bpm; rep.StepsPerBeat = spb; rep.LengthSteps = song.LengthSteps;
         rep.NotesImported = rep.Parts.Sum(x => x.Imported);
         rep.NotesDropped = rep.Parts.Sum(x => x.Dropped);
         rep.NotesShifted = rep.Parts.Sum(x => x.Shifted);
         return song;
+    }
+
+    /// <summary>Most notes sounding at once when every note rings <paramref name="ring"/> steps past its end.</summary>
+    public static int MaxOverlap(IReadOnlyList<Note> notes, int ring)
+    {
+        var ev = new List<(int At, int Delta)>(notes.Count * 2);
+        foreach (var n in notes) { ev.Add((n.Step, 1)); ev.Add((n.End + Math.Max(0, ring), -1)); }
+        ev.Sort((a, b) => a.At != b.At ? a.At.CompareTo(b.At) : a.Delta.CompareTo(b.Delta));
+        int now = 0, max = 0;
+        foreach (var (_, d) in ev) { now += d; if (now > max) max = now; }
+        return max;
     }
 }

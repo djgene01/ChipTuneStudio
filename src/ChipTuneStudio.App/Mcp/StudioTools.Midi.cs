@@ -36,6 +36,7 @@ public sealed partial class StudioTools
             o["channel"] = p.Channel; o["instrument"] = p.Instrument; o["imported"] = p.Imported;
             if (p.Dropped > 0) o["dropped"] = p.Dropped;
             if (p.Shifted > 0) o["octaveShifted"] = p.Shifted;
+            if (p.MergedTracks > 1) o["mergedTracks"] = p.MergedTracks;
             if (p.Note != null) o["note"] = p.Note;
             parts.Add(o);
         }
@@ -43,7 +44,7 @@ public sealed partial class StudioTools
         {
             ["console"] = r.Console, ["midiFormat"] = r.Format, ["ticksPerQuarter"] = r.Ppq, ["bpm"] = r.Bpm, ["stepsPerBeat"] = r.StepsPerBeat, ["lengthSteps"] = r.LengthSteps,
             ["notesInFile"] = r.NotesInFile, ["notesImported"] = r.NotesImported, ["notesDropped"] = r.NotesDropped, ["notesOctaveShifted"] = r.NotesShifted,
-            ["parts"] = parts, ["warnings"] = new JsonArray(r.Warnings.Select(w => (JsonNode?)w).ToArray()),
+            ["tracksAdded"] = r.TracksAdded, ["parts"] = parts, ["warnings"] = new JsonArray(r.Warnings.Select(w => (JsonNode?)w).ToArray()),
         };
     }
 
@@ -106,9 +107,9 @@ public sealed partial class StudioTools
             "Open a Standard MIDI File (.mid, format 0 or 1) the user has on disk as a NEW song, replacing the current one (save first if it matters). 'console' chooses the sound chip (default \"studio\", the polyphonic one, which fits most files; " +
             "any id of list_consoles works). What happens: the first tempo sets the bpm (later tempo changes are not followed - reported in 'warnings'); note times are quantised to steps, with stepsPerBeat chosen automatically " +
             "(4, or 6 / 8 / 12 / 16 / 24 when the file has triplets or finer notes) unless given; MIDI channel 10 becomes the console's drums (General MIDI drum keys -> kick, snare, hats, toms, crash, ride ...; " +
-            "on the studio console 'kit' picks \"default\", \"808\" or \"909\"); every other (track, channel) part goes to one console channel, busiest part first, with an instrument chosen from its General MIDI program " +
+            "on the studio console 'kit' picks \"default\", \"808\" or \"909\"); all tracks of channel 10 together are ONE drum part (files that put every drum on its own track are fine), and on the studio console every General MIDI percussion key 27..87 has a sound (the 'GM ...' instruments cover congas, bongos, timbales, agogo, tambourine, triangle, guiro, cuica and the extra cymbals; keys outside that range are played an octave away and reported); every other (track, channel) part goes to one console channel, busiest part first, with an instrument chosen from its General MIDI program " +
             "(piano -> a piano / keys sound, bass -> a bass, strings -> strings / pad, and so on - change them afterwards with set_channel). " +
-            "A console has a fixed number of channels: parts that do not fit are left out and listed. On monophonic chips a part that plays chords keeps only its top line ('dropped' counts the rest); " +
+            "The studio console adds tracks for parts beyond its 12 channels (up to 32 in all, named after the MIDI tracks) and raises a track's polyphony (up to 32) where the music needs it, so a full General MIDI arrangement normally imports without dropped notes ('tracksAdded' and a warning say what was raised). The classic consoles have a fixed number of channels: parts that do not fit are left out and listed. On monophonic chips a part that plays chords keeps only its top line ('dropped' counts the rest); " +
             "notes outside a channel's range are moved by octaves ('octaveShifted'). Use 'tracks' (1-based track numbers) or 'channels' (MIDI channels 1..16) to import only some parts - e.g. to choose which parts get a small chip's channels. " +
             "Not imported: controllers (volume, pan, pitch bend), program changes in mid-song, lyrics. Returns the report (per part: where it went, instrument, imported / dropped counts) and the new song's overview. " +
             "A relative path is looked up in the workspace folder (Documents\\ChipTune Studio). Example: {\"path\":\"C:\\\\Music\\\\theme.mid\",\"console\":\"nes\",\"channels\":[1,2,3,10]}.",

@@ -399,6 +399,50 @@ public static partial class Consoles
         yield return Dm("909 Ride", "ride", "909", 51, snap: 0.5);
     }
 
+    /// <summary>
+    /// General MIDI percussion that the kits do not cover: hand percussion, extra cymbals and effects, synthesised with
+    /// the drum-machine voice. Each has its General MIDI key as default note, so a MIDI drum part maps onto them directly.
+    /// </summary>
+    static IEnumerable<Instrument> GmPercussionSet()
+    {
+        yield return Dm("GM China", "crash", "808", 52, tune: -4, decay: 0.45, snap: 0.6, tone: 0.3);
+        yield return Dm("GM Ride Bell", "ride", "909", 53, tune: 5, decay: 0.35, tone: 0.8, snap: 0);
+        yield return Dm("GM Tambourine", "tambourine", "808", 54);
+        yield return Dm("GM Splash", "crash", "808", 55, tune: 6, decay: 0.2, snap: 0.4);
+        yield return Dm("GM Crash 2", "crash", "808", 57, tune: 2, snap: 0.4);
+        yield return Dm("GM Vibraslap", "vibraslap", "808", 58);
+        yield return Dm("GM Ride 2", "ride", "909", 59, tune: 2, snap: 0.4);
+        yield return Dm("GM Bongo Hi", "conga", "808", 60, tune: 12, decay: 0.3, snap: 0.6);
+        yield return Dm("GM Bongo Low", "conga", "808", 61, tune: 7, decay: 0.35, snap: 0.5);
+        yield return Dm("GM Conga Mute", "conga", "808", 62, tune: 5, decay: 0.15, snap: 0.8);
+        yield return Dm("GM Conga Hi", "conga", "808", 63, tune: 4, decay: 0.55, snap: 0.4);
+        yield return Dm("GM Conga Low", "conga", "808", 64, tune: -2, decay: 0.65, snap: 0.3);
+        yield return Dm("GM Timbale Hi", "timbale", "808", 65, tune: 3);
+        yield return Dm("GM Timbale Low", "timbale", "808", 66, tune: -4, decay: 0.6);
+        yield return Dm("GM Agogo Hi", "cowbell", "808", 67, tune: 14, decay: 0.45, tone: 0.7);
+        yield return Dm("GM Agogo Low", "cowbell", "808", 68, tune: 9, decay: 0.45, tone: 0.7);
+        yield return Dm("GM Cabasa", "shaker", "808", 69, decay: 0.7, tone: 0.3, snap: 0.3);
+        yield return Dm("GM Maracas", "shaker", "808", 70, decay: 0.35, tone: 0.7, snap: 0.7);
+        yield return Dm("GM Whistle Short", "whistle", "808", 71, decay: 0.2);
+        yield return Dm("GM Whistle Long", "whistle", "808", 72, tune: -1, decay: 0.85);
+        yield return Dm("GM Guiro Short", "guiro", "808", 73, decay: 0.2, snap: 0.7);
+        yield return Dm("GM Guiro Long", "guiro", "808", 74, decay: 0.85, snap: 0.4);
+        yield return Dm("GM Claves", "clave", "808", 75, decay: 0.6);
+        yield return Dm("GM Wood Block Hi", "clave", "808", 76, tune: -14, decay: 0.45, tone: 0.3);
+        yield return Dm("GM Wood Block Low", "clave", "808", 77, tune: -19, decay: 0.5, tone: 0.3);
+        yield return Dm("GM Cuica Mute", "cuica", "808", 78, tune: 4, decay: 0.3, snap: 0.2);
+        yield return Dm("GM Cuica Open", "cuica", "808", 79, decay: 0.7, snap: 0.8);
+        yield return Dm("GM Triangle Mute", "triangle", "808", 80, decay: 0.15, choke: 2);
+        yield return Dm("GM Triangle Open", "triangle", "808", 81, decay: 0.75, choke: 2);
+        yield return Dm("GM Sticks", "clave", "808", 31, tune: -7, decay: 0.2, tone: 0.8);
+        yield return Dm("GM Jingle Bell", "tambourine", "808", 83, tune: 5, decay: 0.8, snap: 0.2);
+        yield return Dm("GM Bell Tree", "triangle", "808", 84, tune: 7, decay: 0.85);
+        yield return Dm("GM Castanets", "clave", "808", 85, tune: -10, decay: 0.3, tone: 0.9);
+        yield return Dm("GM Surdo Mute", "tom", "808", 86, tune: -12, decay: 0.3, snap: 0.3);
+        yield return Dm("GM Surdo Open", "tom", "808", 87, tune: -12, decay: 0.8, snap: 0.3);
+        yield return Dm("GM Pedal Hat", "hat", "808", 44, decay: 0.2, tone: 0.3, snap: 0.3, choke: 1);
+    }
+
     /// <summary>Machine-readable description of the synth features (the "features" block of the catalog).</summary>
     static JsonObject FeaturesJson()
     {
@@ -408,13 +452,20 @@ public static partial class Consoles
         return new JsonObject
         {
             ["note"] = "Everything here is optional; a project that sets none of it renders exactly as before. 'studioOnly' features need a console with synthFeatures=true and are ignored elsewhere; 'anyConsole' features work on every console (not authentic to the hardware).",
-            ["studioOnly"] = Arr(new[] { "instrument.filter", "instrument.unison", "instrument.subLevel", "instrument.glideMs", "instrument.dx", "instrument.analog", "instrument.drum", "wave=supersaw", "note.velocity", "note.pan", "automation: cutoff, resonance, pitchBend" }),
-            ["anyConsole"] = Arr(new[] { "song.fx (reverb, delay, chorus, compressor, limiter)", "channel.reverbSend / delaySend / chorusSend", "channel.duck", "channel.eq", "automation: volume, pan, reverbSend, delaySend, chorusSend", "song.automation" }),
+            ["studioOnly"] = Arr(new[] { "instrument.filter", "instrument.distortion", "instrument.unison", "instrument.subLevel", "instrument.glideMs", "instrument.dx", "instrument.analog", "instrument.drum", "wave=supersaw", "note.velocity", "note.pan", "automation: cutoff, resonance, pitchBend" }),
+            ["anyConsole"] = Arr(new[] { "instrument.envelopeCurve (linear | exponential)", "song.fx (reverb, delay, chorus, compressor, limiter)", "channel.reverbSend / delaySend / chorusSend", "channel.duck", "channel.eq", "automation: volume, pan, reverbSend, delaySend, chorusSend", "song.automation" }),
             ["filter"] = new JsonObject
             {
                 ["types"] = Arr(SynthFeatures.FilterTypes),
                 ["fields"] = "type, cutoffHz 16..19800, resonance 0..1, envAmount -96..96 semitones, attackMs, decayMs, sustain 0..1, releaseMs, keyTrack 0..1, lfoRateHz 0..50, lfoDepth 0..48 semitones, drive 0..1, velocityAmount -96..96 semitones",
+                ["ladder"] = "Moog-style 24 dB/oct: drive saturates inside the resonance loop, resonance thins the bass like the analog circuit; it never self-oscillates",
             },
+            ["distortion"] = new JsonObject
+            {
+                ["types"] = Arr(SynthFeatures.DistortionTypes),
+                ["fields"] = "type, amount 0..1 (0 = shaper off), mix 0..1, crushBits 1..16 (0 = off), downsample 1..64 (1 = off). Runs after the filter and before the volume envelope.",
+            },
+            ["envelopeCurves"] = Arr(SynthFeatures.EnvelopeCurves),
             ["unison"] = "voices 1..7, detuneCents 0..100, spread 0..1; waves pulse / square / pulse25 / pulse12 / saw / triangle / sine / supersaw (supersaw without a unison block = 7 voices, 18 cents, spread 0.6)",
             ["dx"] = new JsonObject
             {

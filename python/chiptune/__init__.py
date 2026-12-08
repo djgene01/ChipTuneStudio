@@ -25,12 +25,13 @@ from .samples import load_sample, read_wav, write_wav
 from .studio import StudioError
 from .synth import (AUTOMATION_CURVES, DX_ALGORITHMS, DX_CARRIERS, DX_ENVELOPES, DX_FIELDS, DX_OPERATOR_FIELDS, FILTER_FIELDS,
                     FILTER_TYPES, FX_PRESETS, INSTRUMENT_FAMILIES, SONG_AUTOMATION, TRACK_AUTOMATION, Effects, dx_carriers,
-                    dx_op, dx_patch, analog_osc, ANALOG_WAVES, DRUM_TYPES, DRUM_STYLES)
+                    dx_op, dx_patch, analog_osc, ANALOG_WAVES, DRUM_TYPES, DRUM_STYLES, DISTORTION_FIELDS, DISTORTION_TYPES,
+                    ENVELOPE_CURVES)
 from .theory import (SCALES, Chord, Progression, Scale, chord, detect_chord, detect_key, fit_range, freq, interval,
                      invert, note, note_name, pc_name, pitch_class, progression, roman, scale, transpose, voice_lead,
                      voicing)
 
-__version__ = "1.6.0"
+__version__ = "1.9.0"
 
 __all__ = [
     # song model
@@ -44,7 +45,7 @@ __all__ = [
     # synth features / effects / automation
     "Effects", "dx_patch", "dx_op", "dx_carriers", "analog_osc", "ANALOG_WAVES", "DRUM_TYPES", "DRUM_STYLES", "DX_ALGORITHMS", "DX_CARRIERS", "DX_ENVELOPES", "DX_FIELDS",
     "DX_OPERATOR_FIELDS", "FILTER_FIELDS", "FILTER_TYPES", "FX_PRESETS", "INSTRUMENT_FAMILIES", "TRACK_AUTOMATION",
-    "SONG_AUTOMATION", "AUTOMATION_CURVES",
+    "SONG_AUTOMATION", "AUTOMATION_CURVES", "DISTORTION_FIELDS", "DISTORTION_TYPES", "ENVELOPE_CURVES",
     # catalog
     "consoles", "console", "features", "ConsoleInfo", "ChannelInfo",
     # studio bridge

@@ -67,6 +67,19 @@ public static partial class SongValidator
             f.Drive = Cl(f.Drive, 0, 1, 0, ref c);
             f.VelocityAmount = Cl(f.VelocityAmount, -96, 96, 0, ref c);
         }
+        if (ins.Distortion is { } d)
+        {
+            d.Type = Canonical(d.Type, SynthFeatures.DistortionTypes, "soft");
+            d.Amount = Cl(d.Amount, 0, 1, 0.5, ref c);
+            d.Mix = Cl(d.Mix, 0, 1, 1, ref c);
+            d.CrushBits = Cl(d.CrushBits, 0, 16, ref c);
+            d.Downsample = Cl(d.Downsample, 1, 64, ref c);
+        }
+        if (ins.EnvelopeCurve != null)
+        {
+            string ec = Canonical(ins.EnvelopeCurve, SynthFeatures.EnvelopeCurves, "linear");
+            ins.EnvelopeCurve = ec == "linear" ? null : ec;   // linear is the default and is not stored
+        }
         if (ins.Unison is { } u)
         {
             u.Voices = Cl(u.Voices, 1, 7, ref c);

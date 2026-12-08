@@ -119,7 +119,7 @@ public static class AudioExport
             throw new InvalidOperationException("MP3 export is not available on this PC: " + reason + " Export a WAV instead.");
 
         // The renderer keeps one buffer per channel plus the stereo mix in memory for the whole length.
-        long need = (Math.Min(song.Channels.Count, con.Channels.Length) + 2L) * (long)(estimate * Renderer.SampleRate) * sizeof(float);
+        long need = (con.ChannelCount(song) + 2L) * (long)(estimate * Renderer.SampleRate) * sizeof(float);
         long have = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
         if (have > 0 && need > have * 0.8)
             throw new InvalidOperationException(FormattableString.Invariant(
@@ -239,11 +239,11 @@ public static partial class SongValidator
         // channels: count and order must match the console
         song.Channels ??= new();
         song.Channels.RemoveAll(c => c == null);
-        if (song.Channels.Count > con.Channels.Length)
+        if (song.Channels.Count > con.MaxChannels)
         {
-            int extraNotes = song.Channels.Skip(con.Channels.Length).Sum(c => c.Notes?.Count ?? 0);
-            Warn($"the song has {song.Channels.Count} channels but {con.Name} has {con.Channels.Length}; the extra channels ({extraNotes} notes) were dropped");
-            song.Channels.RemoveRange(con.Channels.Length, song.Channels.Count - con.Channels.Length);
+            int extraNotes = song.Channels.Skip(con.MaxChannels).Sum(c => c.Notes?.Count ?? 0);
+            Warn($"the song has {song.Channels.Count} channels but {con.Name} allows {con.MaxChannels}; the extra channels ({extraNotes} notes) were dropped");
+            song.Channels.RemoveRange(con.MaxChannels, song.Channels.Count - con.MaxChannels);
         }
         else if (song.Channels.Count < con.Channels.Length)
         {
@@ -254,7 +254,13 @@ public static partial class SongValidator
         for (int c = 0; c < song.Channels.Count; c++)
         {
             var ch = song.Channels[c];
-            var spec = con.Channels[c];
+            if (ch.Polyphony is int cp)
+            {
+                if (!con.FlexibleChannels) { ch.Polyphony = null; Warn($"channel {c}: 'polyphony' only applies on the studio console and was removed"); }
+                else if (cp < 1 || cp > ConsoleTemplate.MaxPolyphony) { ch.Polyphony = Math.Clamp(cp, 1, ConsoleTemplate.MaxPolyphony); Warn($"channel {c}: polyphony {cp} was clamped to 1..{ConsoleTemplate.MaxPolyphony}"); }
+            }
+            if (ch.Role != null && (c < con.Channels.Length || string.IsNullOrWhiteSpace(ch.Role))) ch.Role = null;
+            var spec = con.SpecOf(song, c);
             if (string.IsNullOrWhiteSpace(ch.Name)) ch.Name = spec.Name;
             // 0..1 is the normal fader range; the engine accepts a boost above 1
             ch.Volume = double.IsFinite(ch.Volume) ? Math.Clamp(ch.Volume, 0, MaxChannelVolume) : 1;
@@ -331,18 +337,19 @@ public static partial class SongValidator
 
         var channels = song.Channels;
         int count = channels?.Count ?? 0;
-        if (count != con.Channels.Length)
+        if (count < con.Channels.Length || count > con.MaxChannels)
             throw new InvalidDataException($"the song has {count} channels but {con.Name} ('{con.Id}') has {con.Channels.Length}: " +
-                                           $"{string.Join(", ", con.Channels.Select(c => c.Name))}. Channel count and order must match the console");
+                                           $"{string.Join(", ", con.Channels.Select(c => c.Name))}. Channel count and order must match the console" +
+                                           (con.FlexibleChannels ? $" (the studio console may have extra tracks after these, up to {con.MaxChannels} in all)" : ""));
         for (int c = 0; c < count; c++)
         {
-            var ch = channels![c] ?? throw new InvalidDataException($"channel {c} ('{con.Channels[c].Name}') is null");
+            var ch = channels![c] ?? throw new InvalidDataException($"channel {c} is null");
             if (!ids.Contains(ch.Instrument))
-                throw new InvalidDataException($"channel {c} ('{con.Channels[c].Name}') uses instrument id {ch.Instrument}, which is not one of the song's instruments (ids {Known()})");
+                throw new InvalidDataException($"channel {c} ('{channels![c]!.Name}') uses instrument id {ch.Instrument}, which is not one of the song's instruments (ids {Known()})");
             if (ch.Notes == null) continue;
             foreach (var n in ch.Notes)
                 if (n?.Instrument is { } id && !ids.Contains(id))
-                    throw new InvalidDataException($"a note on channel {c} ('{con.Channels[c].Name}') at step {n.Step} uses instrument id {id}, which is not one of the song's instruments (ids {Known()})");
+                    throw new InvalidDataException($"a note on channel {c} ('{channels![c]!.Name}') at step {n.Step} uses instrument id {id}, which is not one of the song's instruments (ids {Known()})");
         }
     }
 

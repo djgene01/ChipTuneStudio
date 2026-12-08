@@ -12,7 +12,8 @@ namespace ChipTuneStudio.Core;
 /// </summary>
 public sealed class FilterSettings
 {
-    /// <summary>"lowpass" (12 dB/oct), "lowpass24" (24 dB/oct), "highpass", "bandpass" or "notch".</summary>
+    /// <summary>"lowpass" (12 dB/oct), "lowpass24" (24 dB/oct), "ladder" (Moog-style 24 dB/oct with drive inside the
+    /// resonance loop), "highpass", "bandpass" or "notch".</summary>
     public string Type { get; set; } = "lowpass";
     /// <summary>Base cutoff frequency in Hz (16..19800).</summary>
     public double CutoffHz { get; set; } = 2000;
@@ -38,6 +39,25 @@ public sealed class FilterSettings
     public double Drive { get; set; }
     /// <summary>Velocity to cutoff in semitones (-96..96) at velocity 127 (scaled linearly below).</summary>
     public double VelocityAmount { get; set; }
+}
+
+/// <summary>
+/// Per-voice distortion / lo-fi stage of a studio-console instrument, after the filter: a waveshaper, then a
+/// bit crusher and a sample-rate reducer. Ignored on the authentic consoles.
+/// </summary>
+public sealed class DistortionSettings
+{
+    /// <summary>"soft" (tanh), "hard" (clip), "cubic", "diode", "asym" (biased tanh, adds even harmonics), "tube"
+    /// (asymmetric triode-style), "fold" (triangle wavefolder), "sinefold" or "shape" (classic x/(1+k|x|)).</summary>
+    public string Type { get; set; } = "soft";
+    /// <summary>Drive 0..1 (0 = the shaper is off; crush / downsample still apply).</summary>
+    public double Amount { get; set; } = 0.5;
+    /// <summary>Wet / dry mix 0..1 of the whole stage.</summary>
+    public double Mix { get; set; } = 1;
+    /// <summary>Bit crusher: bits of resolution 1..16, 0 = off.</summary>
+    public int CrushBits { get; set; }
+    /// <summary>Sample-rate reducer: hold every Nth sample, 1..64 (1 = off).</summary>
+    public int Downsample { get; set; } = 1;
 }
 
 /// <summary>Stacked detuned oscillators (studio console; pulse / saw / triangle / sine / supersaw waves).</summary>
@@ -290,7 +310,9 @@ public sealed class SongFx
 
 public static partial class SynthFeatures
 {
-    public static readonly string[] FilterTypes = { "lowpass", "lowpass24", "highpass", "bandpass", "notch" };
+    public static readonly string[] FilterTypes = { "lowpass", "lowpass24", "ladder", "highpass", "bandpass", "notch" };
+    public static readonly string[] DistortionTypes = { "soft", "hard", "cubic", "diode", "asym", "tube", "fold", "sinefold", "shape" };
+    public static readonly string[] EnvelopeCurves = { "linear", "exponential" };
 
     /// <summary>Finite and clamped (non-finite values become <paramref name="def"/>).</summary>
     internal static double C(double v, double lo, double hi, double def) => double.IsFinite(v) ? Math.Clamp(v, lo, hi) : def;
@@ -313,8 +335,12 @@ public static partial class SynthFeatures
             {
                 if (ins == null) continue;
                 string who = $"instrument {ins.Id} ('{ins.Name}')";
-                if (!synth && (ins.Filter != null || ins.Unison != null || ins.Dx != null || ins.Analog != null || ins.Drum != null || ins.SubLevel != 0 || ins.GlideMs != 0))
-                    w.Add($"{who}: filter / unison / subLevel / glideMs / dx / analog / drum are ignored on console '{conName}' (studio console only)");
+                if (!synth && (ins.Filter != null || ins.Distortion != null || ins.Unison != null || ins.Dx != null || ins.Analog != null || ins.Drum != null || ins.SubLevel != 0 || ins.GlideMs != 0))
+                    w.Add($"{who}: filter / distortion / unison / subLevel / glideMs / dx / analog / drum are ignored on console '{conName}' (studio console only)");
+                if (ins.Distortion is { } dist && !DistortionTypes.Contains((dist.Type ?? "").ToLowerInvariant()))
+                    w.Add($"{who}: unknown distortion type '{dist.Type}' (using soft); valid: {string.Join(", ", DistortionTypes)}");
+                if (ins.EnvelopeCurve != null && !EnvelopeCurves.Contains(ins.EnvelopeCurve.ToLowerInvariant()))
+                    w.Add($"{who}: unknown envelopeCurve '{ins.EnvelopeCurve}' (using linear); valid: {string.Join(", ", EnvelopeCurves)}");
                 AnalogDrumWarnings(ins, who, w);
                 if (ins.Sample is { } smp)
                 {

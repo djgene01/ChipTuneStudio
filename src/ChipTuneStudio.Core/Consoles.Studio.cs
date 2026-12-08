@@ -96,6 +96,7 @@ public static partial class Consoles
         foreach (var i in AnalogSet()) yield return i;
         foreach (var i in AnalogPolySet()) yield return i;
         foreach (var i in DrumMachineSet()) yield return i;
+        foreach (var i in GmPercussionSet()) yield return i;
     }
 
     static ConsoleTemplate BuildStudio()
@@ -107,7 +108,7 @@ public static partial class Consoles
         return new ConsoleTemplate
         {
             Id = StudioId, Name = "Chip Studio (polyphonic)", Chip = "Chip Studio hybrid synth (pulse / wavetable / FM / samples)", Era = "Studio", Year = 2026,
-            Description = "Free-form, non-hardware console: 12 stereo tracks, each up to 8 notes of polyphony, and every track can play every instrument " +
+            Description = "Free-form, non-hardware console: 12 stereo tracks (a song can add more, up to 32), each up to 8 notes of polyphony (up to 32 per track when raised), and every track can play every instrument " +
                           "(chip pulse/triangle/saw/sine/noise, custom wavetables, 4-operator FM and sampled instruments incl. a full drum kit). Echo available.",
             Tips = "This console has no hardware limits: write real chords. Every track is polyphonic (8 voices): notes on a track may overlap or start together; " +
                    "only a note with the SAME pitch that overlaps an earlier one replaces/trims it. A 9th simultaneous note steals the voice whose note ended earliest (or the oldest held note); if more than 8 notes START on the same step, the highest extra ones are dropped. " +
@@ -128,6 +129,8 @@ public static partial class Consoles
                    "instrument.unison (voices/detuneCents/spread; wave 'supersaw'), subLevel and glideMs. " +
                    "Multi-oscillator patches (Mono Bass, Sync Sweep Lead, Prophet Brass, PWM Strings, Ring Bell, Drift Pad, ...) use instrument.analog: up to 3 oscillators (wave/octave/semitones/cents/level/pulseWidth), sync, ringLevel, noiseLevel, a pitch envelope and drift. " +
                    "Drum machines: the '808 ...' and '909 ...' instruments are synthesised kits (instrument.drum: type, style, tune, decay, tone, snap, drive, chokeGroup); they are one-shots with General MIDI default notes (kick 36, rim 37, snare 38, clap 39, hat 42, open hat 46, toms 41/45/48, crash 49, ride 51, cowbell 56), the closed hat chokes the open hat, and '808 Long Kick' played at other pitches is a tuned 808 bass. " +
+                   "The 'GM ...' instruments are General MIDI hand percussion and extra cymbals (congas, bongos, timbales, agogo, cabasa, maracas, tambourine, triangle, guiro, cuica, whistles, wood blocks, vibraslap, splash, china, ride bell ...), each with its General MIDI key as default note. " +
+                   "More tracks and voices: a studio song may add tracks beyond these 12 (channel.role names what an added track is for) and set channel.polyphony 1..32 on any track. " +
                    "Mixing: song.fx adds reverb, delay (tempo-synced, ping-pong), chorus, a master compressor and a look-ahead limiter (use the limiter for loud, clean mixes: it replaces the soft clipper); " +
                    "each track has reverbSend/delaySend/chorusSend, an optional eq, duck (sidechain: e.g. pad and bass ducked by the kick track) and automation lanes (volume, pan, cutoff, resonance, pitchBend, sends). " +
                    "When song.fx.delay or reverb is used, switch echoEnabled off. The example 'studio-synth' shows all of this.",

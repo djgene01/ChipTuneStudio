@@ -140,7 +140,7 @@ public sealed partial class StudioTools
         throw new ArgumentException($"Invalid note '{node?.ToJsonString()}': use a name like C4, F#3, Bb5 or a MIDI number 0..127");
     }
 
-    ChannelSpec? Spec(int channel) => channel < Con.Channels.Length ? Con.Channels[channel] : null;
+    ChannelSpec? Spec(int channel) => channel >= 0 && channel < Con.ChannelCount(Song) ? Con.SpecOf(Song, channel) : null;
 
     /// <summary>How many notes the channel can sound at once (1 on classic chip channels).</summary>
     int Poly(int channel) => Math.Max(1, Spec(channel)?.Polyphony ?? 1);
@@ -181,11 +181,11 @@ public sealed partial class StudioTools
             stereo = c.Stereo, echo = c.HasEcho, defaultBpm = c.DefaultBpm,
             synthFeatures = c.SupportsSynthFeatures,
             synthFeatureNote = c.SupportsSynthFeatures
-                ? "This console implements the synth features: instrument filter / unison / subLevel / glideMs / dx (6-operator DX7-style FM) / analog (up to 3 oscillators, sync, ring, noise) / drum (808 / 909 style drum machine) and wave 'supersaw' (upsert_instrument), " +
+                ? "This console implements the synth features: instrument filter (including a Moog-style 'ladder') / distortion (waveshaper, bit crusher, sample-rate reducer) / unison / subLevel / glideMs / dx (6-operator DX7-style FM) / analog (up to 3 oscillators, sync, ring, noise) / drum (808 / 909 style drum machine) and wave 'supersaw' (upsert_instrument), " +
                   "note velocity / pan (add_notes, write_sequence), cutoff / resonance / pitchBend automation (set_automation), plus song effects (set_effects), sends / sidechain ducking / EQ (set_channel) " +
                   "and mix analysis (analyze_mix). Its instrument set has 'DX ...' FM presets, analog presets and '808 ...' / '909 ...' drum-machine kits (list_instruments family dx / analog / drums). 'synthFeatureReference' lists every field and range; " +
                   "load_example studio-synth opens a showcase that uses all of it."
-                : "Authentic chip: instrument filter / unison / subLevel / glideMs / dx / analog / drum, note velocity / pan and cutoff / resonance / pitchBend automation are IGNORED here (studio console only). " +
+                : "Authentic chip: instrument filter / distortion / unison / subLevel / glideMs / dx / analog / drum, note velocity / pan and cutoff / resonance / pitchBend automation are IGNORED here (studio console only). " +
                   "Song effects (set_effects), channel sends / ducking / EQ (set_channel) and volume / pan / send automation (set_automation) do work on every console, but are not authentic to the hardware.",
             synthFeatureReference = c.SupportsSynthFeatures ? SynthReference.Value : null,
             channels = c.Channels.Select((s, i) => new
@@ -211,7 +211,7 @@ public sealed partial class StudioTools
         hasScript = !string.IsNullOrWhiteSpace(Song.Script),
         channels = Song.Channels.Select((c, i) => new
         {
-            index = i, name = c.Name, kind = Spec(i)?.Kind, polyphony = Poly(i),
+            index = i, name = c.Name, kind = Spec(i)?.Kind, role = Spec(i)?.Role, polyphony = Poly(i), added = TrackOps.IsExtra(Con, i) ? true : (bool?)null,
             instrument = Song.FindInstrument(c.Instrument)?.ToString(), volume = c.Volume, pan = c.Pan, muted = c.Muted,
             noteCount = c.Notes.Count, lastUsedStep = c.Notes.Count > 0 ? c.Notes.Max(n => n.End) : 0,
             // synth extras, only when set
@@ -240,7 +240,7 @@ public sealed partial class StudioTools
     {
         Add("list_consoles",
             "List the console templates a song can be created for: 11 emulated retro sound chips (8-bit and 16-bit, one note per channel) plus 'studio', " +
-            "a free-form polyphonic console (12 stereo tracks, 8 notes each, any instrument on any track) for full arrangements with chords. 'polyphony' is the most notes one channel can play at once. " +
+            "a free-form polyphonic console (12 stereo tracks, 8 notes each, any instrument on any track; a song can add tracks up to 32 with add_channel and raise a track's notes-at-once up to 32 with set_channel polyphony) for full arrangements with chords. 'polyphony' is the most notes one channel can play at once. " +
             "'synthFeatures' is true for the console whose instruments support filters, unison, DX7-style FM, note velocity and filter automation (only 'studio'); effects, sends and ducking work on all of them.",
             Schema(""),
             _ => Consoles.All.Select(c => ConsoleView(c, false)));
@@ -296,7 +296,7 @@ public sealed partial class StudioTools
             });
 
         Add("set_channel",
-            "Change a channel's mixer settings; only the supplied fields change. instrument (id or name), volume (0..1 is the normal range; above 1 boosts a quiet track, max 8), pan (-1 left .. 1 right; ignored on mono consoles and fixed-pan channels), muted. " +
+            "Change a channel's mixer settings; only the supplied fields change. name (rename), polyphony (studio console only: notes the track plays at once, 1..32, null = the usual 8), instrument (id or name), volume (0..1 is the normal range; above 1 boosts a quiet track, max 8), pan (-1 left .. 1 right; ignored on mono consoles and fixed-pan channels), muted. " +
             "Effect sends (post-fader, 0..1, default 0): reverbSend, delaySend, chorusSend - they feed the song effects, which must exist (set_effects) or the send is ignored (a warning says so). " +
             "duck = sidechain ducking: {source: channel name or index of the trigger (e.g. the kick track; must be another channel), depth 0..1 (default 0.6 = dips to 40 %), attackMs (default 5), releaseMs (default 180)}; " +
             "the source's pre-fader signal is used, so a source with volume 0 still triggers (ghost kick), a muted one does not; duck:null removes it. " +
@@ -304,6 +304,7 @@ public sealed partial class StudioTools
             "duck and eq are merge-patched (give only the fields to change). Sends, ducking and EQ work on every console (not authentic on the classic chips). " +
             "Example: {\"channel\":\"Pad\",\"reverbSend\":0.4,\"duck\":{\"source\":\"Drums\",\"depth\":0.7},\"eq\":{\"lowCutHz\":180}}.",
             Schema(ChannelProp + ",\"instrument\":{\"type\":[\"integer\",\"string\"],\"description\":\"Instrument id or name\"}," +
+                   "\"name\":{\"type\":\"string\",\"description\":\"New channel name\"},\"polyphony\":{\"type\":[\"integer\",\"null\"],\"description\":\"Studio console: notes at once 1..32 (null = 8)\"}," +
                    "\"volume\":{\"type\":\"number\",\"description\":\"0..1 (above 1 = boost, max 8)\"},\"pan\":{\"type\":\"number\",\"description\":\"-1..1\"},\"muted\":{\"type\":\"boolean\"}," +
                    "\"reverbSend\":{\"type\":\"number\",\"description\":\"0..1 into the song reverb\"}," +
                    "\"delaySend\":{\"type\":\"number\",\"description\":\"0..1 into the song delay\"}," +
@@ -486,7 +487,7 @@ public sealed partial class StudioTools
             "List the song's instruments with all their parameters. 'for' is the channel kind an instrument was designed for ('synth' instruments of the studio console work on every track); " +
             "'defaultNote' is the pitch to place a drum sound at (on the studio console every drum has its own pitch so a whole kit can share one track). " +
             "Each entry also has 'family': chip (classic waveforms / 4-op FM / samples), dx (6-operator DX7-style FM, has a 'dx' block), analog (uses filter / unison / supersaw / sub oscillator or a multi-oscillator 'analog' block) drums (has a defaultNote or a drum-machine 'drum' block) or sample (an embedded user sample from import_sample / import_soundfont; its audio is shown as \"<N bytes>\"). " +
-            "The studio console has 141 instruments (ids 60-83 'DX ...' presets, 84-103 analog presets, 104-116 multi-oscillator analog presets, 117-130 '808 ...' and 131-141 '909 ...' drum-machine kits) and the full list is long: use brief:true for just id / name / for / family, " +
+            "The studio console has 177 instruments (ids 60-83 'DX ...' presets, 84-103 analog presets, 104-116 multi-oscillator analog presets, 117-130 '808 ...' and 131-141 '909 ...' drum-machine kits, 142-177 'GM ...' General MIDI percussion: congas, bongos, timbales, agogo, tambourine, triangle, guiro, cuica, whistles, extra cymbals ...) and the full list is long: use brief:true for just id / name / for / family, " +
             "and family or id to get the full parameters of a few.",
             Schema("\"brief\":{\"type\":\"boolean\",\"description\":\"Only id, name, for, family, defaultNote (default false = all parameters)\"}," +
                    "\"family\":{\"type\":\"string\",\"enum\":[\"chip\",\"dx\",\"analog\",\"drums\",\"sample\"],\"description\":\"Only instruments of this family\"}," +
@@ -504,8 +505,10 @@ public sealed partial class StudioTools
             "and fm.noise true turns the last operator into noise (drums; on x68000 only channel FM 8) - get_console_info explains the algorithms of each chip. " +
             "SYNTH FIELDS (studio console only; ignored with a warning on the classic chips): " +
             "wave \"supersaw\" (7 detuned saws); " +
-            "filter {type: lowpass (12 dB) | lowpass24 | highpass | bandpass | notch, cutoffHz 16..19800 (default 2000), resonance 0..1 (0.2), envAmount -96..96 semitones the filter envelope moves the cutoff (0), " +
+            "envelopeCurve \"linear\" (default) | \"exponential\" (any console: fast-rising attack, natural exponential decay / release reaching -60 dB at decayMs / releaseMs - plucks, pianos, pads); " +
+            "filter {type: lowpass (12 dB) | lowpass24 | ladder (Moog-style 24 dB, drive saturates inside the resonance loop - fat basses and leads) | highpass | bandpass | notch,cutoffHz 16..19800 (default 2000), resonance 0..1 (0.2), envAmount -96..96 semitones the filter envelope moves the cutoff (0), " +
             "attackMs (0), decayMs (300), sustain 0..1 (0), releaseMs (200), keyTrack 0..1 (0), lfoRateHz 0..50 (0 = off), lfoDepth 0..48 semitones, drive 0..1, velocityAmount -96..96 semitones at velocity 127}; " +
+            "distortion {type soft | hard | cubic | diode | asym | tube | fold | sinefold | shape (default soft), amount 0..1 (0.5; 0 = shaper off), mix 0..1 (1), crushBits 1..16 (0 = off; bit crusher), downsample 1..64 (1 = off; sample-rate reducer)} after the filter, before the volume envelope; " +
             "unison {voices 1..7, detuneCents 0..100 (12), spread 0..1 (0.5)}; subLevel 0..1 (square sub-oscillator one octave down); glideMs (portamento from the previous note of the track); " +
             "dx = Yamaha DX7 style 6-operator FM patch (an emulation in the style of the DX7, not sample-exact; takes precedence over fm / wave): {algorithm 1..32, feedback 0..7, oscKeySync, transpose 0..48 (24 = none), " +
             "pitchRates[4], pitchLevels[4] (50 = no change), lfoSpeed, lfoDelay, lfoPmd, lfoAmd 0..99, lfoSync, lfoWave 0..5, pitchModSens 0..7, " +
@@ -516,10 +519,10 @@ public sealed partial class StudioTools
             "{oscillators: 1..3 of {wave saw | pulse | triangle | sine, octave -4..4, semitones -24..24, cents -100..100, level 0..1 (1), pulseWidth 5..95 percent (50)}, " +
             "sync true = oscillator 2 is hard-synced to oscillator 1 (set osc 1 level 0, tune osc 2 up and sweep it with the pitch envelope for the classic sync lead), ringLevel 0..1 (osc 1 x osc 2), noiseLevel 0..1, " +
             "pitchEnvAmount -48..48 semitones, pitchEnvDecayMs 1..10000 (200), pitchEnvTarget all | osc2 | osc3, drift 0..1 (random detune per note)}; " +
-            "drum = synthesised drum-machine hit (takes precedence over analog / wave / fm): {type kick | snare | clap | rim | hat | openhat | tom | cowbell | clave | crash | ride | shaker, style \"808\" | \"909\", " +
+            "drum = synthesised drum-machine hit (takes precedence over analog / wave / fm): {type kick | snare | clap | rim | hat | openhat | tom | cowbell | clave | crash | ride | shaker, or the hand-percussion types conga (also bongos) | timbale | tambourine | triangle | whistle | guiro | cuica | vibraslap (these ignore the style), style \"808\" | \"909\", " +
             "tune -24..24 semitones, decay 0..1 (0.5), tone 0..1 (0.5, dark..bright), snap 0..1 (0.5: kick / tom punch, snare noise, clap tightness, cymbal noise), drive 0..1, chokeGroup 0..16 (drums of one group on a track cut each other: closed hat chokes open hat)}. " +
             "sample = embedded user audio {name, rate, rootNote 0..127, fineTuneCents -1200..1200, loopStart (-1 = one-shot), loopEnd (0 = end), data}: create it with import_sample / import_soundfont, " +
-            "then tune it here (e.g. {\"id\":142,\"sample\":{\"rootNote\":57,\"loopStart\":1200}}); 'data' is shown as \"<N bytes>\" and is kept when that placeholder (or no data) is sent; \"sample\":null removes it. " +
+            "then tune it here (e.g. {\"id\":178,\"sample\":{\"rootNote\":57,\"loopStart\":1200}}); 'data' is shown as \"<N bytes>\" and is kept when that placeholder (or no data) is sent; \"sample\":null removes it. " +
             "A drum hit is a one-shot: the note length is ignored, the note volume is the accent, and a note above / below the instrument's defaultNote re-tunes it (so an '808 Long Kick' copy plays bass lines). " +
             "MERGE RULES when updating: nested objects (filter, unison, dx, analog, drum, fm) are merged field by field, so {\"id\":90,\"filter\":{\"cutoffHz\":900}} changes only the cutoff; " +
             "a field set to null is removed / reset to its default (\"filter\":null removes the filter); arrays are replaced whole, except that dx operators and analog oscillators may be given as an object keyed by number " +
@@ -649,28 +652,31 @@ public sealed partial class StudioTools
                 : new { song = Song.Name, hasScript = true, script = (string?)Song.Script, note = (string?)null });
 
         Add("show_view",
-            "Switch what the studio window shows so the user sees the right thing: \"script\" (the Python editor with the script and its output) or \"piano_roll\" (the note editor) in the centre panel; " +
+            "Switch what the studio window shows so the user sees the right thing: \"script\" (the Python editor with the script and its output), \"piano_roll\" (the note editor) or \"drum_grid\" (the step sequencer of the selected channel) in the centre panel; " +
             "\"fx\" opens the FX panel (song effects with on/off boxes and gauges), \"mix\" runs the mix analysis and opens the MIX panel (loudness, peak, clipping, spectrum, track levels, hints), " +
-            "\"none\" closes such a panel.",
-            Schema("\"view\":{\"type\":\"string\",\"enum\":[\"script\",\"piano_roll\",\"fx\",\"mix\",\"none\"]}", "view"),
+            "\"mixer\" opens the mixer (volume, pan, mute, solo, sends, level meters), \"none\" closes such a panel.",
+            Schema("\"view\":{\"type\":\"string\",\"enum\":[\"script\",\"piano_roll\",\"drum_grid\",\"fx\",\"mix\",\"mixer\",\"none\"]}", "view"),
             a =>
             {
                 string view = (Str(a, "view") ?? "").Trim().ToLowerInvariant().Replace(' ', '_');
                 switch (view)
                 {
-                    case "script": case "piano_roll":
+                    case "script": case "piano_roll": case "drum_grid":
+                        if (view != "script") _w.SetNoteView(view == "drum_grid" ? "drums" : "roll");
                         _w.ShowView(view == "script");
-                        return "Showing the " + (view == "script" ? "SCRIPT" : "PIANO ROLL") + " view.";
+                        return "Showing the " + (view == "script" ? "SCRIPT" : view == "drum_grid" ? "DRUM GRID" : "PIANO ROLL") + " view.";
+                    case "mixer": _w.ShowMixer(); return "Showing the mixer.";
                     case "fx": _w.ShowFxPanel(); return "Showing the FX panel.";
                     case "mix": _w.ShowMixPanel(); return "Analysing the mix; the MIX panel opens when the render is done.";
                     case "none": _w.CloseOverlay(); return "Panel closed.";
-                    default: throw new ArgumentException("view must be \"script\", \"piano_roll\", \"fx\", \"mix\" or \"none\"");
+                    default: throw new ArgumentException("view must be \"script\", \"piano_roll\", \"drum_grid\", \"fx\", \"mix\", \"mixer\" or \"none\"");
                 }
             });
 
         RegisterSynth();
         RegisterSamples();
         RegisterMidi();
+        RegisterTracks();
 
         AddBackground("python_status",
             "Status of the scripting and export features: bundled Python interpreter path and version, the chiptune library folder, the workspace folder that relative paths resolve against, " +

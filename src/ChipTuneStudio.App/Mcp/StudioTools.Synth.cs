@@ -274,6 +274,12 @@ public sealed partial class StudioTools
         if (volume is { } v2) ch.Volume = Math.Clamp(v2, 0, SongValidator.MaxChannelVolume);
         if (pan is { } p2) ch.Pan = Math.Clamp(p2, -1, 1);
         if (Bool(a, "muted") is { } m) ch.Muted = m;
+        if (a.ContainsKey("polyphony")) TrackOps.SetPolyphony(Song, Con, ci, Int(a, "polyphony"));
+        if (Str(a, "name") is { } newName && newName.Trim().Length > 0 && !string.Equals(newName.Trim(), ch.Name, StringComparison.Ordinal))
+        {
+            if (Song.Channels.Any(o => !ReferenceEquals(o, ch) && string.Equals(o.Name, newName.Trim(), StringComparison.OrdinalIgnoreCase))) throw new ArgumentException($"Another channel is already called '{newName.Trim()}'");
+            ch.Name = newName.Trim().Length > 32 ? newName.Trim()[..32] : newName.Trim();
+        }
         if (rev is { } r) ch.ReverbSend = r;
         if (dly is { } dl) ch.DelaySend = dl;
         if (cho is { } c) ch.ChorusSend = c;

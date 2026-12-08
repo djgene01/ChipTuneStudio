@@ -23,9 +23,13 @@ static partial class SelfTest
         Showcase();
         Robustness();
         Machines();
+        Shaping();
         MidiFiles();
         Yamaha();
         Samples();
+        Editing();
+        Arrange();
+        Tracks();
         Console.WriteLine(_failed == 0 ? "selftest passed" : $"selftest: {_failed} check(s) FAILED");
         return _failed == 0 ? 0 : 1;
     }

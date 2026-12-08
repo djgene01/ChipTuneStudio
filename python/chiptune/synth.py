@@ -113,7 +113,7 @@ class _Block:
 
 
 # ---------------------------------------------------------------------------------------------- filter / unison
-FILTER_TYPES = ("lowpass", "lowpass24", "highpass", "bandpass", "notch")
+FILTER_TYPES = ("lowpass", "lowpass24", "ladder", "highpass", "bandpass", "notch")
 FILTER_FIELDS = {"type": "type", "cutoff_hz": "cutoffHz", "resonance": "resonance", "env_amount": "envAmount",
                  "attack_ms": "attackMs", "decay_ms": "decayMs", "sustain": "sustain", "release_ms": "releaseMs",
                  "key_track": "keyTrack", "lfo_rate_hz": "lfoRateHz", "lfo_depth": "lfoDepth", "drive": "drive",
@@ -150,6 +150,39 @@ def convert_unison(value, base=None):
     if _is_number(value):
         value = {"voices": value}
     return UNISON.convert(value, base)
+
+
+# ---------------------------------------------------------------------------------------------- distortion / envelope
+DISTORTION_TYPES = ("soft", "hard", "cubic", "diode", "asym", "tube", "fold", "sinefold", "shape")
+DISTORTION_FIELDS = {"type": "type", "amount": "amount", "mix": "mix", "crush_bits": "crushBits", "downsample": "downsample"}
+DISTORTION = _Block(
+    "distortion", DISTORTION_FIELDS,
+    {"type": "soft", "amount": 0.5, "mix": 1, "crushBits": 0, "downsample": 1},
+    {"amount": (0, 1), "mix": (0, 1), "crushBits": (0, 16), "downsample": (1, 64)},
+    aliases={"drive": "amount", "bits": "crush_bits", "crush": "crush_bits", "kind": "type"},
+    ints=("crushBits", "downsample"), choices={"type": DISTORTION_TYPES})
+
+ENVELOPE_CURVES = ("linear", "exponential")
+
+
+def convert_distortion(value, base=None):
+    """dict, a type name ("fold"), a drive amount (0.6) or True (soft, 0.5)."""
+    if value is True:
+        value = {}
+    if _is_number(value):
+        value = {"amount": value}
+    if isinstance(value, str):
+        value = {"type": value}
+    return DISTORTION.convert(value, base)
+
+
+def convert_envelope_curve(value):
+    s = str(value).lower()
+    if s == "exp":
+        s = "exponential"
+    if s not in ENVELOPE_CURVES:
+        raise _unknown("envelope_curve", value, ENVELOPE_CURVES)
+    return s
 
 
 # ---------------------------------------------------------------------------------------------- DX7-style FM
@@ -569,13 +602,15 @@ def analog_problem(a):
 
 
 # ---------------------------------------------------------------------------------------------- drum machines
-DRUM_TYPES = ("kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker")
+DRUM_TYPES = ("kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker",
+              "conga", "timbale", "tambourine", "triangle", "whistle", "guiro", "cuica", "vibraslap")
 DRUM_STYLES = ("808", "909")
 DRUM_FIELDS = {"type": "type", "style": "style", "tune": "tune", "decay": "decay", "tone": "tone", "snap": "snap",
                "drive": "drive", "choke_group": "chokeGroup"}
 # General MIDI drum notes used as default_note of the drum-machine instruments
 DRUM_NOTES = {"kick": 36, "rim": 37, "snare": 38, "clap": 39, "tom": 45, "hat": 42, "openhat": 46, "crash": 49,
-              "ride": 51, "cowbell": 56, "shaker": 70, "clave": 75}
+              "ride": 51, "cowbell": 56, "shaker": 70, "clave": 75, "conga": 63, "timbale": 65, "tambourine": 54,
+              "triangle": 81, "whistle": 71, "guiro": 73, "cuica": 79, "vibraslap": 58}
 _DRUM_TYPE_ALIASES = {"open_hat": "openhat", "open hat": "openhat", "hihat": "hat", "closedhat": "hat", "bd": "kick",
                       "sd": "snare", "cymbal": "crash", "maracas": "shaker", "rimshot": "rim"}
 DRUM = _Block("drum", DRUM_FIELDS,
@@ -635,7 +670,8 @@ def family_of(data):
         return "drums"
     if data.get("sample") is not None and data.get("analog") is None:
         return "drums" if data.get("defaultNote") is not None else "sample"
-    if (data.get("analog") is not None or data.get("filter") is not None or data.get("unison") is not None or data.get("subLevel")
+    if (data.get("analog") is not None or data.get("filter") is not None or data.get("distortion") is not None
+            or data.get("unison") is not None or data.get("subLevel")
             or str(data.get("wave") or "").lower() == "supersaw"):
         return "analog"
     if data.get("defaultNote") is not None:

@@ -79,7 +79,7 @@ static partial class SelfTest
                 if (!x.All(float.IsFinite) || peak < 0.04 || peak > 0.22 || tailRms > 1e-5)
                     bad.Add(F($"{style} {type} (peak {peak:0.000}, tail {tailRms:0.0e0})"));
             }
-        Check(bad.Count == 0, "machines: all 12 drum types x 2 styles sound, are balanced and ring out" + (bad.Count > 0 ? ": " + string.Join("; ", bad) : ""));
+        Check(bad.Count == 0, $"machines: all {SynthFeatures.DrumTypes.Length} drum types x 2 styles sound, are balanced and ring out" + (bad.Count > 0 ? ": " + string.Join("; ", bad) : ""));
 
         // tune: an octave up doubles the kick's pitch; a note above defaultNote does the same
         double f0 = 49;

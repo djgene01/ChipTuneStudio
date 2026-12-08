@@ -34,7 +34,7 @@ public sealed partial class SynthVoice
 
     /// <summary>True if the instrument needs the synth-feature path of the studio voice.</summary>
     public static bool UsesSynthFeatures(Instrument i) =>
-        i.Filter != null || i.Dx != null || i.Analog != null || i.Drum != null || i.Unison != null || i.SubLevel != 0 || i.GlideMs != 0 ||
+        i.Filter != null || i.Distortion != null || i.Dx != null || i.Analog != null || i.Drum != null || i.Unison != null || i.SubLevel != 0 || i.GlideMs != 0 ||
         string.Equals(i.Wave, "supersaw", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Note start with the synth features enabled (filter, unison, DX, velocity, pan).</summary>
@@ -98,7 +98,7 @@ public sealed partial class SynthVoice
         if (inst.Filter is { } f)
         {
             _fOn = true; _fFirst = true; _fCnt = 0;
-            _fType = (f.Type ?? "").ToLowerInvariant() switch { "highpass" => 1, "bandpass" => 2, "notch" => 3, "lowpass24" => 4, _ => 0 };
+            _fType = (f.Type ?? "").ToLowerInvariant() switch { "highpass" => 1, "bandpass" => 2, "notch" => 3, "lowpass24" => 4, "ladder" => 5, _ => 0 };
             _fBase = 69 + 12 * Math.Log2(C(f.CutoffHz, 16, 19800, 2000) / 440.0);
             _fRes = C(f.Resonance, 0, 1, 0.2);
             _fEnvAmt = C(f.EnvAmount, -96, 96, 0);
@@ -119,6 +119,7 @@ public sealed partial class SynthVoice
             _fDriveNorm = drive > 0 ? 1 / Math.Tanh(_fDrive) : 1;
             _l1 = _l2 = _l3 = _l4 = _r1 = _r2 = _r3 = _r4 = 0;
         }
+        DistortionOn(inst.Distortion);
     }
 
     /// <summary>Choke group of the sounding note (0 = none).</summary>
@@ -212,8 +213,9 @@ public sealed partial class SynthVoice
         double fc = Math.Clamp(440.0 * Math.Pow(2, (Math.Clamp(semis, -60, 160) - 69) / 12.0), 16, _sr * 0.45);
         double g = Math.Tan(Math.PI * fc / _sr);
         double res = double.IsNaN(_resAuto) ? _fRes : _resAuto;
-        double k = 1 / (0.7071 * Math.Pow(28, res));
-        double comp = _fType is 2 or 3 ? 1 : 1 / (1 + 1.5 * res * res);
+        // ladder: k is the feedback 0..3.92 (approaches but never reaches self-oscillation at 4)
+        double k = _fType == 5 ? 3.95 * (1 - Math.Exp(-5 * res)) : 1 / (0.7071 * Math.Pow(28, res));
+        double comp = _fType == 5 ? 1 + 0.5 * k : _fType is 2 or 3 ? 1 : 1 / (1 + 1.5 * res * res);
         if (_fFirst) { _fG = g; _fGStep = 0; _fK = k; _fComp = comp; _fFirst = false; }
         else { _fGStep = (g - _fG) / FilterCtl; _fK += (k - _fK) * 0.25; _fComp += (comp - _fComp) * 0.25; }
     }
@@ -225,6 +227,25 @@ public sealed partial class SynthVoice
         double v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
         ic1 = 2 * v1 - ic1; ic2 = 2 * v2 - ic2;
         return type switch { 1 => v0 - k * v1 - v2, 2 => k * v1, 3 => v0 - k * v1, _ => v2 };
+    }
+
+    /// <summary>
+    /// Moog-style 4-pole ladder: four zero-delay-feedback one-poles in a resonance loop solved without a unit delay,
+    /// with the drive saturating the loop input (so resonance and drive interact like the analog circuit).
+    /// Adapted from Walzer (MIT, (c) 2026 Dominik Scholz).
+    /// </summary>
+    static double Ladder(double x, ref double s1, ref double s2, ref double s3, ref double s4, double g, double k, double drive, double driveNorm)
+    {
+        double G = g / (1 + g), beta = 1 / (1 + g), G2 = G * G;
+        double sigma = beta * (G2 * G * s1 + G2 * s2 + G * s3 + s4);
+        double y4 = (G2 * G2 * x + sigma) / (1 + k * G2 * G2);
+        double u = x - k * y4;
+        if (drive > 0) u = Math.Tanh(u * drive) * driveNorm;
+        double v = (u - s1) * G, y = v + s1; s1 = y + v; u = y;
+        v = (u - s2) * G; y = v + s2; s2 = y + v; u = y;
+        v = (u - s3) * G; y = v + s3; s3 = y + v; u = y;
+        v = (u - s4) * G; y = v + s4; s4 = y + v;
+        return y;
     }
 
     /// <summary>The generators of the classic path, before the amplitude envelope.</summary>
@@ -343,12 +364,17 @@ public sealed partial class SynthVoice
             if (--_fCnt <= 0) FilterControl();
             double g = _fG += _fGStep, k = _fK;
             bool two = _stereo && sl != sr;
-            if (_fDrive > 0)
+            if (_fDrive > 0 && _fType != 5)
             {
                 sl = Math.Tanh(sl * _fDrive) * _fDriveNorm;
                 sr = two ? Math.Tanh(sr * _fDrive) * _fDriveNorm : sl;
             }
-            if (_fType == 4)
+            if (_fType == 5)
+            {
+                sl = Ladder(sl, ref _l1, ref _l2, ref _l3, ref _l4, g, k, _fDrive, _fDriveNorm) * _fComp;
+                sr = two ? Ladder(sr, ref _r1, ref _r2, ref _r3, ref _r4, g, k, _fDrive, _fDriveNorm) * _fComp : sl;
+            }
+            else if (_fType == 4)
             {
                 sl = Svf(Svf(sl, ref _l1, ref _l2, g, k, 0), ref _l3, ref _l4, g, 1.4142, 0) * _fComp;
                 sr = two ? Svf(Svf(sr, ref _r1, ref _r2, g, k, 0), ref _r3, ref _r4, g, 1.4142, 0) * _fComp : sl;
@@ -360,6 +386,8 @@ public sealed partial class SynthVoice
             }
             if (!two) { _r1 = _l1; _r2 = _l2; _r3 = _l3; _r4 = _l4; }
         }
+
+        if (_dOn) Distort(ref sl, ref sr, _stereo && sl != sr);
 
         if (!own)
         {

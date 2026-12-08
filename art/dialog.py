@@ -37,7 +37,7 @@ for (a,b) in zip(pts,pts[1:]):
         ops.append({"type":"line","x0":a[0]+d,"y0":a[1],"x1":b[0]+d,"y1":b[1],"color":S})
 call("draw", ops=ops)
 print(call("draw_text", text="POLYPHONIC CHIPTUNE\nFOR RETRO CONSOLES", x=18, y=262, color="#C8D4FF", font="small"))
-print(call("draw_text", text="V1.6.0", x=18, y=288, color=G, font="small"))
+print(call("draw_text", text="V1.9.0", x=18, y=288, color=G, font="small"))
 print(call("save", path=r"Z:\ChipTuneStudio\art\installer-dialog.pxs"))
 print(call("export", path=r"Z:\ChipTuneStudio\art\installer-dialog.bmp", format="bmp"))
 print(view(r"Z:\ChipTuneStudio\art\view_dialog.png", scale=2))

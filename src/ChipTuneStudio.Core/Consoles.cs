@@ -32,6 +32,39 @@ public sealed class ConsoleTemplate
 
     public IVoice CreateVoice(int channel, double sampleRate) => VoiceFactory(channel, sampleRate);
 
+    /// <summary>Most channels a song of the free-form studio console may have (its template has fewer; the rest are added tracks).</summary>
+    public const int MaxStudioChannels = 32;
+    /// <summary>Highest per-channel polyphony override (channel.polyphony) on the studio console.</summary>
+    public const int MaxPolyphony = 32;
+
+    /// <summary>True if songs of this console may add tracks beyond the template and override a track's polyphony (the studio console).</summary>
+    public bool FlexibleChannels => SupportsSynthFeatures;
+    /// <summary>Most channels a song of this console may have.</summary>
+    public int MaxChannels => FlexibleChannels ? Math.Max(Channels.Length, MaxStudioChannels) : Channels.Length;
+    /// <summary>Number of channels of a song that this console plays (extra ones beyond MaxChannels are ignored).</summary>
+    public int ChannelCount(Song song) => Math.Min(song.Channels?.Count ?? 0, MaxChannels);
+
+    /// <summary>
+    /// The spec of channel <paramref name="index"/> of a song: the template's spec, or - on the studio console - the spec of
+    /// an added track (kind synth, full note range, role from channel.role), with channel.polyphony (1..32) applied.
+    /// </summary>
+    public ChannelSpec SpecOf(Song? song, int index)
+    {
+        var ch = song?.Channels != null && index >= 0 && index < song.Channels.Count ? song.Channels[index] : null;
+        ChannelSpec spec;
+        if (index >= 0 && index < Channels.Length) spec = Channels[index];
+        else
+        {
+            var model = Channels.Length > 0 ? Channels[0] : new ChannelSpec("", "synth", "", "", 0, 127);
+            string role = string.IsNullOrWhiteSpace(ch?.Role) ? "extra" : ch!.Role!.Trim().ToLowerInvariant();
+            bool drums = role.StartsWith("drum", StringComparison.Ordinal) || role.StartsWith("perc", StringComparison.Ordinal);
+            spec = new ChannelSpec(string.IsNullOrEmpty(ch?.Name) ? $"Track {index + 1}" : ch!.Name, model.Kind, role, model.DefaultInstrument,
+                drums ? 0 : 12, drums ? 127 : 120, null, 0, Math.Max(1, model.Polyphony));
+        }
+        if (FlexibleChannels && ch?.Polyphony is int p && p >= 1) spec = spec with { Polyphony = Math.Min(p, MaxPolyphony) };
+        return spec;
+    }
+
     /// <summary>New empty song pre-configured with this console's channels and instrument set.</summary>
     public Song CreateSong(string? name = null)
     {

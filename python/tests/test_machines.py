@@ -55,7 +55,7 @@ class AnalogBlockTests(unittest.TestCase):
         st = console("studio")
         analogs = [i for i in st.instruments if i.get("analog") is not None]
         drums = [i for i in st.instruments if i.get("drum") is not None]
-        self.assertEqual((len(analogs), len(drums)), (13, 25))
+        self.assertEqual((len(analogs), len(drums)), (13, 61))
         for i in analogs:
             self.assertEqual(synth.convert_analog({}, i["analog"]), i["analog"], i["name"])
             self.assertEqual(synth.convert_analog(copy.deepcopy(i["analog"])), i["analog"], i["name"])
@@ -105,7 +105,8 @@ class DrumBlockTests(unittest.TestCase):
                 synth.convert_drum(bad)
 
     def test_constants(self):
-        self.assertEqual(chiptune.DRUM_TYPES, ("kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker"))
+        self.assertEqual(chiptune.DRUM_TYPES, ("kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker",
+                                               "conga", "timbale", "tambourine", "triangle", "whistle", "guiro", "cuica", "vibraslap"))
         self.assertEqual(chiptune.DRUM_STYLES, ("808", "909"))
         self.assertEqual(chiptune.ANALOG_WAVES, ("saw", "pulse", "square", "triangle", "sine"))
         self.assertEqual(set(synth.DRUM_NOTES), set(chiptune.DRUM_TYPES))
@@ -147,7 +148,7 @@ class SongHelperTests(unittest.TestCase):
         s = studio_song()
         i = s.analog("Fat", oscillators=[analog_osc("saw", cents=-8), analog_osc("saw", cents=8), "pulse"], cutoff=300, env=36,
                      drift=0.4, unison=3)
-        self.assertEqual((i.family, i.kind, i.id), ("analog", "synth", 142))
+        self.assertEqual((i.family, i.kind, i.id), ("analog", "synth", 178))
         self.assertNotIn("wave", i.data)
         self.assertEqual(len(i.analog["oscillators"]), 3)
         self.assertEqual((i.analog["drift"], i.filter["cutoffHz"], i.unison["voices"]), (0.4, 300, 3))

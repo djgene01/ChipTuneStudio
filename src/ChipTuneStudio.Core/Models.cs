@@ -33,6 +33,10 @@ public sealed class Channel
     /// <summary>-1 = left, 0 = centre, 1 = right. Ignored on mono consoles.</summary>
     public double Pan { get; set; }
     public bool Muted { get; set; }
+    /// <summary>Studio console: role of an added track ("lead", "pad", "bass", "drums", ...; template channels have theirs from the console). Omitted when null.</summary>
+    public string? Role { get; set; }
+    /// <summary>Studio console: notes this track can play at once (1..32), overriding the console's 8. Omitted when null; ignored on the classic consoles.</summary>
+    public int? Polyphony { get; set; }
     /// <summary>Post-fader send level 0..1 into the song reverb (song.fx.reverb). 0 = none (omitted from JSON).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double ReverbSend { get; set; }
     /// <summary>Post-fader send level 0..1 into the song delay (song.fx.delay).</summary>
@@ -123,6 +127,9 @@ public sealed class Instrument
     public int DecayMs { get; set; }
     public double Sustain { get; set; } = 1.0;
     public int ReleaseMs { get; set; }
+    /// <summary>Shape of the volume envelope: null / "linear" (straight ramps, the classic sound driver) or
+    /// "exponential" (fast-rising attack, natural exponential decay and release; every console).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? EnvelopeCurve { get; set; }
 
     /// <summary>Pulse duty index (meaning depends on the chip).</summary>
     public int Duty { get; set; }
@@ -156,6 +163,8 @@ public sealed class Instrument
 
     /// <summary>Per-voice resonant filter with its own envelope / LFO.</summary>
     public FilterSettings? Filter { get; set; }
+    /// <summary>Per-voice waveshaper / bit crusher / sample-rate reducer after the filter.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DistortionSettings? Distortion { get; set; }
     /// <summary>Unison (stacked detuned oscillators) for the pulse / saw / triangle / sine / supersaw waves.</summary>
     public UnisonSettings? Unison { get; set; }
     /// <summary>Level 0..1 of a square sub-oscillator one octave below (pulse / saw / triangle / sine / supersaw waves).</summary>

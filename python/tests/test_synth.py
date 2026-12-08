@@ -180,13 +180,13 @@ class CatalogTests(unittest.TestCase):
         st = console("studio")
         self.assertTrue(st.synth_features)
         self.assertEqual([c.id for c in chiptune.consoles() if c.synth_features], ["studio"])
-        self.assertEqual(len(st.instruments), 141)
+        self.assertEqual(len(st.instruments), 177)
         self.assertIn("synth features", st.describe())
         s = studio_song()
         fam = s.families()
         self.assertEqual(list(fam), ["dx", "analog", "fm", "sample", "chip", "drums"])
         self.assertEqual((len(fam["dx"]), len(fam["analog"])), (24, 33))
-        self.assertEqual(sum(len(v) for v in fam.values()), 141)
+        self.assertEqual(sum(len(v) for v in fam.values()), 177)
         self.assertEqual(s.instrument_names(family="dx")[:3], ["DX E.Piano", "DX Tine Piano", "DX Bell"])
         self.assertTrue(all(n.startswith("DX ") for n in fam["dx"]))
         for name in ("Analog Bass", "Acid Bass", "Juno Pad", "Supersaw Lead", "Sweep Pad", "Filter Pluck"):
@@ -208,6 +208,8 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(chiptune.DX_CARRIERS[n], carriers, n)
             self.assertEqual(dx_carriers(n), carriers)
         self.assertEqual(list(chiptune.FILTER_TYPES), f["filter"]["types"])
+        self.assertEqual(list(chiptune.DISTORTION_TYPES), f["distortion"]["types"])
+        self.assertEqual(list(chiptune.ENVELOPE_CURVES), f["envelopeCurves"])
         self.assertEqual(list(chiptune.AUTOMATION_CURVES), f["automation"]["curves"])
         self.assertEqual(list(chiptune.TRACK_AUTOMATION), list(f["automation"]["channelParams"]))
         self.assertEqual(list(chiptune.SONG_AUTOMATION), list(f["automation"]["songParams"]))
@@ -256,13 +258,54 @@ class FilterUnisonTests(unittest.TestCase):
         m = message(lambda: i.update(filter=dict(cutof=3)))
         self.assertIn("did you mean cutoff_hz", m)
         self.assertIn("velocity_amount", m)
-        self.assertIn("lowpass, lowpass24, highpass, bandpass, notch", message(lambda: i.update(filter=dict(type="lp"))))
+        self.assertIn("lowpass, lowpass24, ladder, highpass, bandpass, notch", message(lambda: i.update(filter=dict(type="lp"))))
         self.assertIn("filter resonance must be 0..1", message(lambda: i.update(filter=dict(resonance=2))))
         self.assertIn("16..19800", message(lambda: i.update(filter=dict(cutoff_hz=5))))
         self.assertIn("-96..96", message(lambda: i.update(filter=dict(env_amount=200))))
         self.assertIn("must be a dict", message(lambda: i.update(filter=[1])))
         self.assertIn("number", message(lambda: i.update(filter=dict(cutoff_hz="low"))))
         self.assertEqual(i.filter["cutoffHz"], 140)                             # nothing was changed by the failed calls
+
+    def test_ladder_filter(self):
+        i = studio_song().new_instrument("L", base="Saw Lead", filter=dict(type="Ladder", cutoff=400, resonance=0.8, drive=0.5))
+        self.assertEqual((i.filter["type"], i.filter["cutoffHz"], i.filter["drive"]), ("ladder", 400, 0.5))
+        self.assertIn("ladder", chiptune.FILTER_TYPES)
+
+    def test_distortion_field(self):
+        s = studio_song()
+        i = s.new_instrument("D", base="Saw Lead", distortion=dict(type="fold", amount=0.7))
+        self.assertEqual(i.distortion, {"type": "fold", "amount": 0.7, "mix": 1, "crushBits": 0, "downsample": 1})
+        self.assertEqual(i.family, "analog")
+        i.update(distortion=dict(bits=4, downsample=8, mix=0.5))                  # aliases, merge
+        self.assertEqual(i.distortion, {"type": "fold", "amount": 0.7, "mix": 0.5, "crushBits": 4, "downsample": 8})
+        i.distortion = "Tube"                                                   # shortcut: type
+        i.distortion = 0.3                                                      # shortcut: amount
+        self.assertEqual((i.distortion["type"], i.distortion["amount"]), ("tube", 0.3))
+        i.distortion = None
+        self.assertNotIn("distortion", i.data)
+        i.distortion = True
+        self.assertEqual((i.distortion["type"], i.distortion["amount"]), ("soft", 0.5))
+        self.assertIn("soft, hard, cubic", message(lambda: i.update(distortion=dict(type="fuzz"))))
+        self.assertIn("1..64", message(lambda: i.update(distortion=dict(downsample=0))))
+        self.assertIn("0..16", message(lambda: i.update(distortion=dict(crush_bits=20))))
+        self.assertIn("did you mean", message(lambda: i.update(distortion=dict(amont=1))))
+        self.assertEqual(i.distortion["type"], "soft")                          # failed calls changed nothing
+        self.assertEqual(chiptune.DISTORTION_TYPES[0], "soft")
+        json.dumps(s.to_dict())
+
+    def test_envelope_curve(self):
+        i = studio_song().new_instrument("E", base="Saw Lead", envelope_curve="exponential")
+        self.assertEqual((i.envelope_curve, i.data["envelopeCurve"]), ("exponential", "exponential"))
+        i.update(env_curve="exp")                                               # alias + short value
+        self.assertEqual(i.envelope_curve, "exponential")
+        i.envelope_curve = "linear"                                             # the default is not stored
+        self.assertEqual(i.envelope_curve, "linear")
+        self.assertNotIn("envelopeCurve", i.data)
+        self.assertIn("linear, exponential", message(lambda: i.update(envelope_curve="log")))
+        nes = Song("nes")                                                       # not a studio-only field
+        n = nes.new_instrument("N", base=nes.instruments[0].name, envelope_curve="exponential")
+        self.assertFalse(any("envelope" in w for w in nes.check()))
+        self.assertEqual(n.envelope_curve, "exponential")
 
     def test_unison_sub_glide(self):
         s = studio_song()
@@ -294,7 +337,7 @@ class FilterUnisonTests(unittest.TestCase):
                                        "decayMs": 220, "sustain": 0.15, "releaseMs": 200, "keyTrack": 0.4, "lfoRateHz": 0,
                                        "lfoDepth": 0, "drive": 0, "velocityAmount": 12})
         self.assertNotIn("unison", d)
-        self.assertEqual(b.id, 142)
+        self.assertEqual(b.id, 178)
         lead = s.analog("Lead", wave="supersaw", unison=7, detune=22, spread=0.7)
         self.assertEqual(lead.unison, {"voices": 7, "detuneCents": 22, "spread": 0.7})
         self.assertEqual(s.analog("SS", wave="supersaw").unison["voices"], 7)   # supersaw defaults to 7 voices
@@ -373,7 +416,7 @@ class DxTests(unittest.TestCase):
         bell = s.dx("My Bell", algorithm=5, feedback=3, operators=[dx_op(ratio=1, level=96, env="bell"),
                                                                     dx_op(ratio=3.5, level=66, env="pluck", velocity=5)],
                     lfo_pmd=4, release_ms=50)
-        self.assertEqual((bell.family, bell.kind, bell.id, bell.release_ms), ("dx", "synth", 142, 50))
+        self.assertEqual((bell.family, bell.kind, bell.id, bell.release_ms), ("dx", "synth", 178, 50))
         self.assertEqual((bell.dx["algorithm"], bell.dx["feedback"], bell.dx["lfoPmd"], len(bell.dx["operators"])), (5, 3, 4, 6))
         bell.update(dx=dict(feedback=6))                                          # merge keeps the operators
         self.assertEqual((bell.dx["feedback"], bell.dx["operators"][1]["velocitySens"], bell.dx["algorithm"]), (6, 5, 5))
@@ -950,9 +993,9 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(n.check(), [])
         p.instrument.update(filter=dict(cutoff=500))
         w = self.one(n, "ignored on console 'nes'")
-        self.assertIn("instrument 'Lead': filter / unison / sub_level / glide_ms / dx", w)
+        self.assertIn("instrument 'Lead': filter / distortion / unison / sub_level / glide_ms / dx", w)
         p.instrument.filter = None
-        for field, value in (("unison", 3), ("sub_level", 0.5), ("glide_ms", 30), ("dx", dx_patch(operators=[dx_op()]))):
+        for field, value in (("distortion", "fold"), ("unison", 3),("sub_level", 0.5), ("glide_ms", 30), ("dx", dx_patch(operators=[dx_op()]))):
             p.instrument.update(**{field: value})
             self.one(n, "ignored on console 'nes'")
             setattr(p.instrument, field, None)

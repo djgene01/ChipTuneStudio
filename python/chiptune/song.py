@@ -21,19 +21,21 @@ __all__ = ["Song", "Track", "Instrument", "Note", "Section", "INSTRUMENT_FIELDS"
 INSTRUMENT_FIELDS = {
     "name": "name", "kind": "for", "default_note": "defaultNote",
     "attack_ms": "attackMs", "decay_ms": "decayMs", "sustain": "sustain", "release_ms": "releaseMs",
+    "envelope_curve": "envelopeCurve",
     "duty": "duty", "duty_seq": "dutySeq", "arpeggio": "arpeggio",
     "vibrato_depth": "vibratoDepth", "vibrato_rate": "vibratoRate", "vibrato_delay_ms": "vibratoDelayMs",
     "slide": "slideSemisPerFrame", "wave": "wave", "wave_data": "waveData",
     "noise_short": "noiseShort", "noise_period": "noisePeriod",
     "pulse_width": "pulseWidth", "pwm_depth": "pwmDepth", "pwm_rate": "pwmRate", "fm": "fm",
     # synth features (studio console only)
-    "filter": "filter", "unison": "unison", "sub_level": "subLevel", "glide_ms": "glideMs", "dx": "dx",
+    "filter": "filter", "distortion": "distortion", "unison": "unison", "sub_level": "subLevel", "glide_ms": "glideMs", "dx": "dx",
     "analog": "analog", "drum": "drum",
     # embedded user sample (studio console and the sample channels of snes / amiga / x68000 / nes)
     "sample": "sample",
 }
-_ALIASES = {"for_": "kind", "slide_semis_per_frame": "slide", "for": "kind", "sub": "sub_level", "glide": "glide_ms"}
-_GET_DEFAULTS = {"subLevel": 0, "glideMs": 0}       # read as 0 when absent (the studio omits them at 0)
+_ALIASES = {"for_": "kind", "slide_semis_per_frame": "slide", "for": "kind", "sub": "sub_level", "glide": "glide_ms",
+            "env_curve": "envelope_curve"}
+_GET_DEFAULTS = {"subLevel": 0, "glideMs": 0, "envelopeCurve": "linear"}   # values the studio omits when they are the default
 _CAMEL_TO_SNAKE = {v: k for k, v in INSTRUMENT_FIELDS.items()}
 _INT_FIELDS = {"attackMs", "decayMs", "releaseMs", "duty", "vibratoDelayMs", "noisePeriod"}
 _FLOAT_FIELDS = {"sustain", "vibratoDepth", "vibratoRate", "slideSemisPerFrame", "pulseWidth", "pwmDepth", "pwmRate"}
@@ -154,7 +156,8 @@ class Instrument:
             raise AttributeError("unknown instrument field %r%s. Valid: %s" % (
                 name, " (did you mean %s?)" % " or ".join(close) if close else "", ", ".join(INSTRUMENT_FIELDS)))
         camel = INSTRUMENT_FIELDS[key]
-        nullable = camel in _LIST_FIELDS or camel in ("wave", "fm", "defaultNote", "filter", "unison", "dx", "analog", "drum", "sample", "subLevel", "glideMs")
+        nullable = camel in _LIST_FIELDS or camel in ("wave", "fm", "defaultNote", "filter", "distortion", "unison", "dx", "analog", "drum",
+                                                      "sample", "subLevel", "glideMs", "envelopeCurve")
         if value is None:
             if not nullable:
                 raise ValueError("instrument field %s cannot be None" % name)
@@ -162,6 +165,13 @@ class Instrument:
             return
         if camel == "filter":
             value = _synth.convert_filter(value, self.data.get("filter"))
+        elif camel == "distortion":
+            value = _synth.convert_distortion(value, self.data.get("distortion"))
+        elif camel == "envelopeCurve":
+            value = _synth.convert_envelope_curve(value)
+            if value == "linear":
+                self.data.pop(camel, None)                  # the studio omits the default
+                return
         elif camel == "unison":
             value = _synth.convert_unison(value, self.data.get("unison"))
         elif camel == "dx":
@@ -179,7 +189,7 @@ class Instrument:
         if camel in ("subLevel", "glideMs") and value == 0:
             self.data.pop(camel, None)                      # the studio omits them at 0
             return
-        if camel in ("filter", "unison", "dx", "analog", "drum", "sample", "subLevel", "glideMs"):
+        if camel in ("filter", "distortion", "envelopeCurve", "unison", "dx", "analog", "drum", "sample", "subLevel", "glideMs"):
             self.data[camel] = value
             return
         if camel == "defaultNote":
@@ -283,6 +293,8 @@ class Track:
         self._volume = float(data.get("volume", 1.0))
         self._pan = float(data.get("pan", spec.fixed_pan if spec.fixed_pan is not None else spec.default_pan))
         self.muted = bool(data.get("muted", False))
+        self._role = data.get("role") or None           # studio console: role of an added track
+        self._polyphony = data.get("polyphony")         # studio console: voices override (None = the console's 8)
         self.notes = [Note(int(n["step"]), max(1, int(n.get("length", 1))), int(n.get("pitch", 60)),
                            int(n.get("volume", 15)), n.get("instrument"), n.get("velocity"), n.get("pan"))
                       for n in data.get("notes", [])]
@@ -301,7 +313,29 @@ class Track:
     index = property(lambda self: self.spec.index)
     kind = property(lambda self: self.spec.kind)
     role = property(lambda self: self.spec.role)
-    polyphony = property(lambda self: self.spec.polyphony)
+
+    @property
+    def polyphony(self):
+        """Notes this track can play at once.  On the studio console it can be set (1..32, None = the
+        usual 8): song.keys.polyphony = 16.  The classic consoles have what their chip has."""
+        if self._polyphony is not None and self._song.console.synth_features:
+            return max(1, min(MAX_POLYPHONY, int(self._polyphony)))
+        return self.spec.polyphony
+
+    @polyphony.setter
+    def polyphony(self, value):
+        if not self._song.console.synth_features:
+            raise ValueError("track polyphony can only be changed on the studio console: '%s' on '%s' plays %d note%s at a time" % (
+                self.name, self._song.console.id, self.spec.polyphony, "" if self.spec.polyphony == 1 else "s"))
+        if value is None or value == self.spec.polyphony:
+            self._polyphony = None
+            return
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= MAX_POLYPHONY:
+            raise ValueError("polyphony must be a whole number 1..%d (or None for the usual %d), got %r" % (MAX_POLYPHONY, self.spec.polyphony, value))
+        self._polyphony = value
+
+    is_added = property(lambda self: self.index >= len(self._song.console.channels),
+                        doc="True for a track added to the song (studio console), False for the console's own channels.")
     min_note = property(lambda self: self.spec.min_note)
     max_note = property(lambda self: self.spec.max_note)
 
@@ -999,6 +1033,10 @@ class Track:
         """The channel as a project-JSON object (same field order as the studio writes)."""
         d = {"name": self.name, "instrument": int(self._instrument), "volume": _num(float(self._volume)),
              "pan": _num(float(self._pan)), "muted": bool(self.muted)}
+        if self.is_added and self.spec.role not in ("", "extra", "none"):
+            d["role"] = self.spec.role
+        if self._polyphony is not None and self._song.console.synth_features:
+            d["polyphony"] = int(self._polyphony)
         for k in ("reverbSend", "delaySend", "chorusSend"):
             if self._sends[k]:
                 d[k] = _num(float(self._sends[k]))
@@ -1154,9 +1192,14 @@ class Song:
         else:
             self._instruments = [Instrument(copy.deepcopy(d)) for d in _data.get("instruments", [])]
             chans = _data.get("channels", [])
-            if len(chans) > len(self.console.channels):
-                raise ValueError("project has %d channels but console '%s' has only %d" % (len(chans), self.console.id, len(self.console.channels)))
+            limit = MAX_TRACKS if self.console.synth_features else len(self.console.channels)
+            if len(chans) > limit:
+                raise ValueError("project has %d channels but console '%s' has only %d" % (len(chans), self.console.id, limit))
             self.tracks = [Track(self, spec, chans[i] if i < len(chans) else None) for i, spec in enumerate(self.console.channels)]
+            for i in range(len(self.console.channels), len(chans)):
+                c = chans[i] or {}
+                spec = _catalog.ChannelInfo.added(i, c.get("name") or "Track %d" % (i + 1), c.get("role"), self.console.channels[0])
+                self.tracks.append(Track(self, spec, c))
             for t in self.tracks[len(chans):]:
                 found = self._find_instrument(t.spec.default_instrument)
                 t._instrument = found.id if found else 1
@@ -1234,6 +1277,62 @@ class Song:
         return self
 
     # ---- tracks
+    def add_track(self, name=None, instrument=None, role=None, polyphony=None, volume=None, pan=None):
+        """Studio console only: add a track (the console starts with 12; up to 32) and return it.
+
+            strings = song.add_track("Strings", instrument="Strings", role="pad", polyphony=12)
+            strings.comp("Am F C G")
+
+        name is made unique ("Strings 2"); role is free text ("lead", "pad", "bass", "drums", "perc" ...) and
+        makes the track reachable as song.track(role) when no other track has it; polyphony = notes at once,
+        1..32 (default 8).  Classic consoles have the fixed channels of their chip and raise a ValueError."""
+        if not self.console.synth_features:
+            raise ValueError("add_track() needs the studio console (Song('studio')): console '%s' has the %d fixed channels of its sound chip" % (
+                self.console.id, len(self.console.channels)))
+        if len(self.tracks) >= MAX_TRACKS:
+            raise ValueError("the song already has %d tracks; the studio console plays at most %d" % (len(self.tracks), MAX_TRACKS))
+        label = (str(name).strip() if name is not None else "") or "Track %d" % (len(self.tracks) + 1)
+        label = label[:32].rstrip()
+        unique, k = label, 2
+        taken = set(norm(t.name) for t in self.tracks)
+        while norm(unique) in taken:
+            unique, k = "%s %d" % (label, k), k + 1
+        r = (str(role).strip().lower() if role else "")
+        spec = _catalog.ChannelInfo.added(len(self.tracks), unique, r, self.console.channels[0])
+        t = Track(self, spec, {"name": unique, "role": r or None})
+        if instrument is not None:
+            t._instrument = self.instrument(instrument).id
+        else:
+            found = self._find_instrument("Kick" if r.startswith(("drum", "perc")) else spec.default_instrument)
+            t._instrument = found.id if found else (self._instruments[0].id if self._instruments else 1)
+        if polyphony is not None:
+            t.polyphony = polyphony
+        if volume is not None:
+            t.volume = volume
+        if pan is not None:
+            t.pan = pan
+        self.tracks.append(t)
+        return t
+
+    def remove_track(self, key):
+        """Studio console only: remove a track that was added with add_track() (or by a MIDI import), with its
+        notes.  The console's own 12 channels cannot be removed."""
+        t = self.track(key)
+        if not t.is_added:
+            raise ValueError("'%s' is one of the console's own channels and cannot be removed (only added tracks can)" % t.name)
+        at = t.index
+        self.tracks.remove(t)
+        for later in self.tracks[at:]:
+            later.spec.index -= 1
+        for other in self.tracks:
+            d = other.duck_settings
+            if d and d.get("source") is not None:
+                if d["source"] == at:
+                    other.duck_settings = None
+                elif d["source"] > at:
+                    d["source"] -= 1
+        return self
+
     def track(self, key):
         """Track by index, name ("Pulse 1", case/space-insensitive) or role ("lead", "bass", "drums" ...)."""
         if isinstance(key, Track):
@@ -1905,7 +2004,9 @@ def _lower_keys(d):
 
 
 _INST_CANON = {k.lower(): k for k in list(_CAMEL_TO_SNAKE) + ["id"]}
-_CHANNEL_KNOWN = ("name", "instrument", "volume", "pan", "muted", "reverbsend", "delaysend", "chorussend", "duck", "eq",
+MAX_TRACKS = 32          # most tracks of a studio song (the console starts with 12)
+MAX_POLYPHONY = 32       # most voices of one studio track
+_CHANNEL_KNOWN = ("name", "instrument", "volume", "pan", "muted", "role", "polyphony", "reverbsend", "delaysend", "chorussend", "duck", "eq",
                   "automation", "notes")
 _OP_CANON = {k.lower(): k for k in _FM_OP_DEFAULTS}
 
@@ -1924,6 +2025,8 @@ def _canon_instrument(i):
                 v["noise"] = True
         elif ck == "filter":
             v = _synth.FILTER.canon(v)
+        elif ck == "distortion":
+            v = _synth.DISTORTION.canon(v)
         elif ck == "unison":
             v = _synth.UNISON.canon(v)
         elif ck == "dx":
@@ -1944,6 +2047,9 @@ def _canon_channel(c):
     raw = c
     c = _lower_keys(c)
     out = {k: c[k] for k in ("name", "instrument", "volume", "pan", "muted") if k in c}
+    for k in ("role", "polyphony"):
+        if c.get(k) is not None:
+            out[k] = c[k]
     for low, camel in (("reverbsend", "reverbSend"), ("delaysend", "delaySend"), ("chorussend", "chorusSend")):
         if c.get(low):
             out[camel] = c[low]

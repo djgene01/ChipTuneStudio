@@ -29,7 +29,7 @@ public partial class MainWindow
     SongSnapshot? _present;
     int _epochCounter;
     bool _restoring;
-    string? _toolLabel;
+    string? _toolLabel, _nextMergeKey;
 
     static SampleData CopySample(SampleData s) => new()
     {
@@ -110,6 +110,7 @@ public partial class MainWindow
         bool ok = undo ? _history.TryUndo(_present, out state, out label) : _history.TryRedo(_present, out state, out label);
         if (!ok) { ShowStatus(undo ? "NOTHING TO UNDO" : "NOTHING TO REDO"); return false; }
         var from = _present;
+        var keep = Roll.SelectedNotes().Select(n => (n.Step, n.Pitch, n.Length)).ToHashSet();
         _restoring = true;
         try
         {
@@ -129,6 +130,7 @@ public partial class MainWindow
             _selectedChannel = Math.Clamp(channel, 0, Math.Max(0, song.Channels.Count - 1));
             RefreshAll();
             if (!sameSong) SyncScriptBox();
+            else if (keep.Count > 0) Roll.Select(Song.Channels[_selectedChannel].Notes.Where(n => keep.Contains((n.Step, n.Pitch, n.Length))));
         }
         catch (Exception ex)
         {
@@ -187,7 +189,7 @@ public partial class MainWindow
         RegisterCommand("loop.clear", "TRANSPORT", "Clear the loop range (or right-click the ruler)", "Shift+L", ClearLoop, false, (Key.L, Shift));
 
         RegisterCommand("undo", "EDIT", "Undo (also takes back what Claude or a script did)", "Ctrl+Z", () => Undo(), true, (Key.Z, Ctrl));
-        RegisterCommand("redo", "EDIT", "Redo", "Ctrl+Y / Ctrl+Shift+Z", () => Redo(), true, (Key.Y, Ctrl), (Key.Z, Ctrl | Shift));
+        RegisterCommand("redo", "EDIT", "Redo (also Ctrl+Shift+Z)", "Ctrl+Y", () => Redo(), true, (Key.Y, Ctrl), (Key.Z, Ctrl | Shift));
         RegisterCommand("select.all", "EDIT", "Select all notes of the channel", "Ctrl+A", Roll.SelectAll, false, (Key.A, Ctrl));
         RegisterCommand("select.none", "EDIT", "Deselect / cancel a drag", "Esc", () => { if (Roll.IsDragging) Roll.CancelDrag(); else Roll.ClearSelection(); }, false, (Key.Escape, None));
         RegisterCommand("copy", "EDIT", "Copy", "Ctrl+C", CopySelection, false, (Key.C, Ctrl));
@@ -202,8 +204,8 @@ public partial class MainWindow
         RegisterCommand("move.down", "NOTES", "", "", () => Nudge(0, -1), false, (Key.Down, None));
         RegisterCommand("octave.up", "NOTES", "Move the selection one octave", "Shift+↑ ↓", () => Nudge(0, 12), false, (Key.Up, Shift));
         RegisterCommand("octave.down", "NOTES", "", "", () => Nudge(0, -12), false, (Key.Down, Shift));
-        RegisterCommand("longer", "NOTES", "Make the selection longer / shorter", "Shift+→ ←", () => Roll.ResizeSelection(1), false, (Key.Right, Shift));
-        RegisterCommand("shorter", "NOTES", "", "", () => Roll.ResizeSelection(-1), false, (Key.Left, Shift));
+        RegisterCommand("longer", "NOTES", "Make the selection longer / shorter", "Shift+→ ←", () => NudgeLength(1), false, (Key.Right, Shift));
+        RegisterCommand("shorter", "NOTES", "", "", () => NudgeLength(-1), false, (Key.Left, Shift));
         RegisterCommand("bar.left", "NOTES", "Move the selection (or the marker) one bar", "Ctrl+← →", () => Nudge(-BarSteps, 0), false, (Key.Left, Ctrl));
         RegisterCommand("bar.right", "NOTES", "", "", () => Nudge(BarSteps, 0), false, (Key.Right, Ctrl));
         RegisterCommand("louder", "NOTES", "Selection louder / quieter (or drag in the VOL lane)", "] [", () => NudgeVolume(1), false, (Key.OemCloseBrackets, None));
@@ -213,7 +215,7 @@ public partial class MainWindow
         RegisterCommand("tool.select", "TOOLS", "Select: drag a box around notes (Shift adds)", "V or 2", () => SetTool(RollTool.Select), false, (Key.V, None), (Key.D2, None), (Key.NumPad2, None));
         RegisterCommand("tool.erase", "TOOLS", "Erase: click or drag over notes", "E or 3", () => SetTool(RollTool.Erase), false, (Key.E, None), (Key.D3, None), (Key.NumPad3, None));
 
-        RegisterCommand("zoom.in", "VIEW", "Zoom in / out (also Ctrl+mouse wheel; Ctrl+Shift+wheel = row height)", "Ctrl + / Ctrl −", () => ZoomBy(1.25, 1), false, (Key.OemPlus, Ctrl), (Key.Add, Ctrl));
+        RegisterCommand("zoom.in", "VIEW", "Zoom in / out (also Ctrl+mouse wheel; Ctrl+Shift+wheel = row height)", "Ctrl +  /  Ctrl -", () => ZoomBy(1.25, 1), false, (Key.OemPlus, Ctrl), (Key.Add, Ctrl));
         RegisterCommand("zoom.out", "VIEW", "", "", () => ZoomBy(0.8, 1), false, (Key.OemMinus, Ctrl), (Key.Subtract, Ctrl));
         RegisterCommand("zoom.fit", "VIEW", "Fit the whole song in the window", "F", ZoomFit, false, (Key.F, None));
         RegisterCommand("zoom.reset", "VIEW", "Normal zoom", "Ctrl+0", () => ZoomTo(PianoRoll.DefaultStepW, PianoRoll.DefaultRowH), false, (Key.D0, Ctrl), (Key.NumPad0, Ctrl));
@@ -242,6 +244,8 @@ public partial class MainWindow
         var mods = Keyboard.Modifiers & (Ctrl | Shift | ModifierKeys.Alt);
         var focus = Keyboard.FocusedElement;
         if (IsTyping(focus) && key != Key.F1) return;
+        // Esc always closes an open panel first (mixer, FX, mix analysis, shortcut list)
+        if (key == Key.Escape && mods == None && Overlay.Visibility == Visibility.Visible) { CloseOverlay(); e.Handled = true; return; }
         if (!_keys.TryGetValue((key, mods), out var cmd)) return;
         if (!cmd.Global)
         {
@@ -265,11 +269,13 @@ public partial class MainWindow
         Roll.Edited += label =>
         {
             _dirty = true; _handEdited = true;
-            UpdateTitle(); UpdateCounts();
+            UpdateTitle(); UpdateCounts(); UpdateGuide();
             if (LengthBox.Text != Song.LengthSteps.ToString()) { bool was = _updating; _updating = true; LengthBox.Text = Song.LengthSteps.ToString(); _updating = was; Playhead.Height = Roll.Height; }
             Roll.InvalidateVisual();
             VelLane.InvalidateVisual();
-            Commit(label);
+            string? key = _nextMergeKey;
+            _nextMergeKey = null;
+            Commit(label, key);
         };
         Roll.Audition += n =>
         {
@@ -281,7 +287,7 @@ public partial class MainWindow
         Roll.KeyPressed += pitch =>
         {
             if (_audio.IsPlaying || _selectedChannel >= Song.Channels.Count) return;
-            Try(() => _audio.Audition(Song, Console, _selectedChannel, pitch, Song.Channels[_selectedChannel].Instrument));
+            Try(() => _audio.Audition(Song, Console, _selectedChannel, pitch, AuditionInstrument()));
         };
         Roll.SelectionChanged += () => { VelLane.InvalidateVisual(); UpdateHint(); };
         Roll.HoverChanged += UpdateHint;
@@ -320,6 +326,8 @@ public partial class MainWindow
     {
         Roll.View = new Rect(RollScroll.HorizontalOffset, RollScroll.VerticalOffset, Math.Max(0, RollScroll.ViewportWidth), Math.Max(0, RollScroll.ViewportHeight));
         Roll.InvalidateVisual();
+        Drums.View = Roll.View;
+        if (DrumsVisible) Drums.InvalidateVisual();
         VelLane.Offset = RollScroll.HorizontalOffset;
         VelLane.InvalidateVisual();
         AutoStrip.Offset = RollScroll.HorizontalOffset;
@@ -347,7 +355,7 @@ public partial class MainWindow
         void Mark(Button b, bool on) { b.Foreground = on ? Gold : Brushes.White; b.Opacity = on ? 1 : 0.7; }
         Mark(GhostButton, Roll.ShowGhosts);
         Mark(HearButton, _hear);
-        Mark(VelButton, VelLane.Visibility == Visibility.Visible);
+        Mark(VelButton, _velWanted);
     }
 
     void ToggleGhost() { Roll.ShowGhosts = !Roll.ShowGhosts; Roll.InvalidateVisual(); UpdateToggles(); }
@@ -357,7 +365,8 @@ public partial class MainWindow
 
     void Vel_Click(object sender, RoutedEventArgs e)
     {
-        VelLane.Visibility = VelLane.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        _velWanted = !_velWanted;
+        VelLane.Visibility = _velWanted && !DrumsVisible ? Visibility.Visible : Visibility.Collapsed;
         UpdateToggles();
     }
 
@@ -387,7 +396,8 @@ public partial class MainWindow
         double step = (RollScroll.HorizontalOffset + ax - PianoRoll.Gutter) / Roll.StepW;
         double row = (RollScroll.VerticalOffset + ay - PianoRoll.RulerH) / Roll.RowH;
         Roll.SetZoom(stepW, rowH);
-        Playhead.Height = Roll.Height;
+        Drums.Refresh();
+        Playhead.Height = DrumsVisible ? Drums.Height : Roll.Height;
         AutoStrip.StepW = Roll.StepW;
         RollScroll.UpdateLayout();
         RollScroll.ScrollToHorizontalOffset(Math.Max(0, step * Roll.StepW + PianoRoll.Gutter - ax));
@@ -480,8 +490,21 @@ public partial class MainWindow
 
     void Nudge(int dStep, int dPitch)
     {
-        if (Roll.Selection.Count > 0) { Roll.MoveSelection(dStep, dPitch); return; }
+        if (Roll.Selection.Count > 0)
+        {
+            _nextMergeKey = "nudge-move";
+            Roll.MoveSelection(dStep, dPitch);
+            _nextMergeKey = null;
+            return;
+        }
         if (dStep != 0) SetMarker(Roll.Marker + dStep, true);
+    }
+
+    void NudgeLength(int delta)
+    {
+        _nextMergeKey = "nudge-length";
+        Roll.ResizeSelection(delta);
+        _nextMergeKey = null;
     }
 
     void NudgeVolume(int delta)
@@ -565,6 +588,7 @@ public partial class MainWindow
     void UpdateHint()
     {
         if (HintText == null) return;
+        if (DrumsVisible) { HintText.Text = DrumHint(); return; }
         var parts = new List<string>();
         if (Roll.HoverPitch >= 0 && Roll.HoverStep >= 0) parts.Add($"{Music.NoteName(Roll.HoverPitch)} · {Where(Roll.HoverStep)}");
         else if (Roll.HoverStep >= 0) parts.Add(Where(Roll.HoverStep));
@@ -576,14 +600,16 @@ public partial class MainWindow
         string tip = Roll.HoverZone switch
         {
             "ruler" => "Click: play from here · drag: loop a range · right-click: clear the loop",
-            "keys" => "Click a key to hear it",
+            "keys" => "Click a key to hear it (with the instrument picked on the right)",
             "edge" => "Drag: change the length (of the whole selection)",
             "note" => Roll.Tool == RollTool.Erase ? "Click or drag: erase" : "Drag: move · Ctrl+drag: copy · Shift+click: add to selection · double-click: delete · right-click: menu",
             "empty" => Roll.Tool switch
             {
                 RollTool.Select => "Drag: select notes in a box (Shift adds) · B = draw tool",
                 RollTool.Erase => "Drag over notes to erase them · B = draw tool",
-                _ => _recording ? "Step record: click moves the cursor; play notes on the MIDI keyboard" : "Click: add a note (drag right for its length) · Shift+drag: select · V = select tool",
+                _ => _recording ? "Step record: click moves the cursor; play notes on the MIDI keyboard"
+                    : Roll.Polyphony <= 1 ? "Click: add a note (drag right for its length) · ONE note at a time here: a new note cuts what it overlaps · Shift+drag: select"
+                    : "Click: add a note (drag right for its length) · Shift+drag: select · V = select tool",
             },
             _ => sel > 0 ? "Arrows move · Shift+←→ length · Ctrl+C/X/V/D · Del · [ ] volume · F1 = all shortcuts"
                 : "Space = play · click the ruler to set the start · Ctrl+wheel = zoom · F1 = all shortcuts",
@@ -640,20 +666,20 @@ public partial class MainWindow
     void ToggleHelp()
     {
         if (_overlayKind == "help") { CloseOverlay(); return; }
-        var columns = new StackPanel { Orientation = Orientation.Horizontal };
+        var columns = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = Math.Max(520, ActualWidth - 90) };
         StackPanel? column = null;
         int rows = 0;
         foreach (var group in _commands.GroupBy(c => c.Group))
         {
             var visible = group.Where(c => c.Name.Length > 0).ToList();
-            if (column == null || rows + visible.Count > 17) { column = new StackPanel { Margin = new Thickness(0, 0, 26, 0) }; columns.Children.Add(column); rows = 0; }
+            if (column == null || rows + visible.Count > 17) { column = new StackPanel { Margin = new Thickness(0, 0, 26, 12) }; columns.Children.Add(column); rows = 0; }
             column.Children.Add(new PixelText { Text = group.Key, Foreground = Gold, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, rows == 0 ? 0 : 10, 0, 5) });
             rows += 2;
             foreach (var c in visible)
             {
                 var line = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-                var keys = new TextBlock { Text = c.Keys, Width = 132, Foreground = Sky, FontWeight = FontWeights.Bold, FontSize = 12 };
-                var name = new TextBlock { Text = c.Name, Foreground = Soft, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 330 };
+                var keys = new TextBlock { Text = c.Keys, Width = 116, Foreground = Sky, FontWeight = FontWeights.Bold, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+                var name = new TextBlock { Text = c.Name, Foreground = Soft, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 262 };
                 line.Children.Add(keys);
                 line.Children.Add(name);
                 column.Children.Add(line);
@@ -676,11 +702,16 @@ public partial class MainWindow
                      ("Keyboard column", "Hear a key"),
                      ("VOL lane drag", "Set note volumes (selection moves together)"),
                      ("Wheel", "Scroll · Shift = sideways · Ctrl = zoom · Ctrl+Shift = row height"),
+                     ("Drum grid cell", "Click: hit on / off · drag: paint · right-click: clear"),
+                     ("Shift / Ctrl+click", "Drum grid: cycle ghost / normal / accent · write an accent"),
+                     ("Drum row name", "Click: hear it · box in front: mute the row while playing"),
+                     ("Channel name", "Double-click: rename · S / M buttons: solo / mute"),
+                     ("Panel edges", "Drag to resize the side panels (F2 / F3 hide them)"),
                  })
         {
             var line = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-            line.Children.Add(new TextBlock { Text = k, Width = 132, Foreground = Sky, FontWeight = FontWeights.Bold, FontSize = 12 });
-            line.Children.Add(new TextBlock { Text = t, Foreground = Soft, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
+            line.Children.Add(new TextBlock { Text = k, Width = 116, Foreground = Sky, FontWeight = FontWeights.Bold, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            line.Children.Add(new TextBlock { Text = t, Foreground = Soft, FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 262 });
             mouse.Children.Add(line);
         }
         columns.Children.Add(mouse);
@@ -718,6 +749,13 @@ public partial class MainWindow
             case "zoom": ZoomTo(D("stepW", Roll.StepW), D("rowH", Roll.RowH)); break;
             case "scroll": RollScroll.ScrollToHorizontalOffset(D("x", RollScroll.HorizontalOffset)); RollScroll.ScrollToVerticalOffset(D("y", RollScroll.VerticalOffset)); RollScroll.UpdateLayout(); SyncRollView(); break;
             case "scale": ScaleRootBox.SelectedIndex = I("root", -1) + 1; ScaleModeBox.SelectedIndex = I("mode"); break;
+            case "view": if (a["name"]?.GetValue<string>() == "script") ShowView(true); else { SetNoteView(a["name"]?.GetValue<string>() ?? "roll"); ShowView(false); } break;
+            case "kit": KitBox.SelectedIndex = Math.Max(0, Array.IndexOf(DrumGridModel.Kits, a["name"]?.GetValue<string>() ?? "default")); break;
+            case "solo": ToggleSolo(I("index")); break;
+            case "panel": TogglePanel(a["side"]?.GetValue<string>() != "right"); break;
+            case "mixer": ToggleMixer(); break;
+            case "instrument": SelectInstrument(I("id")); break;
+            case "search": InstrumentSearch.Text = a["text"]?.GetValue<string>() ?? ""; break;
             case "command":
                 result["done"] = RunCommand(a["id"]?.GetValue<string>() ?? "");
                 break;
@@ -747,6 +785,16 @@ public partial class MainWindow
         }
         ch = Song.Channels[_selectedChannel];
         result["channel"] = _selectedChannel;
+        result["noteView"] = _scriptVisible ? "script" : _noteView;
+        result["drumRows"] = new JsonArray(Drums.Rows.Select(r => (JsonNode?)(r.Name + "@" + r.Pitch)).ToArray());
+        result["kit"] = KitOfChannel(_selectedChannel);
+        result["solo"] = new JsonArray(_solo.OrderBy(i => i).Select(i => (JsonNode?)i).ToArray());
+        result["panels"] = (_leftShown ? "L" : "-") + (_rightShown ? "R" : "-") + $" {LeftCol.ActualWidth:0}/{RightCol.ActualWidth:0}";
+        result["instrument"] = SelectedInstrument?.Name;
+        result["listed"] = InstrumentList.Items.Count;
+        result["overlay"] = _overlayKind;
+        result["rowMutes"] = _rowMutes.Values.Sum(v => v.Count);
+        result["playing"] = _audio.IsPlaying || _rendering;
         result["tool"] = Roll.Tool.ToString().ToLowerInvariant();
         result["notes"] = ch.Notes.Count;
         result["selection"] = new JsonArray(Roll.SelectedNotes().Take(40).Select(n => (JsonNode?)NoteNode(n)).ToArray());

@@ -84,6 +84,8 @@ print(chiptune.console("nes").describe())     # channels, ranges, polyphony, ins
 
 * `"studio"` is the free-form polyphonic console: 12 stereo tracks (Lead, Lead 2, Chords, Pad, Keys,
   Arp, Bass, Sub, FX, Drums, Drums 2, Perc), 8 voices each, any instrument on any track, echo available.
+  A song can add tracks (`song.add_track(...)`, up to 32) and give a track more voices
+  (`track.polyphony = 16`, up to 32) - section 30.
   It is the only console with `synth_features`: instrument filter / unison / sub-oscillator / glide / DX
   patches, the `supersaw` wave, note velocity and per-note pan, and cutoff / resonance / pitch-bend
   automation (sections 19, 20, 23). Used on another console these are ignored - `song.check()` says so.
@@ -183,6 +185,7 @@ unknown fields are rejected with the list of valid ones. Fields (snake_case, als
 |---|---|
 | `kind` | channel kind it is designed for (`pulse`, `triangle`, `noise`, `dpcm`, `wave`, `square`, `tia`, `ay`, `sid`, `fm`, `sample`, `synth` ...) |
 | `attack_ms`, `decay_ms`, `sustain` (0..1), `release_ms` | volume envelope |
+| `envelope_curve` | `"linear"` (default, classic sound-driver ramps) or `"exponential"` (natural analog-style decay) - section 19 |
 | `duty` | pulse duty index (NES/GB: 0=12.5%, 1=25%, 2=50%, 3=75%) |
 | `duty_seq` | duty per 60 Hz frame from the note start (last value held) |
 | `arpeggio` | semitone offsets cycled every frame: `[0, 0, 4, 4, 7, 7]` = fake major chord |
@@ -194,12 +197,12 @@ unknown fields are rejected with the list of valid ones. Fields (snake_case, als
 | `pulse_width` (percent), `pwm_depth`, `pwm_rate` | pulse-width modulation (C64, studio) |
 | `fm` | FM patch (Genesis and x68000 FM channels, studio): `dict(algorithm=0..7, feedback=0..7, operators=[dict(multiple=, level=0..127 (0 loudest, 127 silent), attack_ms=, decay_ms=, sustain=, release_ms=, detune_cents=), ...])` with **4 operators**; see below. OPL consoles (`adlib`, `opl3`): **2 operators** (algorithm 0 = FM, 1 = additive) or, on the opl3 `4-Op` channels, 4 operators (algorithm 0 = 1>2>3>4, 1 = 1 + 2>3>4, 2 = 1>2 + 3>4, 3 = 1 + 2>3 + 4); operators also take `wave=` (adlib 0..3: sine, half sine, absolute sine, quarter sine; opl3 also 4..7: alternating sine, camel sine, square, log sawtooth), `tremolo=True`, `vibrato=True` (the chip's fixed LFOs). `noise=True` on the patch turns the last operator into noise (drums; on `x68000` only channel `FM 8 / Noise`). `song.check()` reports a 4-operator patch on a 2-operator channel, waves above 3 on adlib and noise on x68000 FM 1-7 |
 | `default_note` | suggested pitch; set for one-shot drums |
-| `filter`, `unison`, `sub_level`, `glide_ms` | studio console: per-voice filter, stacked detuned oscillators, sub-oscillator, portamento - section 19 |
+| `filter`, `distortion`, `unison`, `sub_level`, `glide_ms` | studio console: per-voice filter, distortion / bit crusher, stacked detuned oscillators, sub-oscillator, portamento - section 19 |
 | `dx` | studio console: DX7-style 6-operator FM patch - section 20 |
 | `analog` | studio console: multi-oscillator patch (up to 3 oscillators, sync, ring, noise, pitch envelope, drift) - section 26 |
 | `drum` | studio console: synthesised drum-machine voice (808 / 909 style) - section 27 |
 
-The studio console has 141 presets. `song.instrument_names(family=...)` / `song.families()` list them by
+The studio console has 177 presets (the last 36, "GM ...", are General MIDI hand percussion - section 30). `song.instrument_names(family=...)` / `song.families()` list them by
 family (`instrument.family`): `"dx"` (24 DX7-style FM presets: "DX E.Piano", "DX Bell", "DX Bass", "DX Brass",
 "DX Strings" ...), `"analog"` (33 filter / unison / multi-oscillator synths: "Analog Bass", "Acid Bass",
 "Juno Pad", "Supersaw Lead", "Sweep Pad", "Filter Pluck", "Reese Bass", "Warm Pad", "Mono Bass",
@@ -798,7 +801,7 @@ multi-oscillator patch (hard sync, ring modulation, noise, pitch envelope): sect
 | argument | meaning |
 |---|---|
 | `wave` | `saw`, `square`, `pulse` (+ `pulse_width`), `pulse25`, `pulse12`, `triangle`, `sine`, `supersaw` (7 detuned saws) or `noise` |
-| `cutoff`, `resonance`, `filter_type` | filter cutoff in Hz (16..19800), resonance 0..1 (above 0.6 it whistles), type `lowpass24` (24 dB/oct, the classic synth filter), `lowpass` (12 dB), `highpass`, `bandpass`, `notch` |
+| `cutoff`, `resonance`, `filter_type` | filter cutoff in Hz (16..19800), resonance 0..1 (above 0.6 it whistles), type `lowpass24` (24 dB/oct, the classic synth filter), `ladder` (Moog-style 24 dB/oct: `drive` saturates inside the resonance loop, resonance thins the bass - fat, squelchy basses and leads), `lowpass` (12 dB), `highpass`, `bandpass`, `notch` |
 | `env` | how far the filter envelope moves the cutoff at its peak, in **semitones** (-96..96; 36 = three octaves up from `cutoff`). This is what makes a bass "pluck" or a pad "bloom" |
 | `filter_attack_ms`, `filter_decay_ms`, `filter_sustain` (0..1), `filter_release_ms` | the filter envelope: short decay + sustain 0 = pluck / bass; long attack = slow sweep-in |
 | `key_track` | 0..1: the cutoff follows the note pitch (1 = exactly; reference C4) |
@@ -818,6 +821,15 @@ The same things as instrument fields (`song.new_instrument(...)`, `instrument.up
   `filter=None` removes it. Shortcuts: `filter=800` (cutoff), `filter="highpass"` (type).
 * `unison=dict(voices=1..7, detune_cents=0..100, spread=0..1)` (or just `unison=5`); `unison=None` removes it.
 * `sub_level=0..1`, `glide_ms=...`.
+* `distortion=dict(type=, amount=0..1, mix=0..1, crush_bits=0..16, downsample=1..64)` - per-voice distortion after the
+  filter and before the volume envelope. Types `chiptune.DISTORTION_TYPES`: `soft` (tanh), `hard` (clip), `cubic`,
+  `diode`, `asym` (adds even harmonics), `tube`, `fold` and `sinefold` (wavefolders - metallic, buzzy), `shape`.
+  `amount` 0 switches the shaper off; `crush_bits` (0 = off) is a bit crusher, `downsample` (1 = off) holds every
+  Nth sample for gritty aliasing. Shortcuts: `distortion="fold"`, `distortion=0.7`, `distortion=True`. It merges like
+  `filter`; `distortion=None` removes it. Studio console only.
+* `envelope_curve="exponential"` (any console) - the volume envelope rises fast and decays / releases exponentially,
+  reaching -60 dB at `decay_ms` / `release_ms`, like an analog synth or a real instrument (natural plucks, pianos,
+  bells and pad tails). The default `"linear"` keeps the classic straight ramps of a chip sound driver.
 * Wrong names or out-of-range values raise a `ValueError` listing what is valid.
 
 Recipes: **bass** - saw or square, `filter_type="lowpass24"`, cutoff 120-250, env 30-45, filter decay
@@ -1345,7 +1357,62 @@ instrument sounds, effects and automation are not in it; `bitrate_kbps`, `loops`
 [--console id] [--steps-per-beat n] [--kit default|808|909]`. The result is an ordinary song: a script run
 afterwards receives it as the current song and can go on editing it.
 
-## 30. Public names
+## 30. More tracks, more voices, General MIDI percussion (studio console)
+
+**Tracks.** A studio song starts with the console's 12 tracks and may have up to 32:
+
+```python
+from chiptune import Song
+song = Song("studio")
+strings = song.add_track("Strings", instrument="Strings", role="pad", polyphony=12)
+strings.comp("Am F C G", volume=9)
+song.remove_track("Strings")        # only added tracks can be removed
+```
+
+`song.add_track(name=None, instrument=None, role=None, polyphony=None, volume=None, pan=None)` returns the new
+`Track`. The name is made unique ("Strings 2"); `role` is free text (`"lead"`, `"pad"`, `"bass"`, `"drums"`,
+`"perc"` ...) - `"drums"` / `"perc"` make it a drum track for the kit; `track.is_added` tells added tracks from
+the console's own. In the project JSON an added track is one more entry of `channels` with `"role"`. The classic
+consoles have the fixed channels of their chip: `add_track` raises a `ValueError` there.
+
+**Voices.** Every studio track plays 8 notes at once; `track.polyphony = n` (1..32, `None` = 8) changes that
+(`"polyphony"` in the channel JSON). `song.check()` reports chords with more notes than the track has voices,
+so raise the voices for big chords, long overlapping pads or dense drums:
+
+```python
+from chiptune import Song
+song = Song("studio")
+song.pad.polyphony = 16
+song.pad.chord(["C2", "G2", "E3", "B3", "D4", "F#4", "A4", "C5", "E5", "G5"], 16)
+```
+
+**General MIDI percussion.** Instruments 142-177 ("GM ...") are synthesised hand percussion and extra cymbals,
+each with its General MIDI key as default note: GM Bongo Hi / Low, GM Conga Mute / Hi / Low, GM Timbale Hi / Low,
+GM Agogo Hi / Low, GM Cabasa, GM Maracas, GM Tambourine, GM Triangle Mute / Open, GM Whistle Short / Long,
+GM Guiro Short / Long, GM Claves, GM Wood Block Hi / Low, GM Cuica Mute / Open, GM Vibraslap, GM Splash, GM China,
+GM Crash 2, GM Ride 2, GM Ride Bell, GM Sticks, GM Jingle Bell, GM Bell Tree, GM Castanets, GM Surdo Mute / Open,
+GM Pedal Hat. They belong to no kit (the default / 808 / 909 kits are unchanged) and work in `song.drums` by a
+short name or by their instrument name:
+
+```python
+from chiptune import Song
+song = Song("studio")
+song.drums(kick="x...x...x...x...", conga="..x...x...x..x..", tambourine="x.x.x.x.x.x.x.x.",
+           **{"GM Agogo Hi": "....x.......x..."})
+```
+
+Short names (`chiptune.drums.PERCUSSION`): conga, conga_low, conga_mute, bongo, bongo_low, timbale, timbale_low,
+agogo, agogo_low, cabasa, maracas, tambourine, triangle, triangle_mute, whistle, whistle_long, guiro, guiro_long,
+claves, woodblock, woodblock_low, cuica, cuica_mute, vibraslap, splash, china, ride_bell, sticks, jingle_bell,
+bell_tree, castanets, surdo, surdo_mute, pedal_hat. New drum-machine types for `song.drum_machine(name, type)`:
+`conga` (also bongos), `timbale`, `tambourine`, `triangle`, `whistle`, `guiro`, `cuica`, `vibraslap` (they ignore
+`style`). Like the 808 / 909 kits these are built from simple models (tuned skins, filtered noise, inharmonic
+sines), not samples.
+
+**MIDI import** on the studio console uses all of this: it adds tracks, raises voices and maps every percussion
+key, so a full General MIDI file normally imports without dropped notes (see section 29).
+
+## 31. Public names
 
 `from chiptune import ...`: `Song`, `Track`, `Instrument`, `Note`, `Section`, `DrumKit`, `DRUM_PIECES`,
 `INSTRUMENT_FIELDS`, `FM_OPERATOR_FIELDS`, `Pattern`, `Clip`, `Ev`, `pattern`, `parse_length`,
@@ -1355,7 +1422,7 @@ afterwards receives it as the current song and can go on editing it.
 `ConsoleInfo`, `ChannelInfo`, `Effects`, `dx_patch`, `dx_op`, `dx_carriers`, `DX_ALGORITHMS`,
 `DX_CARRIERS`, `DX_ENVELOPES`, `DX_FIELDS`, `DX_OPERATOR_FIELDS`, `FILTER_FIELDS`, `FILTER_TYPES`,
 `FX_PRESETS`, `INSTRUMENT_FAMILIES`, `TRACK_AUTOMATION`, `SONG_AUTOMATION`, `AUTOMATION_CURVES`,
-`analog_osc`, `ANALOG_WAVES`, `DRUM_TYPES`, `DRUM_STYLES`, `load_sample`, `read_wav`, `write_wav`,
+`DISTORTION_FIELDS`, `DISTORTION_TYPES`, `ENVELOPE_CURVES`, `analog_osc`, `ANALOG_WAVES`, `DRUM_TYPES`, `DRUM_STYLES`, `load_sample`, `read_wav`, `write_wav`,
 `studio`, `theory`, `StudioError`, `api_reference`.
 
 `chiptune.api_reference()` returns this document.

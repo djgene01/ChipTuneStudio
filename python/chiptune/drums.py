@@ -9,7 +9,7 @@ hat > ride > shaker).
 from .catalog import kind_ok, norm
 from .pattern import _vol, grid_hits
 
-__all__ = ["DrumKit", "DRUM_PIECES"]
+__all__ = ["DrumKit", "DRUM_PIECES", "PERCUSSION"]
 
 # priority order: earlier wins when two pieces hit the same step of a mono channel
 DRUM_PIECES = ["kick", "snare", "clap", "rim", "tom_low", "tom_mid", "tom_hi", "crash", "open_hat", "hat", "ride", "shaker"]
@@ -31,6 +31,19 @@ _KIT_LABELS = {"kick": "Kick", "snare": "Snare", "clap": "Clap", "rim": "Rim", "
                "cowbell": "Cowbell", "clave": "Clave"}
 _FALLBACK = {"clap": "snare", "rim": "snare", "ride": "hat", "shaker": "hat", "open_hat": "hat", "crash": "open_hat"}
 _HAT_FAMILY = ("hat", "open_hat", "ride", "shaker")
+# short names for the studio console's General MIDI percussion set ("GM ..." instruments): song.drums(conga="x..x..x.")
+PERCUSSION = {
+    "conga": "GM Conga Hi", "congahi": "GM Conga Hi", "congalow": "GM Conga Low", "congamute": "GM Conga Mute",
+    "bongo": "GM Bongo Hi", "bongohi": "GM Bongo Hi", "bongolow": "GM Bongo Low", "timbale": "GM Timbale Hi",
+    "timbalehi": "GM Timbale Hi", "timbalelow": "GM Timbale Low", "agogo": "GM Agogo Hi", "agogohi": "GM Agogo Hi",
+    "agogolow": "GM Agogo Low", "cabasa": "GM Cabasa", "maracas": "GM Maracas", "tambourine": "GM Tambourine",
+    "triangle": "GM Triangle Open", "triangleopen": "GM Triangle Open", "trianglemute": "GM Triangle Mute",
+    "whistle": "GM Whistle Short", "whistlelong": "GM Whistle Long", "guiro": "GM Guiro Short", "guirolong": "GM Guiro Long",
+    "claves": "GM Claves", "woodblock": "GM Wood Block Hi", "woodblockhi": "GM Wood Block Hi", "woodblocklow": "GM Wood Block Low",
+    "cuica": "GM Cuica Open", "cuicamute": "GM Cuica Mute", "vibraslap": "GM Vibraslap", "splash": "GM Splash", "china": "GM China",
+    "ridebell": "GM Ride Bell", "sticks": "GM Sticks", "jinglebell": "GM Jingle Bell", "belltree": "GM Bell Tree",
+    "castanets": "GM Castanets", "surdo": "GM Surdo Open", "surdomute": "GM Surdo Mute", "pedalhat": "GM Pedal Hat",
+}
 _DEFAULT_LENGTH = {"crash": 4, "open_hat": 2, "ride": 2}
 
 
@@ -95,7 +108,7 @@ class DrumKit:
         out = []
         for i in self._drum_instruments():
             n = norm(i.name)
-            if not any(h in n for h in hints):
+            if not any(h in n for h in hints) or i.name.startswith("GM "):      # the "GM ..." percussion set belongs to no kit
                 continue
             if piece == "hat" and "open" in n:
                 continue
@@ -262,6 +275,8 @@ class DrumKit:
         if key in self.pieces:
             return self.pieces[key]
         inst = self.song._find_instrument(name) if key is None else None
+        if inst is None and key is None and norm(name) in PERCUSSION:
+            inst = self.song._find_instrument(PERCUSSION[norm(name)])          # hand percussion by a short name ("conga", "tambourine")
         if inst is not None:
             homes = sorted(self._channels_for(inst), key=lambda rt: rt[0])
             if not homes:

@@ -212,10 +212,10 @@ def _synth_warnings(song):
     for inst in song.instruments:
         d = inst.data
         who = "instrument '%s'" % inst.name
-        if not studio and (d.get("filter") is not None or d.get("unison") is not None or d.get("dx") is not None
-                           or d.get("analog") is not None or d.get("drum") is not None
+        if not studio and (d.get("filter") is not None or d.get("distortion") is not None or d.get("unison") is not None
+                           or d.get("dx") is not None or d.get("analog") is not None or d.get("drum") is not None
                            or d.get("subLevel") or d.get("glideMs")):
-            out.append("%s: filter / unison / sub_level / glide_ms / dx / analog / drum are ignored on console '%s' (studio console only)" % (who, con.id))
+            out.append("%s: filter / distortion / unison / sub_level / glide_ms / dx / analog / drum are ignored on console '%s' (studio console only)" % (who, con.id))
         for problem in (synth.analog_problem(d.get("analog")), synth.drum_problem(d.get("drum"))):
             if problem:
                 out.append("%s: %s" % (who, problem))

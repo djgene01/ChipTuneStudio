@@ -55,7 +55,8 @@ public sealed class AnalogPatch
 /// </summary>
 public sealed class DrumPatch
 {
-    /// <summary>"kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride" or "shaker".</summary>
+    /// <summary>"kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker", or the hand-percussion
+    /// types "conga" (also bongos), "timbale", "tambourine", "triangle", "whistle", "guiro", "cuica", "vibraslap" (these ignore the style).</summary>
     public string Type { get; set; } = "kick";
     /// <summary>"808" (round, boomy, sine and metallic-square based) or "909" (punchier, brighter, more noise and drive).</summary>
     public string Style { get; set; } = "808";
@@ -77,7 +78,8 @@ public static partial class SynthFeatures
 {
     public static readonly string[] AnalogWaves = { "saw", "pulse", "square", "triangle", "sine" };
     public static readonly string[] PitchEnvTargets = { "all", "osc2", "osc3" };
-    public static readonly string[] DrumTypes = { "kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker" };
+    public static readonly string[] DrumTypes = { "kick", "snare", "clap", "rim", "hat", "openhat", "tom", "cowbell", "clave", "crash", "ride", "shaker",
+        "conga", "timbale", "tambourine", "triangle", "whistle", "guiro", "cuica", "vibraslap" };
     public static readonly string[] DrumStyles = { "808", "909" };
 
     static void AnalogDrumWarnings(Instrument ins, string who, List<string> w)

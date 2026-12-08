@@ -34,7 +34,7 @@ public static partial class Renderer
                 ? "The song length is negative"
                 : $"The render would be {frames / sr / 60:0} minutes long; the limit is {MaxFrames / sr / 60} minutes");
         int total = (int)Math.Round((toStep - fromStep) * stepSec * sr) + (int)(tailSeconds * sr);
-        int count = Math.Min(song.Channels.Count, con.Channels.Length);
+        int count = con.ChannelCount(song);
 
         var bufs = new float[count][];
         var plan = MixPlan.Create(song, con, count);   // which channels / songs use the synth features (none = classic path)
@@ -42,7 +42,7 @@ public static partial class Renderer
         if (stats != null) { stats.ChannelPeak = new double[count]; stats.ChannelSumSq = new double[count]; stats.Frames = total; }
         Parallel.For(0, count, c =>
         {
-            int poly = con.Channels[c].Polyphony;
+            int poly = con.SpecOf(song, c).Polyphony;
             if (plan.SynthChannel[c])
                 bufs[c] = RenderChannelSynth(song, con, c, fromStep, toStep, stepSec, total, Math.Clamp(poly, 1, 64), out bufsR![c]);
             else
@@ -58,7 +58,7 @@ public static partial class Renderer
         for (int c = 0; c < count; c++)
         {
             var ch = song.Channels[c];
-            double pan = con.Channels[c].FixedPan ?? (con.Stereo ? Math.Clamp(ch.Pan, -1, 1) : 0);
+            double pan = con.SpecOf(song, c).FixedPan ?? (con.Stereo ? Math.Clamp(ch.Pan, -1, 1) : 0);
             float gl = (float)(ch.Volume * con.MasterGain * Math.Min(1, 1 - pan));
             float gr = (float)(ch.Volume * con.MasterGain * Math.Min(1, 1 + pan));
             var b = bufs[c];
@@ -73,7 +73,7 @@ public static partial class Renderer
             for (int c = 0; c < count; c++)
             {
                 var ch = song.Channels[c];
-                double pan = con.Channels[c].FixedPan ?? (con.Stereo ? Math.Clamp(ch.Pan, -1, 1) : 0);
+                double pan = con.SpecOf(song, c).FixedPan ?? (con.Stereo ? Math.Clamp(ch.Pan, -1, 1) : 0);
                 float gl = (float)(ch.Volume * con.MasterGain * Math.Min(1, 1 - pan));
                 float gr = (float)(ch.Volume * con.MasterGain * Math.Min(1, 1 + pan));
                 double peak = 0, sum = 0;
@@ -125,16 +125,7 @@ public static partial class Renderer
             if (countdown-- <= 0)
             {
                 countdown = spf - 1;
-                // volume envelope
-                if (stage == 0)
-                {
-                    env = inst.AttackMs <= 0 ? 1 : env + dtMs / inst.AttackMs;
-                    if (env >= 1) { env = 1; stage = 1; }
-                }
-                else if (stage == 1)
-                    env = inst.DecayMs <= 0 ? inst.Sustain : Math.Max(inst.Sustain, env - dtMs / inst.DecayMs);
-                else if (stage == 2)
-                    env = inst.ReleaseMs <= 0 ? 0 : Math.Max(0, env - dtMs / inst.ReleaseMs);
+                EnvelopeStep(inst, ref stage, ref env);
 
                 // pitch macros
                 double semis = cur.Pitch + inst.SlideSemisPerFrame * frame;
@@ -158,6 +149,50 @@ public static partial class Renderer
             buf[n] = voice.Next();
         }
         return buf;
+    }
+
+    static readonly double AttackCurveNorm = 1 - Math.Exp(-5);
+
+    /// <summary>
+    /// One 60 Hz step of the instrument volume envelope (stage 0 attack, 1 decay / sustain, 2 release).
+    /// envelopeCurve "exponential": the attack follows 1 - e^-5x (fast rise, gentle arrival), decay and release
+    /// fall exponentially and reach -60 dB (then the target) at decayMs / releaseMs, like an analog envelope.
+    /// </summary>
+    static void EnvelopeStep(Instrument inst, ref int stage, ref double env)
+    {
+        const double dtMs = 1000.0 / FrameRate;
+        bool exp = string.Equals(inst.EnvelopeCurve, "exponential", StringComparison.OrdinalIgnoreCase);
+        if (stage == 0)
+        {
+            if (inst.AttackMs <= 0) env = 1;
+            else if (exp)
+            {
+                double x = -Math.Log(1 - Math.Clamp(env, 0, 0.9999) * AttackCurveNorm) / 5 + dtMs / inst.AttackMs;
+                env = x >= 1 ? 1 : (1 - Math.Exp(-5 * x)) / AttackCurveNorm;
+            }
+            else env += dtMs / inst.AttackMs;
+            if (env >= 1) { env = 1; stage = 1; }
+        }
+        else if (stage == 1)
+        {
+            if (inst.DecayMs <= 0) env = inst.Sustain;
+            else if (exp)
+            {
+                env = inst.Sustain + (env - inst.Sustain) * Math.Exp(-6.9 * dtMs / inst.DecayMs);
+                if (env - inst.Sustain < 1e-3) env = inst.Sustain;
+            }
+            else env = Math.Max(inst.Sustain, env - dtMs / inst.DecayMs);
+        }
+        else if (stage == 2)
+        {
+            if (inst.ReleaseMs <= 0) env = 0;
+            else if (exp)
+            {
+                env *= Math.Exp(-6.9 * dtMs / inst.ReleaseMs);
+                if (env < 1e-3) env = 0;
+            }
+            else env = Math.Max(0, env - dtMs / inst.ReleaseMs);
+        }
     }
 
     // ------------------------------------------------------------------ polyphonic channels
@@ -225,15 +260,7 @@ public static partial class Renderer
             if (_countdown-- <= 0)
             {
                 _countdown = spf - 1;
-                if (_stage == 0)
-                {
-                    _env = inst.AttackMs <= 0 ? 1 : _env + dtMs / inst.AttackMs;
-                    if (_env >= 1) { _env = 1; _stage = 1; }
-                }
-                else if (_stage == 1)
-                    _env = inst.DecayMs <= 0 ? inst.Sustain : Math.Max(inst.Sustain, _env - dtMs / inst.DecayMs);
-                else if (_stage == 2)
-                    _env = inst.ReleaseMs <= 0 ? 0 : Math.Max(0, _env - dtMs / inst.ReleaseMs);
+                EnvelopeStep(inst, ref _stage, ref _env);
 
                 double semis = Cur.Pitch + inst.SlideSemisPerFrame * _frame;
                 if (inst.Arpeggio is { Length: > 0 } arp) semis += arp[_frame % arp.Length];
@@ -278,15 +305,7 @@ public static partial class Renderer
             if (_countdown-- <= 0)
             {
                 _countdown = spf - 1;
-                if (_stage == 0)
-                {
-                    _env = inst.AttackMs <= 0 ? 1 : _env + dtMs / inst.AttackMs;
-                    if (_env >= 1) { _env = 1; _stage = 1; }
-                }
-                else if (_stage == 1)
-                    _env = inst.DecayMs <= 0 ? inst.Sustain : Math.Max(inst.Sustain, _env - dtMs / inst.DecayMs);
-                else if (_stage == 2)
-                    _env = inst.ReleaseMs <= 0 ? 0 : Math.Max(0, _env - dtMs / inst.ReleaseMs);
+                EnvelopeStep(inst, ref _stage, ref _env);
 
                 double semis = Cur.Pitch + inst.SlideSemisPerFrame * _frame;
                 if (inst.Arpeggio is { Length: > 0 } arp) semis += arp[_frame % arp.Length];

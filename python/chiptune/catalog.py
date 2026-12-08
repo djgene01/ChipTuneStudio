@@ -46,6 +46,15 @@ class ChannelInfo:
     def __repr__(self):
         return "<Channel %d %r kind=%s role=%s polyphony=%d>" % (self.index, self.name, self.kind, self.role, self.polyphony)
 
+    @classmethod
+    def added(cls, index, name, role, model):
+        """Spec of a track added to a studio song (beyond the console's own channels)."""
+        role = (role or "extra").strip().lower()
+        drums = role.startswith("drum") or role.startswith("perc")
+        return cls({"index": index, "name": name, "kind": model.kind, "role": role, "defaultInstrument": model.default_instrument,
+                    "minNote": 0 if drums else 12, "maxNote": 127 if drums else 120, "fixedPan": None, "defaultPan": 0,
+                    "polyphony": model.polyphony})
+
 
 class ConsoleInfo:
     """A console template: id, name, chip, era, year, description, tips, stereo, echo, default_bpm,

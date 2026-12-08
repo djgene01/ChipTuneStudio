@@ -32,7 +32,7 @@ play it and export it as **WAV or MP3**.
 | `adlib` | AdLib / Sound Blaster (YM3812, OPL2) | 9 mono, 2-operator FM |
 | `opl3` | Sound Blaster 16 (YMF262, OPL3) | 12 mono: 6 four-operator + 6 two-operator FM, stereo |
 | `x68000` | Sharp X68000 / arcade boards (YM2151, OPM) | 8 mono four-operator FM + 1 ADPCM drum channel, stereo |
-| `studio` | **Chip Studio (polyphonic)** | **12 stereo tracks, 8 notes each** |
+| `studio` | **Chip Studio (polyphonic)** | **12 stereo tracks, 8 notes each (up to 32 tracks, 32 notes)** |
 
 The three Yamaha FM machines share the Genesis `fm` patch model. The OPL consoles add per-operator `wave`
 (adlib 0..3, opl3 0..7), `tremolo` and `vibrato`, 2-operator patches (algorithm 0 = FM, 1 = additive) and, on the
@@ -62,8 +62,13 @@ a project that uses none of it renders exactly as before.
 
 **Instruments (studio console only** - the classic chips ignore these fields and say so in a warning):
 
-- **Filter** per voice: `lowpass` (12 dB), `lowpass24`, `highpass`, `bandpass`, `notch`; cutoff, resonance, its own
-  ADSR envelope (`envAmount` in semitones), key tracking, LFO, drive and velocity-to-cutoff.
+- **Filter** per voice: `lowpass` (12 dB), `lowpass24`, `ladder` (Moog-style, drive inside the resonance loop),
+  `highpass`, `bandpass`, `notch`; cutoff, resonance, its own ADSR envelope (`envAmount` in semitones), key tracking,
+  LFO, drive and velocity-to-cutoff.
+- **Distortion** per voice (`distortion`): nine waveshaper curves (soft, hard, cubic, diode, asym, tube, fold,
+  sinefold, shape), a bit crusher (`crushBits`), a sample-rate reducer (`downsample`) and a wet / dry mix.
+- **Exponential envelopes** (`envelopeCurve: "exponential"`, works on every console): fast-rising attack and natural
+  exponential decay / release instead of the straight ramps of a chip sound driver.
 - **Unison** (up to 7 detuned oscillators with stereo spread), the `supersaw` wave, a square **sub oscillator**
   (`subLevel`) and **glide** (`glideMs`).
 - **DX-style FM** (`dx`): six sine operators, the 32 DX7 algorithms, feedback, DX7-style rate / level envelopes,
@@ -103,9 +108,17 @@ a project that uses none of it renders exactly as before.
   or `chiptune-cli sf2`.
 - **Notes** carry an optional `velocity` (0..127: brightness through the filter / DX velocity sensitivity, not
   loudness - that stays `volume` 0..15) and a per-note `pan`.
-- 141 instruments ship with the console: the 59 classic ones, 24 DX presets (ids 60-83), 20 analog presets
-  (ids 84-103: basses, pads, supersaw / hoover / sync leads, plucks ...), 13 multi-oscillator presets (ids 104-116)
-  and the drum machines (ids 117-130 `808 ...`, 131-141 `909 ...`).
+- 177 instruments ship with the console: the 59 classic ones, 24 DX presets (ids 60-83), 20 analog presets
+  (ids 84-103: basses, pads, supersaw / hoover / sync leads, plucks ...), 13 multi-oscillator presets (ids 104-116),
+  the drum machines (ids 117-130 `808 ...`, 131-141 `909 ...`) and the General MIDI percussion set (ids 142-177
+  `GM ...`: congas, bongos, timbales, agogo, cabasa, maracas, tambourine, triangle, guiro, cuica, whistles, wood
+  blocks, vibraslap, splash, china, ride bell ... - synthesised from simple models like the drum machines, not
+  samples; each has its General MIDI key as default note).
+- **More tracks and voices:** a studio song starts with 12 tracks and can have up to 32 (**+ TRACK** under the
+  channel list, `add_channel` / `remove_channel` over MCP, `song.add_track(...)` in Python); added tracks can be
+  renamed and removed. Every track plays 8 notes at once by default; click the **×8** badge of a channel (or use
+  `set_channel` `polyphony`, or `track.polyphony = 16` in Python) for 1..32. The classic consoles keep the
+  channels and voices of their chip.
 
 **Mixer (every console; not authentic on the classic chips):**
 
@@ -121,6 +134,20 @@ a project that uses none of it renders exactly as before.
   samples, limiter / compressor activity, an 8-band spectrum and the level of every track - and the studio turns
   that into plain-language hints ("Master is too hot ... enable the limiter", "Track 'Arp' is 24 dB below the
   loudest track"). Claude cannot hear, so this is how it mixes; every export result carries the short version.
+
+**Editing by hand (piano roll):** tools **DRAW** (click adds a note, dragging right sets its length), **SELECT** (box) and **ERASE** (keys B / V / E). In every tool: drag a note to move it with the whole selection, drag its right edge to resize, Ctrl+drag copies, Shift+click adds to the selection, Shift+drag selects a box, double-click deletes, right-click opens a menu (cut / copy / paste here / duplicate / volume / instrument).
+Keys: arrows move the selection (Shift+Up/Down an octave, Shift+Left/Right the length, Ctrl+Left/Right a bar), Ctrl+C / X / V / D, Del, `[` `]` note volume, Ctrl+A. **UNDO / REDO** (Ctrl+Z / Ctrl+Y, 100 steps) cover every change to the song - hand edits, gauges, settings, imports and also what Claude did over MCP or a script run loaded.
+The ruler above the notes sets the play start (click) and a loop range (drag; right-click clears); **Space** plays / stops, Shift+Space plays from the start, L loops the selection. The **VOL** lane under the roll sets note volumes by dragging. View: Ctrl+wheel or `-` `+` zoom, **FIT**, **GHOST** (other channels' notes), **HEAR** (audition while editing), **KEY** (scale highlight, visual only). The line under the roll says what the mouse will do; **F1** or **?** lists every shortcut. On a one-note-at-a-time channel a new or moved note cuts what it overlaps.
+
+**Drum grid:** the **DRUMS** tab (key D; a ★ marks channels made for drums) is a step sequencer over the selected channel: one row per drum sound, one cell per step. Click toggles a hit, dragging paints, right-click clears, Shift+click cycles ghost / normal / accent. Clicking a row name plays the drum; the box in front of it mutes the row while playing. On the studio console **KIT** switches between the classic drums and the 808 / 909 machines (existing hits move to the same drums of the other kit); **+ ROW** adds any other sound; **DUP BAR** (Ctrl+B) copies the bar at the marker into the next one. The hits are ordinary notes - they show in the piano roll, in `get_notes` and in every export. On the classic consoles the rows are the chip's own drum sounds, and because those channels play one note at a time a new hit replaces what was on that step (small dots mark taken steps).
+
+**Channels and mixer:** each channel in the list has **S** (solo) and **M** (mute) buttons (keys S / M for the selected channel, PgUp / PgDn select); double-click a channel name to rename it. Solo is a listening aid: it changes what PLAY renders, is not saved and is ignored by exports. **MIXER** (F4) shows every channel as a row with volume, pan, mute, solo, reverb / delay / chorus sends and a level meter, plus the master loudness; **MEASURE** renders the song again for fresh levels.
+
+**Instruments:** type in the search box to filter by name or family, **USED** shows only what the song uses. Below the list the selected instrument has a name box and gauges for what one actually reaches for - wave, the ADSR envelope (drawn as a curve), vibrato, and on the studio console filter, unison, sub oscillator and glide; FM and DX patches show algorithm, feedback and operator levels. **NEW**, **COPY** and **DELETE** manage the list (deleting an instrument that is in use asks first and puts the channels back on their standard sound); **JSON** opens every parameter as text. ♪ TEST, a double-click in the list or the piano keys of the roll play the selected instrument.
+
+**Arranging:** **BARS ▾** works on the loop range (drag on the ruler) or on the bar at the marker, on all channels at once: copy / paste (Ctrl+Shift+C / V), duplicate (Ctrl+Shift+D), insert empty bars (Ctrl+Shift+I), delete (Ctrl+Shift+Del), double the song, trim it to the last note, copy the selected channel's range to another channel and transpose (Ctrl+Up / Down = an octave). An empty song shows a short how-to-start guide.
+
+**Window:** drag the edges between the panels to resize them; F2 / F3 (or the ◀ ▶ buttons) hide the channel list and the instrument panel to give the notes the room. The layout works from about 1280x720.
 
 **In the window:** **FX** opens the effects panel (on/off boxes and gauges for reverb, delay, chorus, compressor,
 limiter; changes apply at the next PLAY). Channel rows get **REV / DLY / CHO** send gauges once the song has
@@ -325,9 +352,13 @@ started yet, and one run can export at most 120 minutes of audio in total.
 - **Import** (`import_midi`, OPEN button, `chiptune-cli midi`): format 0 and 1 files become a new song for the
   console you choose (the app uses the console selected in the CONSOLE box). The first tempo sets the bpm; notes
   are quantised to steps (4 per beat, or 6 / 8 / 12 / 16 / 24 when the file has triplets or finer notes). MIDI
-  channel 10 becomes the console's drums (on the studio console with the default, 808 or 909 kit); every other
-  part goes to one channel, busiest first, with an instrument picked from its General MIDI program.
-  *Honest note:* a console has a fixed number of channels, so parts that do not fit are left out; monophonic
+  channel 10 becomes the console's drums (on the studio console with the default, 808 or 909 kit) - all its
+  tracks together, so files that put every drum on its own track are fine; every other part goes to one channel,
+  busiest first, with an instrument picked from its General MIDI program. On the **studio console** a full General
+  MIDI arrangement normally comes in complete: it adds tracks for the parts beyond its 12 channels (up to 32),
+  raises a track's voices where chords or busy drums need more than 8 (up to 32), and has a sound for every
+  General MIDI percussion key (27..87; keys outside that range are played an octave away and reported).
+  *Honest note:* the classic consoles have a fixed number of channels, so parts that do not fit are left out; monophonic
   chips keep only the top line of a chord part; notes outside a channel's range move by octaves; tempo changes
   after the first, controllers (volume, pan, pitch bend) and mid-song program changes are not followed. The
   import report lists all of this.
@@ -362,7 +393,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 This fetches the Python runtime, publishes a self-contained x64 build to `installer\publish` and packages
-everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.6.0-x64.msi`. The MSI installs per
+everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.9.0-x64.msi`. The MSI installs per
 machine to `Program Files\ChipTune Studio` with a Start menu shortcut; it needs neither .NET nor Python on the
 target PC.
 
