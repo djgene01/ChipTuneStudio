@@ -291,7 +291,7 @@ public partial class MainWindow
         };
         Roll.SelectionChanged += () => { VelLane.InvalidateVisual(); UpdateHint(); };
         Roll.HoverChanged += UpdateHint;
-        Roll.TransportChanged += () => { UpdateHint(); UpdatePlayTip(); };
+        Roll.TransportChanged += () => { UpdateHint(); UpdatePlayTip(); UpdateLcd(); };
         Roll.ContextRequested += ShowRollMenu;
         VelLane.Roll = Roll;
         VelLane.Edited += label => { _dirty = true; _handEdited = true; UpdateTitle(); Commit(label); };
@@ -377,6 +377,7 @@ public partial class MainWindow
         Roll.ScaleMask = root < 0 ? null : Scales.Mask(root, Math.Max(0, ScaleModeBox.SelectedIndex));
         Roll.ScaleRootPitchClass = Math.Max(0, root);
         ScaleModeBox.IsEnabled = root >= 0;
+        UpdateScaleLockUi();
         Roll.InvalidateVisual();
     }
 

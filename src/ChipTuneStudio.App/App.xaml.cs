@@ -44,6 +44,9 @@ public partial class App : Application
             httpError = $"the port is used by another program that is not a ChipTune Studio of this Windows user ({httpError})";
         }
 
+        // Restore the user's last UI mode (NES Retro or Studio DAW) before creating the main window
+        UiTheme.Apply(UiTheme.LoadPreference(), save: false);
+
         var window = new MainWindow();
         server = new McpServer(new StudioTools(window));
         window.SetMcpStatus(httpOk, port, httpError, stdio, token);

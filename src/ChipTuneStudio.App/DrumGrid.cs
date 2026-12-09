@@ -50,6 +50,31 @@ public sealed class DrumGrid : FrameworkElement
     static readonly Pen BarPen = FrozenPen(Color.FromRgb(0x68, 0x78, 0xE0), 1);
     static readonly Pen RowPen = FrozenPen(Color.FromRgb(0x1C, 0x20, 0x58), 1);
     static readonly Pen RulerTick = FrozenPen(Color.FromRgb(0x98, 0xA8, 0xF8), 1);
+
+    static readonly Brush DawBg = Frozen(Color.FromRgb(0x18, 0x1B, 0x21));
+    static readonly Brush DawAltRow = Frozen(Color.FromRgb(0x14, 0x17, 0x1C));
+    static readonly Brush DawBeatCol = Frozen(Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF));
+    static readonly Brush DawHoverRow = Frozen(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF));
+    static readonly Brush DawBeyondEnd = Frozen(Color.FromArgb(0x98, 0x0B, 0x0D, 0x10));
+    static readonly Brush DawNameBg = Frozen(Color.FromRgb(0x1F, 0x23, 0x2C));
+    static readonly Brush DawNameHover = Frozen(Color.FromRgb(0x2B, 0x31, 0x3E));
+    static readonly Brush DawNameText = Frozen(Color.FromRgb(0xE6, 0xEA, 0xF0));
+    static readonly Brush DawExtraText = Frozen(Color.FromRgb(0x98, 0xA4, 0xB8));
+    static readonly Brush DawMutedText = Frozen(Color.FromRgb(0x5B, 0x64, 0x74));
+    static readonly Brush DawOutline = Frozen(Color.FromRgb(0x0E, 0x10, 0x14));
+    static readonly Brush DawAccent = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Brush DawRulerBg = Frozen(Color.FromRgb(0x22, 0x26, 0x2F));
+    static readonly Brush DawRulerText = Frozen(Color.FromRgb(0xC8, 0xD0, 0xDC));
+    static readonly Brush DawLoopFill = Frozen(Color.FromArgb(0x1C, 0x3C, 0xB8, 0x78));
+    static readonly Brush DawLoopBar = Frozen(Color.FromRgb(0x3C, 0xB8, 0x78));
+    static readonly Brush DawMarkerBrush = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Brush DawMuteOff = Frozen(Color.FromRgb(0x3B, 0x43, 0x52));
+    static readonly Pen DawMarkerPen = FrozenPen(Color.FromRgb(0xE5, 0x9A, 0x2B), 1);
+    static readonly Pen DawStepPen = FrozenPen(Color.FromRgb(0x23, 0x27, 0x30), 1);
+    static readonly Pen DawBeatPen = FrozenPen(Color.FromRgb(0x2E, 0x34, 0x41), 1);
+    static readonly Pen DawBarPen = FrozenPen(Color.FromRgb(0x46, 0x4F, 0x62), 1);
+    static readonly Pen DawRowPen = FrozenPen(Color.FromRgb(0x26, 0x2B, 0x35), 1);
+    static readonly Pen DawRulerTick = FrozenPen(Color.FromRgb(0x64, 0x6F, 0x82), 1);
     static readonly Typeface Face = new(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     public DrumGrid()
@@ -106,8 +131,34 @@ public sealed class DrumGrid : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        bool daw = UiTheme.IsDaw;
+        var bg = daw ? DawBg : Bg;
+        var altRow = daw ? DawAltRow : AltRow;
+        var beatCol = daw ? DawBeatCol : BeatCol;
+        var hoverRowBrush = daw ? DawHoverRow : HoverRowBrush;
+        var beyondEnd = daw ? DawBeyondEnd : BeyondEnd;
+        var nameBg = daw ? DawNameBg : NameBg;
+        var nameHover = daw ? DawNameHover : NameHover;
+        var nameText = daw ? DawNameText : NameText;
+        var extraText = daw ? DawExtraText : ExtraText;
+        var mutedText = daw ? DawMutedText : MutedText;
+        var outline = daw ? DawOutline : Outline;
+        var accentBrush = daw ? DawAccent : AccentBrush;
+        var rulerBg = daw ? DawRulerBg : RulerBg;
+        var rulerText = daw ? DawRulerText : RulerText;
+        var loopFill = daw ? DawLoopFill : LoopFill;
+        var loopBar = daw ? DawLoopBar : LoopBar;
+        var markerBrush = daw ? DawMarkerBrush : MarkerBrush;
+        var muteOff = daw ? DawMuteOff : MuteOff;
+        var markerPen = daw ? DawMarkerPen : MarkerPen;
+        var stepPen = daw ? DawStepPen : StepPen;
+        var beatPen = daw ? DawBeatPen : BeatPen;
+        var barPen = daw ? DawBarPen : BarPen;
+        var rowPen = daw ? DawRowPen : RowPen;
+        var rulerTick = daw ? DawRulerTick : RulerTick;
+
         var v = Visible;
-        dc.DrawRectangle(Bg, null, v);
+        dc.DrawRectangle(bg, null, v);
         if (Song == null || Roll == null) return;
         var ch = Current;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -122,24 +173,24 @@ public sealed class DrumGrid : FrameworkElement
         for (int r = 0; r < Rows.Count; r++)
         {
             var row = new Rect(gridLeft, YOf(r), Math.Max(0, v.Right - gridLeft), RowH);
-            if (r % 2 == 1) dc.DrawRectangle(AltRow, null, row);
-            if (r == HoverRow) dc.DrawRectangle(HoverRowBrush, null, row);
+            if (r % 2 == 1) dc.DrawRectangle(altRow, null, row);
+            if (r == HoverRow) dc.DrawRectangle(hoverRowBrush, null, row);
         }
         if (stepW * spb >= 10)
             for (int s = s0 - s0 % spb; s < s1; s += spb)
-                if (s >= 0 && s / spb % 2 == 0) dc.DrawRectangle(BeatCol, null, new Rect(XOf(s), gridTop, spb * stepW, Math.Max(0, bottom - gridTop)));
+                if (s >= 0 && s / spb % 2 == 0) dc.DrawRectangle(beatCol, null, new Rect(XOf(s), gridTop, spb * stepW, Math.Max(0, bottom - gridTop)));
         for (int s = s0; s <= s1; s++)
         {
-            Pen? pen = s % bar == 0 ? BarPen : s % spb == 0 ? (stepW * spb >= 8 ? BeatPen : null) : stepW >= 7 ? StepPen : null;
+            Pen? pen = s % bar == 0 ? barPen : s % spb == 0 ? (stepW * spb >= 8 ? beatPen : null) : stepW >= 7 ? stepPen : null;
             if (pen == null) continue;
             double x = Math.Round(XOf(s)) + 0.5;
             dc.DrawLine(pen, new Point(x, gridTop), new Point(x, bottom));
         }
         for (int r = 1; r <= Rows.Count; r++)
-            dc.DrawLine(RowPen, new Point(gridLeft, YOf(r) + 0.5), new Point(v.Right, YOf(r) + 0.5));
+            dc.DrawLine(rowPen, new Point(gridLeft, YOf(r) + 0.5), new Point(v.Right, YOf(r) + 0.5));
         double endX = XOf(len);
-        if (endX < v.Right) dc.DrawRectangle(BeyondEnd, null, new Rect(Math.Max(gridLeft, endX), gridTop, v.Right - Math.Max(gridLeft, endX), Math.Max(0, bottom - gridTop)));
-        if (Roll.HasLoop) dc.DrawRectangle(LoopFill, null, new Rect(XOf(Roll.LoopFrom), gridTop, (Roll.LoopTo - Roll.LoopFrom) * stepW, Math.Max(0, bottom - gridTop)));
+        if (endX < v.Right) dc.DrawRectangle(beyondEnd, null, new Rect(Math.Max(gridLeft, endX), gridTop, v.Right - Math.Max(gridLeft, endX), Math.Max(0, bottom - gridTop)));
+        if (Roll.HasLoop) dc.DrawRectangle(loopFill, null, new Rect(XOf(Roll.LoopFrom), gridTop, (Roll.LoopTo - Roll.LoopFrom) * stepW, Math.Max(0, bottom - gridTop)));
 
         // hits
         if (ch != null)
@@ -154,16 +205,27 @@ public sealed class DrumGrid : FrameworkElement
                 double x = XOf(n.Step), y = YOf(r), w = Math.Max(3, stepW - 2), h = RowH - 5;
                 var cell = new Rect(x + 1, y + 3, w, h);
                 bool muted = MutedRows.Contains((Rows[r].InstrumentId, Rows[r].Pitch));
-                dc.DrawRectangle(Outline, null, new Rect(cell.X - 1, cell.Y - 1, cell.Width + 2, cell.Height + 2));
-                dc.PushOpacity((muted ? 0.35 : 1) * (0.4 + 0.6 * Math.Clamp(n.Volume, 1, 15) / 15.0));
-                dc.DrawRectangle(fill, null, cell);
-                dc.Pop();
-                if (w >= 5)
+                if (daw)
                 {
-                    dc.DrawRectangle(Highlight, null, new Rect(cell.X, cell.Y, cell.Width, 2));
-                    dc.DrawRectangle(Lowlight, null, new Rect(cell.X, cell.Bottom - 2, cell.Width, 2));
+                    dc.DrawRoundedRectangle(outline, null, new Rect(cell.X - 1, cell.Y - 1, cell.Width + 2, cell.Height + 2), 2.5, 2.5);
+                    dc.PushOpacity((muted ? 0.35 : 1) * (0.42 + 0.58 * Math.Clamp(n.Volume, 1, 15) / 15.0));
+                    dc.DrawRoundedRectangle(fill, null, cell, 2, 2);
+                    dc.Pop();
+                    if (n.Volume >= Accent) dc.DrawRoundedRectangle(accentBrush, null, new Rect(cell.X, cell.Y, cell.Width, 3), 1, 1);
                 }
-                if (n.Volume >= Accent) dc.DrawRectangle(AccentBrush, null, new Rect(cell.X, cell.Y, cell.Width, 3));
+                else
+                {
+                    dc.DrawRectangle(outline, null, new Rect(cell.X - 1, cell.Y - 1, cell.Width + 2, cell.Height + 2));
+                    dc.PushOpacity((muted ? 0.35 : 1) * (0.4 + 0.6 * Math.Clamp(n.Volume, 1, 15) / 15.0));
+                    dc.DrawRectangle(fill, null, cell);
+                    dc.Pop();
+                    if (w >= 5)
+                    {
+                        dc.DrawRectangle(Highlight, null, new Rect(cell.X, cell.Y, cell.Width, 2));
+                        dc.DrawRectangle(Lowlight, null, new Rect(cell.X, cell.Bottom - 2, cell.Width, 2));
+                    }
+                    if (n.Volume >= Accent) dc.DrawRectangle(accentBrush, null, new Rect(cell.X, cell.Y, cell.Width, 3));
+                }
                 // on a one-voice channel this hit owns the step: mark the cells of the other rows
                 if (mono && stepW >= 6)
                     for (int k = 0; k < Math.Max(1, n.Length); k++)
@@ -174,21 +236,21 @@ public sealed class DrumGrid : FrameworkElement
 
         {
             double mx = Math.Round(XOf(Roll.Marker)) + 0.5;
-            if (mx >= gridLeft) dc.DrawLine(MarkerPen, new Point(mx, gridTop), new Point(mx, bottom));
+            if (mx >= gridLeft) dc.DrawLine(markerPen, new Point(mx, gridTop), new Point(mx, bottom));
         }
 
         // ruler (stays at the top)
-        dc.DrawRectangle(RulerBg, null, new Rect(v.X, v.Y, v.Width, RulerH));
-        if (Roll.HasLoop) dc.DrawRectangle(LoopBar, null, new Rect(XOf(Roll.LoopFrom), v.Y + RulerH - 5, (Roll.LoopTo - Roll.LoopFrom) * stepW, 4));
+        dc.DrawRectangle(rulerBg, null, new Rect(v.X, v.Y, v.Width, RulerH));
+        if (Roll.HasLoop) dc.DrawRectangle(loopBar, null, new Rect(XOf(Roll.LoopFrom), v.Y + RulerH - 5, (Roll.LoopTo - Roll.LoopFrom) * stepW, 4));
         int every = 1;
         while (every * bar * stepW < 34) every *= 2;
         for (int s = s0 - s0 % bar; s <= s1; s += bar)
         {
             if (s < 0) continue;
             double x = Math.Round(XOf(s)) + 0.5;
-            dc.DrawLine(RulerTick, new Point(x, v.Y + (s / bar % every == 0 ? 2 : RulerH - 6)), new Point(x, v.Y + RulerH));
+            dc.DrawLine(rulerTick, new Point(x, v.Y + (s / bar % every == 0 ? 2 : RulerH - 6)), new Point(x, v.Y + RulerH));
             if (s / bar % every != 0 || s >= len) continue;
-            var ft = new FormattedText((s / bar + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, RulerText, dpi);
+            var ft = new FormattedText((s / bar + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, rulerText, dpi);
             dc.DrawText(ft, new Point(x + 3, v.Y + 2));
         }
         {
@@ -201,29 +263,29 @@ public sealed class DrumGrid : FrameworkElement
                 g.LineTo(new Point(mx + 0.5, v.Y + RulerH), true, false);
             }
             tri.Freeze();
-            dc.DrawGeometry(MarkerBrush, null, tri);
+            dc.DrawGeometry(markerBrush, null, tri);
         }
-        dc.DrawRectangle(Outline, null, new Rect(v.X, v.Y + RulerH - 1, v.Width, 1));
+        dc.DrawRectangle(outline, null, new Rect(v.X, v.Y + RulerH - 1, v.Width, 1));
 
         // row names (stay at the left)
         double gx = v.X;
-        dc.DrawRectangle(NameBg, null, new Rect(gx, gridTop, Gutter, Math.Max(0, v.Bottom - gridTop)));
+        dc.DrawRectangle(nameBg, null, new Rect(gx, gridTop, Gutter, Math.Max(0, v.Bottom - gridTop)));
         for (int r = 0; r < Rows.Count; r++)
         {
             double y = YOf(r);
             var row = Rows[r];
             bool muted = MutedRows.Contains((row.InstrumentId, row.Pitch));
-            if (r == HoverRow) dc.DrawRectangle(NameHover, null, new Rect(gx, y, Gutter - 2, RowH));
-            dc.DrawRectangle(Outline, null, new Rect(gx + 4, y + 6, 10, 10));
-            dc.DrawRectangle(muted ? MuteOn : MuteOff, null, new Rect(gx + 5, y + 7, 8, 8));
-            var ft = new FormattedText(row.Name, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, muted ? MutedText : row.Extra ? ExtraText : NameText, dpi)
+            if (r == HoverRow) dc.DrawRectangle(nameHover, null, new Rect(gx, y, Gutter - 2, RowH));
+            dc.DrawRectangle(outline, null, new Rect(gx + 4, y + 6, 10, 10));
+            dc.DrawRectangle(muted ? MuteOn : muteOff, null, new Rect(gx + 5, y + 7, 8, 8));
+            var ft = new FormattedText(row.Name, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, muted ? mutedText : row.Extra ? extraText : nameText, dpi)
                 { MaxTextWidth = Gutter - MuteW - 8, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
             dc.DrawText(ft, new Point(gx + MuteW + 2, y + (RowH - ft.Height) / 2));
-            dc.DrawLine(RowPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
+            dc.DrawLine(rowPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
         }
-        dc.DrawRectangle(Outline, null, new Rect(gx + Gutter - 2, gridTop, 2, Math.Max(0, v.Bottom - gridTop)));
-        dc.DrawRectangle(RulerBg, null, new Rect(gx, v.Y, Gutter - 2, RulerH - 1));
-        var corner = new FormattedText("DRUM · BAR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 10, RulerText, dpi);
+        dc.DrawRectangle(outline, null, new Rect(gx + Gutter - 2, gridTop, 2, Math.Max(0, v.Bottom - gridTop)));
+        dc.DrawRectangle(rulerBg, null, new Rect(gx, v.Y, Gutter - 2, RulerH - 1));
+        var corner = new FormattedText("DRUM · BAR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 10, rulerText, dpi);
         dc.DrawText(corner, new Point(gx + 6, v.Y + 3));
     }
 

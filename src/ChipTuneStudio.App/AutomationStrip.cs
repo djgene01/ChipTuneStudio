@@ -16,6 +16,11 @@ public sealed class AutomationStrip : FrameworkElement
     static readonly Brush Edge = Frozen(Color.FromRgb(0x98, 0xA8, 0xF8));
     static readonly Brush LegendBg = Frozen(Color.FromArgb(0xC0, 0x06, 0x06, 0x20));
     static readonly Pen BarPen = FrozenPen(Color.FromRgb(0x28, 0x30, 0x78), 1);
+    static readonly Brush DawBg = Frozen(Color.FromRgb(0x12, 0x15, 0x1A));
+    static readonly Brush DawGutterBg = Frozen(Color.FromRgb(0x1F, 0x23, 0x2C));
+    static readonly Brush DawEdge = Frozen(Color.FromRgb(0x42, 0x4B, 0x5B));
+    static readonly Brush DawLegendBg = Frozen(Color.FromArgb(0xD0, 0x12, 0x15, 0x1A));
+    static readonly Pen DawBarPen = FrozenPen(Color.FromRgb(0x36, 0x3D, 0x4C), 1);
     static readonly Typeface Face = new(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     static readonly Color[] LaneColors =
@@ -53,8 +58,15 @@ public sealed class AutomationStrip : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        bool daw = UiTheme.IsDaw;
+        var bg = daw ? DawBg : Bg;
+        var gutterBg = daw ? DawGutterBg : GutterBg;
+        var edge = daw ? DawEdge : Edge;
+        var legendBg = daw ? DawLegendBg : LegendBg;
+        var barPen = daw ? DawBarPen : BarPen;
+
         double w = ActualWidth, h = ActualHeight;
-        dc.DrawRectangle(Bg, null, new Rect(0, 0, w, h));
+        dc.DrawRectangle(bg, null, new Rect(0, 0, w, h));
         if (Song == null || w <= 0 || h <= 0) return;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h)));
@@ -65,7 +77,7 @@ public sealed class AutomationStrip : FrameworkElement
         for (int s = first - first % bar; s <= last; s += bar)
         {
             double x = Math.Round(x0 + s * StepW) + 0.5;
-            dc.DrawLine(BarPen, new Point(x, 0), new Point(x, h));
+            dc.DrawLine(barPen, new Point(x, 0), new Point(x, h));
         }
 
         var lanes = LanesOf(Song, SelectedChannel);
@@ -104,12 +116,12 @@ public sealed class AutomationStrip : FrameworkElement
         }
 
         // legend (does not scroll) and the gutter cell
-        if (legends.Count > 0) dc.DrawRectangle(LegendBg, null, new Rect(PianoRoll.Gutter, 0, Math.Min(w - PianoRoll.Gutter, legendX - PianoRoll.Gutter), 13));
+        if (legends.Count > 0) dc.DrawRectangle(legendBg, null, new Rect(PianoRoll.Gutter, 0, Math.Min(w - PianoRoll.Gutter, legendX - PianoRoll.Gutter), 13));
         foreach (var (text, x) in legends) dc.DrawText(text, new Point(x, 1));
-        dc.DrawRectangle(GutterBg, null, new Rect(0, 0, PianoRoll.Gutter - 2, h));
-        var auto = new FormattedText("AUTO", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, Edge, dpi);
+        dc.DrawRectangle(gutterBg, null, new Rect(0, 0, PianoRoll.Gutter - 2, h));
+        var auto = new FormattedText("AUTO", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, edge, dpi);
         dc.DrawText(auto, new Point((PianoRoll.Gutter - 2 - auto.Width) / 2, (h - auto.Height) / 2));
-        dc.DrawRectangle(Edge, null, new Rect(0, 0, w, 1));
+        dc.DrawRectangle(edge, null, new Rect(0, 0, w, 1));
         dc.Pop();
     }
 }

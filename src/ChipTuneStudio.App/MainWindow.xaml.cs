@@ -59,6 +59,7 @@ public partial class MainWindow : Window
         RegisterArrangeCommands();
         PreviewKeyDown += RecordKeyDown;
         InitSynthUi();
+        InitTheme();
         Loaded += (_, _) =>
         {
             RefreshAll();
@@ -199,10 +200,14 @@ public partial class MainWindow : Window
     {
         _port = port;
         _mcpToken = token;
+        _mcpOk = ok;
+        _mcpError = error;
+        _mcpStdio = stdio;
         McpDot.Foreground = ok ? Brushes.LimeGreen : Brushes.OrangeRed;
         McpText.Text = ok
             ? $"MCP server for Claude is running at http://localhost:{port}/mcp" + (stdio ? "  (+ stdio)" : "")
             : $"MCP HTTP server could not start on port {port}: {error}" + (stdio ? "  (stdio transport active)" : "");
+        UpdateDawMcpPill();
     }
 
     // ------------------------------------------------------------------ UI refresh
@@ -212,6 +217,7 @@ public partial class MainWindow : Window
         Title = $"{Song.Name}{(_dirty ? " *" : "")} - {Console.Name} - ChipTune Studio";
         SongTitle.Text = "♪ " + Song.Name + (_dirty ? " *" : "");
         ConsoleTitle.Text = Console.Name;
+        UpdateLcd();
     }
 
     void RefreshAll()
@@ -242,6 +248,7 @@ public partial class MainWindow : Window
             RefreshSynthUi();
             RefreshEditor();
             RefreshArrange();
+            UpdateLcd();
         }
         finally { _updating = false; }
     }
@@ -257,10 +264,13 @@ public partial class MainWindow : Window
 
     void HighlightChannel()
     {
+        bool daw = UiTheme.IsDaw;
         for (int i = 0; i < _channelRows.Count; i++)
         {
             bool on = i == _selectedChannel;
-            _channelRows[i].Background = new SolidColorBrush(on ? Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x60, 0x08, 0x08, 0x30));
+            _channelRows[i].Background = new SolidColorBrush(daw
+                ? (on ? Color.FromRgb(0x27, 0x2C, 0x36) : Color.FromRgb(0x16, 0x19, 0x1F))
+                : (on ? Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x60, 0x08, 0x08, 0x30)));
             _channelCursors[i].Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         }
     }
@@ -280,7 +290,8 @@ public partial class MainWindow : Window
 
     void UpdatePlayhead()
     {
-        if (_audio.CurrentStep is not { } step) { StopPlayback(); return; }
+        if (_audio.CurrentStep is not { } step) { StopPlayback(); UpdateLcd(); return; }
+        UpdateLcd(step);
         bool drums = DrumsVisible;
         double gutter = drums ? DrumGrid.Gutter : PianoRoll.Gutter;
         double x = drums ? Drums.XOf(step) : Roll.XOf(step), left = RollScroll.HorizontalOffset;

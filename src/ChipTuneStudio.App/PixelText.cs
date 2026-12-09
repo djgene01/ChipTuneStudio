@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 
@@ -42,6 +43,8 @@ public sealed class PixelText : FrameworkElement
     };
 
     static readonly Brush ShadowBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x08, 0x08, 0x20)));
+    static readonly Typeface DawFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    static readonly Typeface DawTitleFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
     static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(PixelText),
@@ -59,16 +62,46 @@ public sealed class PixelText : FrameworkElement
     public bool Shadow { get => (bool)GetValue(ShadowProperty); set => SetValue(ShadowProperty, value); }
 
     Geometry? _geometry;
+    FormattedText? _dawText;
 
     public PixelText()
     {
         SnapsToDevicePixels = true;
         VerticalAlignment = VerticalAlignment.Center;
-        RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
+        RenderOptions.SetEdgeMode(this, UiTheme.IsDaw ? EdgeMode.Unspecified : EdgeMode.Aliased);
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+    }
+
+    void OnLoaded(object sender, RoutedEventArgs e) => UiTheme.Changed += OnThemeChanged;
+    void OnUnloaded(object sender, RoutedEventArgs e) => UiTheme.Changed -= OnThemeChanged;
+
+    void OnThemeChanged(UiMode _)
+    {
+        _dawText = null;
+        RenderOptions.SetEdgeMode(this, UiTheme.IsDaw ? EdgeMode.Unspecified : EdgeMode.Aliased);
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
+    FormattedText BuildDawText()
+    {
+        string raw = Text ?? "";
+        double px = PixelSize;
+        double em = px >= 3.5 ? 17.0 : px >= 2.5 ? 14.0 : 11.5;
+        var face = px >= 3.0 ? DawTitleFace : DawFace;
+        double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        return new FormattedText(raw, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, em, Foreground ?? Brushes.White, dpi);
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (UiTheme.IsDaw)
+        {
+            if (string.IsNullOrEmpty(Text)) return new Size(0, 0);
+            var ft = BuildDawText();
+            return new Size(Math.Ceiling(ft.Width), Math.Ceiling(ft.Height));
+        }
         double px = PixelSize;
         int n = (Text ?? "").Length;
         double extra = Shadow ? px : 0;
@@ -107,6 +140,13 @@ public sealed class PixelText : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        if (UiTheme.IsDaw)
+        {
+            if (string.IsNullOrEmpty(Text)) return;
+            _dawText = BuildDawText();
+            dc.DrawText(_dawText, new Point(0, 0));
+            return;
+        }
         _geometry ??= Build();
         if (Shadow)
         {

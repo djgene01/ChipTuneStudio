@@ -64,6 +64,36 @@ public sealed class PianoRoll : FrameworkElement
     static readonly Pen RowPen = FrozenPen(Color.FromRgb(0x28, 0x30, 0x78), 1);
     static readonly Pen KeyPen = FrozenPen(Color.FromRgb(0x90, 0x98, 0xC8), 1);
     static readonly Pen RulerTick = FrozenPen(Color.FromRgb(0x98, 0xA8, 0xF8), 1);
+
+    // Calibrated Studio DAW palette (matte charcoal + warm amber + neutral grid)
+    static readonly Brush DawBg = Frozen(Color.FromRgb(0x1B, 0x1E, 0x24));
+    static readonly Brush DawBlackRow = Frozen(Color.FromRgb(0x14, 0x17, 0x1C));
+    static readonly Brush DawOutOfRange = Frozen(Color.FromArgb(0x88, 0x0B, 0x0D, 0x10));
+    static readonly Brush DawBeyondEnd = Frozen(Color.FromArgb(0x98, 0x0B, 0x0D, 0x10));
+    static readonly Brush DawScaleRow = Frozen(Color.FromArgb(0x14, 0x72, 0xA8, 0xE8));
+    static readonly Brush DawScaleRoot = Frozen(Color.FromArgb(0x28, 0xE5, 0x9A, 0x2B));
+    static readonly Brush DawHoverRow = Frozen(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF));
+    static readonly Brush DawGutterBg = Frozen(Color.FromRgb(0xD8, 0xDD, 0xE4));
+    static readonly Brush DawGutterBlack = Frozen(Color.FromRgb(0x1C, 0x20, 0x27));
+    static readonly Brush DawGutterHover = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Brush DawLabelBrush = Frozen(Color.FromRgb(0x32, 0x3A, 0x46));
+    static readonly Brush DawNoteText = Frozen(Color.FromRgb(0x10, 0x13, 0x18));
+    static readonly Brush DawOutline = Frozen(Color.FromRgb(0x0E, 0x10, 0x14));
+    static readonly Brush DawHighlight = Frozen(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF));
+    static readonly Brush DawSelFill = Frozen(Color.FromRgb(0xF6, 0xE3, 0xB8));
+    static readonly Brush DawSelOutline = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Brush DawRulerBg = Frozen(Color.FromRgb(0x22, 0x26, 0x2F));
+    static readonly Brush DawRulerText = Frozen(Color.FromRgb(0xC8, 0xD0, 0xDC));
+    static readonly Brush DawLoopFill = Frozen(Color.FromArgb(0x1C, 0x3C, 0xB8, 0x78));
+    static readonly Brush DawLoopBar = Frozen(Color.FromRgb(0x3C, 0xB8, 0x78));
+    static readonly Brush DawMarkerBrush = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Pen DawMarkerPen = FrozenPen(Color.FromRgb(0xE5, 0x9A, 0x2B), 1);
+    static readonly Pen DawStepPen = FrozenPen(Color.FromRgb(0x23, 0x27, 0x30), 1);
+    static readonly Pen DawBeatPen = FrozenPen(Color.FromRgb(0x2E, 0x34, 0x41), 1);
+    static readonly Pen DawBarPen = FrozenPen(Color.FromRgb(0x46, 0x4F, 0x62), 1);
+    static readonly Pen DawRowPen = FrozenPen(Color.FromRgb(0x2C, 0x32, 0x3E), 1);
+    static readonly Pen DawKeyPen = FrozenPen(Color.FromRgb(0x98, 0xA0, 0xAE), 1);
+    static readonly Pen DawRulerTick = FrozenPen(Color.FromRgb(0x64, 0x6F, 0x82), 1);
     static readonly Typeface Face = new(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
     static readonly Brush[] NoteBrushes = ChannelColors.Select(Frozen).ToArray();
     static readonly Brush[] GhostBrushes = ChannelColors.Select(c => Frozen(Color.FromArgb(0x50, c.R, c.G, c.B))).ToArray();
@@ -128,6 +158,20 @@ public sealed class PianoRoll : FrameworkElement
     /// <summary>Pitch classes to tint (scale highlight), or null. Index 0 = C.</summary>
     public bool[]? ScaleMask { get; set; }
     public int ScaleRootPitchClass { get; set; }
+    /// <summary>When true and ScaleMask is active, drawing a note snaps its pitch to the nearest in-scale note.</summary>
+    public bool ScaleLock { get; set; }
+
+    public int SnapPitch(int pitch)
+    {
+        if (!ScaleLock || ScaleMask is not { Length: 12 } mask) return pitch;
+        if (mask[((pitch % 12) + 12) % 12]) return pitch;
+        for (int d = 1; d <= 6; d++)
+        {
+            if (pitch - d >= MinPitch && mask[(((pitch - d) % 12) + 12) % 12]) return pitch - d;
+            if (pitch + d <= MaxPitch && mask[(((pitch + d) % 12) + 12) % 12]) return pitch + d;
+        }
+        return pitch;
+    }
 
     /// <summary>Play start ("play from here"), set by a click on the ruler.</summary>
     public int Marker { get; set; }
@@ -335,8 +379,38 @@ public sealed class PianoRoll : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        bool daw = UiTheme.IsDaw;
+        var bg = daw ? DawBg : Bg;
+        var blackRow = daw ? DawBlackRow : BlackRow;
+        var outOfRange = daw ? DawOutOfRange : OutOfRange;
+        var beyondEnd = daw ? DawBeyondEnd : BeyondEnd;
+        var scaleRow = daw ? DawScaleRow : ScaleRow;
+        var scaleRoot = daw ? DawScaleRoot : ScaleRoot;
+        var hoverRow = daw ? DawHoverRow : HoverRow;
+        var gutterBg = daw ? DawGutterBg : GutterBg;
+        var gutterBlack = daw ? DawGutterBlack : GutterBlack;
+        var gutterHover = daw ? DawGutterHover : GutterHover;
+        var labelBrush = daw ? DawLabelBrush : LabelBrush;
+        var noteText = daw ? DawNoteText : NoteText;
+        var outline = daw ? DawOutline : Outline;
+        var highlight = daw ? DawHighlight : Highlight;
+        var selFill = daw ? DawSelFill : SelFill;
+        var selOutline = daw ? DawSelOutline : SelOutline;
+        var rulerBg = daw ? DawRulerBg : RulerBg;
+        var rulerText = daw ? DawRulerText : RulerText;
+        var loopFill = daw ? DawLoopFill : LoopFill;
+        var loopBar = daw ? DawLoopBar : LoopBar;
+        var markerBrush = daw ? DawMarkerBrush : MarkerBrush;
+        var markerPen = daw ? DawMarkerPen : MarkerPen;
+        var stepPen = daw ? DawStepPen : StepPen;
+        var beatPen = daw ? DawBeatPen : BeatPen;
+        var barPen = daw ? DawBarPen : BarPen;
+        var rowPen = daw ? DawRowPen : RowPen;
+        var keyPen = daw ? DawKeyPen : KeyPen;
+        var rulerTick = daw ? DawRulerTick : RulerTick;
+
         var v = Visible;
-        dc.DrawRectangle(Bg, null, v);
+        dc.DrawRectangle(bg, null, v);
         if (Song == null) return;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         int len = Song.LengthSteps, spb = Math.Max(1, Song.StepsPerBeat), bar = spb * 4;
@@ -351,23 +425,23 @@ public sealed class PianoRoll : FrameworkElement
         {
             double y = YOf(p);
             var row = new Rect(gridLeft, y, v.Right - gridLeft, RowH);
-            if (IsBlack(p)) dc.DrawRectangle(BlackRow, null, row);
-            if (ScaleMask is { } mask && mask[p % 12]) dc.DrawRectangle(p % 12 == ScaleRootPitchClass ? ScaleRoot : ScaleRow, null, row);
-            if (spec != null && (p < spec.MinNote || p > spec.MaxNote)) dc.DrawRectangle(OutOfRange, null, row);
-            if (p == HoverPitch && _mode == Drag.None) dc.DrawRectangle(HoverRow, null, row);
-            if (p % 12 == 0) dc.DrawLine(RowPen, new Point(gridLeft, y + RowH + 0.5), new Point(v.Right, y + RowH + 0.5));
+            if (IsBlack(p)) dc.DrawRectangle(blackRow, null, row);
+            if (ScaleMask is { } mask && mask[p % 12]) dc.DrawRectangle(p % 12 == ScaleRootPitchClass ? scaleRoot : scaleRow, null, row);
+            if (spec != null && (p < spec.MinNote || p > spec.MaxNote)) dc.DrawRectangle(outOfRange, null, row);
+            if (p == HoverPitch && _mode == Drag.None) dc.DrawRectangle(hoverRow, null, row);
+            if (p % 12 == 0) dc.DrawLine(rowPen, new Point(gridLeft, y + RowH + 0.5), new Point(v.Right, y + RowH + 0.5));
         }
 
         // grid: steps only when they are wide enough to read, beats when they are
         for (int s = s0; s <= s1; s++)
         {
-            Pen? pen = s % bar == 0 ? BarPen : s % spb == 0 ? (StepW * spb >= 8 ? BeatPen : null) : StepW >= 7 ? StepPen : null;
+            Pen? pen = s % bar == 0 ? barPen : s % spb == 0 ? (StepW * spb >= 8 ? beatPen : null) : StepW >= 7 ? stepPen : null;
             if (pen == null) continue;
             double x = Math.Round(XOf(s)) + 0.5;
             dc.DrawLine(pen, new Point(x, gridTop), new Point(x, v.Bottom));
         }
-        if (endX < v.Right) dc.DrawRectangle(BeyondEnd, null, new Rect(Math.Max(gridLeft, endX), gridTop, v.Right - Math.Max(gridLeft, endX), v.Bottom - gridTop));
-        if (HasLoop) dc.DrawRectangle(LoopFill, null, new Rect(XOf(LoopFrom), gridTop, (LoopTo - LoopFrom) * StepW, v.Bottom - gridTop));
+        if (endX < v.Right) dc.DrawRectangle(beyondEnd, null, new Rect(Math.Max(gridLeft, endX), gridTop, v.Right - Math.Max(gridLeft, endX), v.Bottom - gridTop));
+        if (HasLoop) dc.DrawRectangle(loopFill, null, new Rect(XOf(LoopFrom), gridTop, (LoopTo - LoopFrom) * StepW, v.Bottom - gridTop));
 
         // notes: other channels first (faint), then the selected one on top
         bool labels = RowH >= 11 && StepW >= 9;
@@ -383,18 +457,35 @@ public sealed class PianoRoll : FrameworkElement
                 {
                     if (n.End < s0 || n.Step > s1 || n.Pitch < pBottom || n.Pitch > pTop) continue;
                     var r = new Rect(XOf(n.Step) + 1, YOf(n.Pitch) + 1, Math.Max(2, n.Length * StepW - 2), RowH - 2);
-                    if (!selected) { dc.DrawRectangle(brush, null, r); continue; }
-                    bool sel = _selection.Contains(n);
-                    // pixel-art block: dark outline, flat fill, light top-left and dark bottom bevel
-                    dc.DrawRectangle(sel ? SelOutline : Outline, null, new Rect(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2));
-                    dc.PushOpacity(sel ? 1 : 0.55 + 0.45 * Math.Clamp(n.Volume, 0, 15) / 15.0);
-                    dc.DrawRectangle(sel ? SelFill : brush, null, r);
-                    dc.Pop();
-                    if (r.Width >= 4 && RowH >= 9)
+                    if (!selected)
                     {
-                        dc.DrawRectangle(Highlight, null, new Rect(r.X, r.Y, r.Width, 2));
-                        dc.DrawRectangle(Highlight, null, new Rect(r.X, r.Y, 2, r.Height));
-                        dc.DrawRectangle(Lowlight, null, new Rect(r.X, r.Bottom - 2, r.Width, 2));
+                        if (daw) dc.DrawRoundedRectangle(brush, null, r, 2, 2);
+                        else dc.DrawRectangle(brush, null, r);
+                        continue;
+                    }
+                    bool sel = _selection.Contains(n);
+                    if (daw)
+                    {
+                        dc.DrawRoundedRectangle(sel ? selOutline : outline, null, new Rect(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), 2.5, 2.5);
+                        dc.PushOpacity(sel ? 1 : 0.58 + 0.42 * Math.Clamp(n.Volume, 0, 15) / 15.0);
+                        dc.DrawRoundedRectangle(sel ? selFill : brush, null, r, 2, 2);
+                        dc.Pop();
+                        if (r.Width >= 4 && RowH >= 9)
+                            dc.DrawRectangle(highlight, null, new Rect(r.X + 1, r.Y, Math.Max(1, r.Width - 2), 1.5));
+                    }
+                    else
+                    {
+                        // pixel-art block: dark outline, flat fill, light top-left and dark bottom bevel
+                        dc.DrawRectangle(sel ? selOutline : outline, null, new Rect(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2));
+                        dc.PushOpacity(sel ? 1 : 0.55 + 0.45 * Math.Clamp(n.Volume, 0, 15) / 15.0);
+                        dc.DrawRectangle(sel ? selFill : brush, null, r);
+                        dc.Pop();
+                        if (r.Width >= 4 && RowH >= 9)
+                        {
+                            dc.DrawRectangle(highlight, null, new Rect(r.X, r.Y, r.Width, 2));
+                            dc.DrawRectangle(highlight, null, new Rect(r.X, r.Y, 2, r.Height));
+                            dc.DrawRectangle(Lowlight, null, new Rect(r.X, r.Bottom - 2, r.Width, 2));
+                        }
                     }
                     if (labels && r.Width >= 20)
                     {
@@ -404,7 +495,7 @@ public sealed class PianoRoll : FrameworkElement
                             drumNames ??= Song.Instruments.Where(i => i.DefaultNote != null).GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First().Name);
                             if (drumNames.TryGetValue(id, out var dn)) text = dn;
                         }
-                        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 3), NoteText, dpi)
+                        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 3), noteText, dpi)
                             { MaxTextWidth = Math.Max(1, r.Width - 4), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
                         dc.DrawText(ft, new Point(r.X + 3, r.Y + (r.Height - ft.Height) / 2));
                     }
@@ -419,23 +510,23 @@ public sealed class PianoRoll : FrameworkElement
         }
         {
             double mx = Math.Round(XOf(Marker)) + 0.5;
-            if (mx >= gridLeft) dc.DrawLine(MarkerPen, new Point(mx, gridTop), new Point(mx, v.Bottom));
+            if (mx >= gridLeft) dc.DrawLine(markerPen, new Point(mx, gridTop), new Point(mx, v.Bottom));
         }
         if (_mode == Drag.Band)
             dc.DrawRectangle(BandFill, BandPen, new Rect(new Point(Math.Max(gridLeft, _bandFrom.X), Math.Max(gridTop, _bandFrom.Y)), new Point(Math.Max(gridLeft, _bandTo.X), Math.Max(gridTop, _bandTo.Y))));
 
         // ruler (stays at the top)
-        dc.DrawRectangle(RulerBg, null, new Rect(v.X, v.Y, v.Width, RulerH));
-        if (HasLoop) dc.DrawRectangle(LoopBar, null, new Rect(XOf(LoopFrom), v.Y + RulerH - 5, (LoopTo - LoopFrom) * StepW, 4));
+        dc.DrawRectangle(rulerBg, null, new Rect(v.X, v.Y, v.Width, RulerH));
+        if (HasLoop) dc.DrawRectangle(loopBar, null, new Rect(XOf(LoopFrom), v.Y + RulerH - 5, (LoopTo - LoopFrom) * StepW, 4));
         int every = 1;
         while (every * bar * StepW < 34) every *= 2;
         for (int s = s0 - s0 % bar; s <= s1; s += bar)
         {
             if (s < 0) continue;
             double x = Math.Round(XOf(s)) + 0.5;
-            dc.DrawLine(RulerTick, new Point(x, v.Y + (s / bar % every == 0 ? 2 : RulerH - 6)), new Point(x, v.Y + RulerH));
+            dc.DrawLine(rulerTick, new Point(x, v.Y + (s / bar % every == 0 ? 2 : RulerH - 6)), new Point(x, v.Y + RulerH));
             if (s / bar % every != 0 || s >= len) continue;
-            var ft = new FormattedText((s / bar + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, RulerText, dpi);
+            var ft = new FormattedText((s / bar + 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, rulerText, dpi);
             dc.DrawText(ft, new Point(x + 3, v.Y + 2));
         }
         if (StepW * spb >= 12)
@@ -443,7 +534,7 @@ public sealed class PianoRoll : FrameworkElement
                 if (s >= 0 && s % bar != 0)
                 {
                     double x = Math.Round(XOf(s)) + 0.5;
-                    dc.DrawLine(RulerTick, new Point(x, v.Y + RulerH - 4), new Point(x, v.Y + RulerH));
+                    dc.DrawLine(rulerTick, new Point(x, v.Y + RulerH - 4), new Point(x, v.Y + RulerH));
                 }
         {
             double mx = XOf(Marker);
@@ -455,30 +546,30 @@ public sealed class PianoRoll : FrameworkElement
                 g.LineTo(new Point(mx + 0.5, v.Y + RulerH), true, false);
             }
             tri.Freeze();
-            dc.DrawGeometry(MarkerBrush, null, tri);
+            dc.DrawGeometry(markerBrush, null, tri);
         }
-        dc.DrawRectangle(Outline, null, new Rect(v.X, v.Y + RulerH - 1, v.Width, 1));
+        dc.DrawRectangle(outline, null, new Rect(v.X, v.Y + RulerH - 1, v.Width, 1));
 
         // keyboard column (stays at the left)
         double gx = v.X;
-        dc.DrawRectangle(GutterBg, null, new Rect(gx, gridTop, Gutter, v.Bottom - gridTop));
+        dc.DrawRectangle(gutterBg, null, new Rect(gx, gridTop, Gutter, v.Bottom - gridTop));
         for (int p = pBottom; p <= pTop; p++)
         {
             double y = YOf(p);
             bool hover = p == HoverPitch;
-            if (hover) dc.DrawRectangle(GutterHover, null, new Rect(gx, y, Gutter - 2, RowH));
-            if (IsBlack(p)) dc.DrawRectangle(GutterBlack, null, new Rect(gx, y, Gutter * 0.6, RowH));
+            if (hover) dc.DrawRectangle(gutterHover, null, new Rect(gx, y, Gutter - 2, RowH));
+            if (IsBlack(p)) dc.DrawRectangle(gutterBlack, null, new Rect(gx, y, Gutter * 0.6, RowH));
             if (spec != null && (p < spec.MinNote || p > spec.MaxNote)) dc.DrawRectangle(GutterDim, null, new Rect(gx, y, Gutter - 2, RowH));
             if ((p % 12 == 0 || hover) && RowH >= 9)
             {
-                var ft = new FormattedText(Music.NoteName(p), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 2), LabelBrush, dpi);
+                var ft = new FormattedText(Music.NoteName(p), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 2), labelBrush, dpi);
                 dc.DrawText(ft, new Point(gx + Gutter - ft.Width - 3, y + (RowH - ft.Height) / 2));
             }
-            if (p % 12 is 0 or 5) dc.DrawLine(KeyPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
+            if (p % 12 is 0 or 5) dc.DrawLine(keyPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
         }
-        dc.DrawRectangle(Outline, null, new Rect(gx + Gutter - 2, gridTop, 2, v.Bottom - gridTop));
-        dc.DrawRectangle(RulerBg, null, new Rect(gx, v.Y, Gutter - 2, RulerH - 1));
-        var corner = new FormattedText("BAR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 10, RulerText, dpi);
+        dc.DrawRectangle(outline, null, new Rect(gx + Gutter - 2, gridTop, 2, v.Bottom - gridTop));
+        dc.DrawRectangle(rulerBg, null, new Rect(gx, v.Y, Gutter - 2, RulerH - 1));
+        var corner = new FormattedText("BAR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 10, rulerText, dpi);
         dc.DrawText(corner, new Point(gx + (Gutter - 2 - corner.Width) / 2, v.Y + 3));
     }
 
@@ -634,7 +725,8 @@ public sealed class PianoRoll : FrameworkElement
             return;
         }
         // DRAW: add a note; dragging to the right sets its length
-        var note = new Note { Step = step, Pitch = pitch, Length = Math.Max(1, DefaultLength), Volume = 15 };
+        int drawPitch = SnapPitch(pitch);
+        var note = new Note { Step = step, Pitch = drawPitch, Length = Math.Max(1, DefaultLength), Volume = 15 };
         ch.Place(note, Polyphony);
         _selection.Clear();
         _selection.Add(note);
@@ -881,6 +973,12 @@ public sealed class VelocityLane : FrameworkElement
     static readonly Brush Sel = Frozen(Color.FromRgb(0xFF, 0xF4, 0xB0));
     static readonly Pen BarPen = FrozenPen(Color.FromRgb(0x28, 0x30, 0x78), 1);
     static readonly Pen MidPen = FrozenPen(Color.FromRgb(0x16, 0x18, 0x48), 1);
+    static readonly Brush DawBg = Frozen(Color.FromRgb(0x12, 0x15, 0x1A));
+    static readonly Brush DawGutterBg = Frozen(Color.FromRgb(0x1F, 0x23, 0x2C));
+    static readonly Brush DawEdge = Frozen(Color.FromRgb(0x42, 0x4B, 0x5B));
+    static readonly Brush DawSel = Frozen(Color.FromRgb(0xE5, 0x9A, 0x2B));
+    static readonly Pen DawBarPen = FrozenPen(Color.FromRgb(0x36, 0x3D, 0x4C), 1);
+    static readonly Pen DawMidPen = FrozenPen(Color.FromRgb(0x22, 0x26, 0x30), 1);
     static readonly Typeface Face = new(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
     static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
     static Pen FrozenPen(Color c, double t) { var p = new Pen(Frozen(c), t); p.Freeze(); return p; }
@@ -901,8 +999,16 @@ public sealed class VelocityLane : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        bool daw = UiTheme.IsDaw;
+        var bg = daw ? DawBg : Bg;
+        var gutterBg = daw ? DawGutterBg : GutterBg;
+        var edge = daw ? DawEdge : Edge;
+        var selBrush = daw ? DawSel : Sel;
+        var barPen = daw ? DawBarPen : BarPen;
+        var midPen = daw ? DawMidPen : MidPen;
+
         double w = ActualWidth, h = ActualHeight;
-        dc.DrawRectangle(Bg, null, new Rect(0, 0, w, h));
+        dc.DrawRectangle(bg, null, new Rect(0, 0, w, h));
         var roll = Roll;
         var ch = Current;
         if (roll?.Song == null || ch == null || w <= 0 || h <= 0) return;
@@ -912,9 +1018,9 @@ public sealed class VelocityLane : FrameworkElement
         for (int s = first - first % bar; s <= last; s += bar)
         {
             double x = Math.Round(x0 + s * stepW) + 0.5;
-            dc.DrawLine(BarPen, new Point(x, 0), new Point(x, h));
+            dc.DrawLine(barPen, new Point(x, 0), new Point(x, h));
         }
-        dc.DrawLine(MidPen, new Point(PianoRoll.Gutter, Top + span / 2 + 0.5), new Point(w, Top + span / 2 + 0.5));
+        dc.DrawLine(midPen, new Point(PianoRoll.Gutter, Top + span / 2 + 0.5), new Point(w, Top + span / 2 + 0.5));
 
         var color = PianoRoll.ChannelColors[roll.SelectedChannel % PianoRoll.ChannelColors.Length];
         var brush = Frozen(color);
@@ -928,14 +1034,14 @@ public sealed class VelocityLane : FrameworkElement
                 bool sel = selection.Contains(n);
                 if (sel != (pass == 1)) continue;
                 double bh = Math.Max(2, span * Math.Clamp(n.Volume, 0, 15) / 15.0), x = x0 + n.Step * stepW + 1;
-                dc.DrawRectangle(sel ? Sel : brush, null, new Rect(x, Top + span - bh, barW, bh));
-                dc.DrawRectangle(sel ? Sel : brush, null, new Rect(x, Top + span - bh, Math.Max(barW, Math.Min(n.Length * stepW - 2, 12)), 2));
+                dc.DrawRectangle(sel ? selBrush : brush, null, new Rect(x, Top + span - bh, barW, bh));
+                dc.DrawRectangle(sel ? selBrush : brush, null, new Rect(x, Top + span - bh, Math.Max(barW, Math.Min(n.Length * stepW - 2, 12)), 2));
             }
 
-        dc.DrawRectangle(GutterBg, null, new Rect(0, 0, PianoRoll.Gutter - 2, h));
-        var ft = new FormattedText("VOL", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, Edge, dpi);
+        dc.DrawRectangle(gutterBg, null, new Rect(0, 0, PianoRoll.Gutter - 2, h));
+        var ft = new FormattedText("VOL", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, 11, edge, dpi);
         dc.DrawText(ft, new Point((PianoRoll.Gutter - 2 - ft.Width) / 2, (h - ft.Height) / 2));
-        dc.DrawRectangle(Edge, null, new Rect(0, 0, w, 1));
+        dc.DrawRectangle(edge, null, new Rect(0, 0, w, 1));
     }
 
     void Apply(Point pos)
