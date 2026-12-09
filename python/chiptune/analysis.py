@@ -380,7 +380,7 @@ def mix_overview(song):
     return lines
 
 
-_FM_KINDS = ("fm", "opm", "opm+noise", "opl2", "opl2+opl4")
+_FM_KINDS = ("fm", "opm", "opm+noise", "opll", "opl2", "opl2+opl4")
 _OPL4_CARRIERS = {0: (3,), 1: (0, 3), 2: (1, 3), 3: (0, 2, 3)}
 
 
@@ -416,9 +416,11 @@ def _yamaha_notes(console_id, kind, fm):
         return []
     ops = [o for o in (fm.get("operators") or []) if isinstance(o, dict)]
     out = []
-    if kind == "opl2" and len(ops) > 2:
+    if kind in ("opl2", "opll") and len(ops) > 2:
         out.append("is a 4-operator patch on a 2-operator channel - only its first two operators play%s"
                    % (" (use a '4-Op' channel)" if console_id == "opl3" else ""))
+    if console_id == "smsfm" and any(int(o.get("wave", 0) or 0) > 1 for o in ops):
+        out.append("uses operator waveforms above 1, which the YM2413 (OPLL) does not have - it plays wave & 1 (sine / half-sine)")
     if console_id == "adlib" and any(int(o.get("wave", 0) or 0) > 3 for o in ops):
         out.append("uses operator waveforms above 3, which need the OPL3 (opl3 console) - the OPL2 plays wave & 3")
     if kind == "opm" and fm.get("noise"):

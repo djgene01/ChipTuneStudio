@@ -144,7 +144,7 @@ class StudioProtocolTests(unittest.TestCase):
             finally:
                 chiptune.catalog.reload_catalog()
         chiptune.catalog.reload_catalog()
-        self.assertEqual(len(chiptune.consoles()), 15)
+        self.assertEqual(len(chiptune.consoles()), 16)
 
     def test_outside_the_studio(self):
         with no_session(), quiet() as (out, err):
@@ -268,7 +268,7 @@ class ExampleTests(unittest.TestCase):
     def test_required_examples_exist(self):
         names = [os.path.basename(p) for p in self.EXAMPLES]
         for required in ("studio_polyphonic_anthem.py", "nes_adventure.py", "genesis_fm_groove.py", "gameboy_lullaby.py",
-                         "studio_synthwave.py", "adlib_dos_shooter.py", "opl3_soundblaster_theme.py", "x68000_arcade_run.py"):
+                         "studio_synthwave.py", "smsfm_graveyard_gauntlet.py", "adlib_dos_shooter.py", "opl3_soundblaster_theme.py", "x68000_arcade_run.py"):
             self.assertIn(required, names)
 
     def test_examples_run_clean_and_render(self):

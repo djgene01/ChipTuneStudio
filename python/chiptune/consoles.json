@@ -2061,6 +2061,1344 @@
       ]
     },
     {
+      "id": "smsfm",
+      "name": "Sega Master System FM (YM2413)",
+      "chip": "Yamaha YM2413 (OPLL) + TI SN76489 PSG",
+      "era": "8-bit",
+      "year": 1987,
+      "description": "9 two-operator FM channels (Yamaha YM2413 OPLL with its 15 classic ROM presets and 2 waveforms) plus the Master System SN76489 PSG (3 squares + noise). Mono. (An emulation in the style of the chips, not a cycle-exact one.)",
+      "tips": "FM 1-9 are monophonic 2-operator OPLL channels: algorithm 0 = FM, 1 = additive, with waveforms 0 = sine and 1 = half-sine only. Instruments carry an 'fm' patch: feedback 0-7 on operator 1 and operators {multiple (0.5, 1..10, 12, 15), level (attenuation 0..127, 0 = loudest; a lower modulator level = brighter), attackMs, decayMs, sustain 0..1, releaseMs, detuneCents, wave, tremolo, vibrato}. tremolo / vibrato switch the chip's fixed LFOs (3.7 Hz / 1 dB and 6.1 Hz / 7 cents) onto that operator. The instrument-level ADSR is ignored (operators have their own). patch 'noise': true turns the last operator into noise (note pitch = brightness) - used by Snare / Hat / Crash, standing in for the chip's rhythm mode. The 15 classic YM2413 ROM sounds (FM Violin, FM Harpsichord, FM Organ, FM Synth, FM Synth Bass, FM Elec Guitar...) are ready to use, and you can also craft custom 2-op patches. PSG 1-3 are fixed 50% duty SN76489 squares (cannot play below A2) and PSG Noise has 3 fixed noise rates - layer them with the FM voices for classic Master System FM sparkle and fast square arpeggios. Arranging: FM 1-7 for melody, harpsichord/arps, bass, strings/organ and accents; FM 8 for Kick/Snare/Tom, FM 9 for Hat/Crash; PSG 1-3 for crisp 8-bit doubling and arps.",
+      "stereo": false,
+      "echo": false,
+      "synthFeatures": false,
+      "defaultBpm": 152,
+      "channels": [
+        {
+          "index": 0,
+          "name": "FM 1",
+          "kind": "opll",
+          "role": "lead",
+          "defaultInstrument": "FM Synth",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 1,
+          "name": "FM 2",
+          "kind": "opll",
+          "role": "harmony",
+          "defaultInstrument": "FM Harpsichord",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 2,
+          "name": "FM 3",
+          "kind": "opll",
+          "role": "bass",
+          "defaultInstrument": "FM Synth Bass",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 3,
+          "name": "FM 4",
+          "kind": "opll",
+          "role": "pad",
+          "defaultInstrument": "FM Violin",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 4,
+          "name": "FM 5",
+          "kind": "opll",
+          "role": "pad2",
+          "defaultInstrument": "FM Organ",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 5,
+          "name": "FM 6",
+          "kind": "opll",
+          "role": "none",
+          "defaultInstrument": "FM Trumpet",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 6,
+          "name": "FM 7",
+          "kind": "opll",
+          "role": "none",
+          "defaultInstrument": "FM Vibraphone",
+          "minNote": 12,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 7,
+          "name": "FM 8",
+          "kind": "opll",
+          "role": "drums",
+          "defaultInstrument": "FM Kick",
+          "minNote": 0,
+          "maxNote": 127,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 8,
+          "name": "FM 9",
+          "kind": "opll",
+          "role": "drums2",
+          "defaultInstrument": "FM Hat",
+          "minNote": 0,
+          "maxNote": 127,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 9,
+          "name": "PSG 1",
+          "kind": "square",
+          "role": "none",
+          "defaultInstrument": "PSG Lead",
+          "minNote": 45,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 10,
+          "name": "PSG 2",
+          "kind": "square",
+          "role": "none",
+          "defaultInstrument": "PSG Arp Minor",
+          "minNote": 45,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 11,
+          "name": "PSG 3",
+          "kind": "square",
+          "role": "none",
+          "defaultInstrument": "PSG Bass",
+          "minNote": 45,
+          "maxNote": 108,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        },
+        {
+          "index": 12,
+          "name": "PSG Noise",
+          "kind": "noise",
+          "role": "none",
+          "defaultInstrument": "Noise Hat",
+          "minNote": 0,
+          "maxNote": 127,
+          "fixedPan": null,
+          "defaultPan": 0,
+          "polyphony": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": 1,
+          "name": "FM Violin",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 5,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 24,
+                "attackMs": 55,
+                "decayMs": 600,
+                "sustain": 0.8,
+                "releaseMs": 180,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 3,
+                "attackMs": 60,
+                "decayMs": 400,
+                "sustain": 0.9,
+                "releaseMs": 180,
+                "detuneCents": 0,
+                "vibrato": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "name": "FM Guitar",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 5,
+            "operators": [
+              {
+                "multiple": 3,
+                "level": 22,
+                "attackMs": 0,
+                "decayMs": 240,
+                "sustain": 0.15,
+                "releaseMs": 120,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 480,
+                "sustain": 0.12,
+                "releaseMs": 160,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "name": "FM Piano",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 2,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 28,
+                "attackMs": 0,
+                "decayMs": 450,
+                "sustain": 0.15,
+                "releaseMs": 220,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 950,
+                "sustain": 0.2,
+                "releaseMs": 260,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "name": "FM Flute",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 38,
+                "attackMs": 35,
+                "decayMs": 300,
+                "sustain": 0.65,
+                "releaseMs": 120,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 3,
+                "attackMs": 45,
+                "decayMs": 300,
+                "sustain": 0.95,
+                "releaseMs": 130,
+                "detuneCents": 0,
+                "vibrato": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 5,
+          "name": "FM Clarinet",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 1,
+            "operators": [
+              {
+                "multiple": 2,
+                "level": 22,
+                "attackMs": 15,
+                "decayMs": 400,
+                "sustain": 0.75,
+                "releaseMs": 120,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 3,
+                "attackMs": 15,
+                "decayMs": 350,
+                "sustain": 0.9,
+                "releaseMs": 120,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "name": "FM Oboe",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 3,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 18,
+                "attackMs": 20,
+                "decayMs": 400,
+                "sustain": 0.75,
+                "releaseMs": 120,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 3,
+                "attackMs": 15,
+                "decayMs": 350,
+                "sustain": 0.9,
+                "releaseMs": 120,
+                "detuneCents": 0,
+                "wave": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "name": "FM Trumpet",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 4,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 22,
+                "attackMs": 35,
+                "decayMs": 300,
+                "sustain": 0.75,
+                "releaseMs": 140,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 25,
+                "decayMs": 300,
+                "sustain": 0.9,
+                "releaseMs": 140,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "name": "FM Organ",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 3,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 6,
+                "attackMs": 0,
+                "decayMs": 400,
+                "sustain": 1,
+                "releaseMs": 70,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 2,
+                "level": 10,
+                "attackMs": 0,
+                "decayMs": 400,
+                "sustain": 1,
+                "releaseMs": 70,
+                "detuneCents": 0,
+                "tremolo": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 9,
+          "name": "FM Horn",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 2,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 28,
+                "attackMs": 60,
+                "decayMs": 400,
+                "sustain": 0.75,
+                "releaseMs": 180,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 3,
+                "attackMs": 45,
+                "decayMs": 400,
+                "sustain": 0.88,
+                "releaseMs": 180,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 10,
+          "name": "FM Synth",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 6,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 20,
+                "attackMs": 0,
+                "decayMs": 550,
+                "sustain": 0.8,
+                "releaseMs": 140,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 5,
+                "decayMs": 300,
+                "sustain": 0.9,
+                "releaseMs": 140,
+                "detuneCents": 0,
+                "vibrato": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 11,
+          "name": "FM Harpsichord",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 5,
+            "operators": [
+              {
+                "multiple": 3,
+                "level": 18,
+                "attackMs": 0,
+                "decayMs": 320,
+                "sustain": 0.12,
+                "releaseMs": 140,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 580,
+                "sustain": 0.08,
+                "releaseMs": 160,
+                "detuneCents": 0,
+                "wave": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": 12,
+          "name": "FM Vibraphone",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 4,
+                "level": 28,
+                "attackMs": 0,
+                "decayMs": 350,
+                "sustain": 0,
+                "releaseMs": 300,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 1100,
+                "sustain": 0,
+                "releaseMs": 600,
+                "detuneCents": 0,
+                "tremolo": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 13,
+          "name": "FM Synth Bass",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 5,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 20,
+                "attackMs": 0,
+                "decayMs": 220,
+                "sustain": 0.35,
+                "releaseMs": 90,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 480,
+                "sustain": 0.72,
+                "releaseMs": 80,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 14,
+          "name": "FM Acoustic Bass",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 2,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 26,
+                "attackMs": 0,
+                "decayMs": 180,
+                "sustain": 0.2,
+                "releaseMs": 90,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 550,
+                "sustain": 0.35,
+                "releaseMs": 110,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 15,
+          "name": "FM Elec Guitar",
+          "for": "opll",
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 7,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 16,
+                "attackMs": 0,
+                "decayMs": 420,
+                "sustain": 0.65,
+                "releaseMs": 130,
+                "detuneCents": 0,
+                "wave": 1
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 500,
+                "sustain": 0.8,
+                "releaseMs": 130,
+                "detuneCents": 0,
+                "wave": 1,
+                "vibrato": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 16,
+          "name": "FM Kick",
+          "for": "opll",
+          "defaultNote": 50,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": -5,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 1,
+                "attackMs": 0,
+                "decayMs": 165,
+                "sustain": 0,
+                "releaseMs": 90,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 127,
+                "attackMs": 0,
+                "decayMs": 1,
+                "sustain": 0,
+                "releaseMs": 1,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 17,
+          "name": "FM Snare",
+          "for": "opll",
+          "defaultNote": 55,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": -1,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 9,
+                "attackMs": 0,
+                "decayMs": 85,
+                "sustain": 0,
+                "releaseMs": 75,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 15,
+                "level": 5,
+                "attackMs": 0,
+                "decayMs": 145,
+                "sustain": 0,
+                "releaseMs": 110,
+                "detuneCents": 0
+              }
+            ],
+            "noise": true
+          }
+        },
+        {
+          "id": 18,
+          "name": "FM Tom",
+          "for": "opll",
+          "defaultNote": 48,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": -0.8,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 0,
+            "feedback": 2,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 28,
+                "attackMs": 0,
+                "decayMs": 95,
+                "sustain": 0,
+                "releaseMs": 95,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 1,
+                "attackMs": 0,
+                "decayMs": 310,
+                "sustain": 0,
+                "releaseMs": 180,
+                "detuneCents": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": 19,
+          "name": "FM Hat",
+          "for": "opll",
+          "defaultNote": 96,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 127,
+                "attackMs": 0,
+                "decayMs": 1,
+                "sustain": 0,
+                "releaseMs": 1,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 0,
+                "attackMs": 0,
+                "decayMs": 45,
+                "sustain": 0,
+                "releaseMs": 40,
+                "detuneCents": 0
+              }
+            ],
+            "noise": true
+          }
+        },
+        {
+          "id": 20,
+          "name": "FM Open Hat",
+          "for": "opll",
+          "defaultNote": 96,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 127,
+                "attackMs": 0,
+                "decayMs": 1,
+                "sustain": 0,
+                "releaseMs": 1,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 2,
+                "attackMs": 0,
+                "decayMs": 240,
+                "sustain": 0,
+                "releaseMs": 180,
+                "detuneCents": 0
+              }
+            ],
+            "noise": true
+          }
+        },
+        {
+          "id": 21,
+          "name": "FM Crash",
+          "for": "opll",
+          "defaultNote": 100,
+          "attackMs": 0,
+          "decayMs": 0,
+          "sustain": 1,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0,
+          "fm": {
+            "algorithm": 1,
+            "feedback": 0,
+            "operators": [
+              {
+                "multiple": 1,
+                "level": 127,
+                "attackMs": 0,
+                "decayMs": 1,
+                "sustain": 0,
+                "releaseMs": 1,
+                "detuneCents": 0
+              },
+              {
+                "multiple": 1,
+                "level": 0,
+                "attackMs": 0,
+                "decayMs": 720,
+                "sustain": 0,
+                "releaseMs": 520,
+                "detuneCents": 0
+              }
+            ],
+            "noise": true
+          }
+        },
+        {
+          "id": 22,
+          "name": "PSG Lead",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 150,
+          "sustain": 0.75,
+          "releaseMs": 60,
+          "duty": 2,
+          "vibratoDepth": 0.25,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 250,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 23,
+          "name": "PSG Pluck",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 220,
+          "sustain": 0.15,
+          "releaseMs": 80,
+          "duty": 1,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 24,
+          "name": "PSG Arp Major",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 120,
+          "sustain": 0.65,
+          "releaseMs": 50,
+          "duty": 2,
+          "arpeggio": [
+            0,
+            0,
+            4,
+            4,
+            7,
+            7
+          ],
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 25,
+          "name": "PSG Arp Minor",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 120,
+          "sustain": 0.65,
+          "releaseMs": 50,
+          "duty": 2,
+          "arpeggio": [
+            0,
+            0,
+            3,
+            3,
+            7,
+            7
+          ],
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 26,
+          "name": "PSG Arp Octave",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 120,
+          "sustain": 0.65,
+          "releaseMs": 50,
+          "duty": 1,
+          "arpeggio": [
+            0,
+            0,
+            12,
+            12
+          ],
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 27,
+          "name": "PSG Bass",
+          "for": "square",
+          "attackMs": 0,
+          "decayMs": 100,
+          "sustain": 0.8,
+          "releaseMs": 30,
+          "duty": 1,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 28,
+          "name": "Noise Hat",
+          "for": "noise",
+          "defaultNote": 96,
+          "attackMs": 0,
+          "decayMs": 45,
+          "sustain": 0,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 29,
+          "name": "Noise Open Hat",
+          "for": "noise",
+          "defaultNote": 96,
+          "attackMs": 0,
+          "decayMs": 240,
+          "sustain": 0,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 30,
+          "name": "Noise Snare",
+          "for": "noise",
+          "defaultNote": 79,
+          "attackMs": 0,
+          "decayMs": 140,
+          "sustain": 0,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 31,
+          "name": "Noise Kick",
+          "for": "noise",
+          "defaultNote": 62,
+          "attackMs": 0,
+          "decayMs": 90,
+          "sustain": 0,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": -3,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        },
+        {
+          "id": 32,
+          "name": "Noise Crash",
+          "for": "noise",
+          "defaultNote": 88,
+          "attackMs": 0,
+          "decayMs": 700,
+          "sustain": 0,
+          "releaseMs": 0,
+          "duty": 0,
+          "vibratoDepth": 0,
+          "vibratoRate": 6,
+          "vibratoDelayMs": 0,
+          "slideSemisPerFrame": 0,
+          "noiseShort": false,
+          "noisePeriod": 0,
+          "pulseWidth": 0,
+          "pwmDepth": 0,
+          "pwmRate": 0
+        }
+      ]
+    },
+    {
       "id": "atari2600",
       "name": "Atari 2600",
       "chip": "Atari TIA",

@@ -46,7 +46,7 @@ _DEFAULTS = {"attackMs": 0, "decayMs": 0, "sustain": 1.0, "releaseMs": 0, "duty"
 FM_OPERATOR_FIELDS = {"multiple": "multiple", "level": "level", "attack_ms": "attackMs", "decay_ms": "decayMs",
                       "sustain": "sustain", "release_ms": "releaseMs", "detune_cents": "detuneCents",
                       "wave": "wave", "tremolo": "tremolo", "vibrato": "vibrato"}
-# OPL-only operator fields (adlib / opl3 consoles); the studio leaves them out of the JSON at their default
+# OPL-only operator fields (smsfm / adlib / opl3 consoles); the studio leaves them out of the JSON at their default
 _FM_OP_OPTIONAL = {"wave": 0, "tremolo": False, "vibrato": False}
 _FM_OP_DEFAULTS = {"multiple": 1, "level": 0, "attackMs": 0, "decayMs": 400, "sustain": 0.7, "releaseMs": 200, "detuneCents": 0}
 
@@ -69,7 +69,7 @@ def _convert_fm(value, base=None):
         return None
     if not isinstance(value, dict):
         raise ValueError("fm must be a dict: dict(algorithm=0..7, feedback=0..7, operators=[4 x dict(multiple=, level=, "
-                         "attack_ms=, decay_ms=, sustain=, release_ms=, detune_cents=)]) - OPL consoles (adlib, opl3): 2 "
+                         "attack_ms=, decay_ms=, sustain=, release_ms=, detune_cents=)]) - OPL consoles (smsfm, adlib, opl3): 2 "
                          "(or 4) operators that also take wave=0..7, tremolo=, vibrato=, and noise=True on the patch")
     out = {"algorithm": 0, "feedback": 0, "operators": []}
     if isinstance(base, dict):

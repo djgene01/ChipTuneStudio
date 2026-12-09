@@ -7,7 +7,7 @@ import chiptune
 from chiptune import Song
 from helpers import cli, find_cli, session
 
-NEW = ("adlib", "opl3", "x68000")
+NEW = ("smsfm", "adlib", "opl3", "x68000")
 
 
 class YamahaConsoleTests(unittest.TestCase):
@@ -16,21 +16,24 @@ class YamahaConsoleTests(unittest.TestCase):
         for cid in NEW:
             self.assertIn(cid, ids)
         self.assertEqual(ids[-1], "studio")
-        self.assertEqual(len(ids), 15)
-        adlib, opl3, x68k = (chiptune.console(c) for c in NEW)
+        self.assertEqual(len(ids), 16)
+        smsfm, adlib, opl3, x68k = (chiptune.console(c) for c in NEW)
+        self.assertEqual((len(smsfm.channels), smsfm.stereo), (13, False))
+        self.assertEqual([c.kind for c in smsfm.channels], ["opll"] * 9 + ["square"] * 3 + ["noise"])
         self.assertEqual((len(adlib.channels), adlib.stereo), (9, False))
         self.assertEqual((len(opl3.channels), opl3.stereo), (12, True))
         self.assertEqual((len(x68k.channels), x68k.stereo), (9, True))
         self.assertEqual([c.kind for c in opl3.channels], ["opl2+opl4"] * 6 + ["opl2"] * 6)
         self.assertEqual([c.kind for c in x68k.channels], ["opm"] * 7 + ["opm+noise", "adpcm"])
-        for con in (adlib, opl3, x68k):
+        for con in (smsfm, adlib, opl3, x68k):
             self.assertFalse(con.polyphonic)
             self.assertFalse(con.synth_features)
-            self.assertTrue(15 <= len(con.instruments) <= 26, con.id)
+            self.assertTrue(15 <= len(con.instruments) <= 32, con.id)
             self.assertIn("emulation in the style", con.description)
 
     def test_drum_kits_are_detected(self):
-        expected = {"adlib": ("Kick", "FM 8", "Hat", "FM 9"), "opl3": ("Kick", "FM 11", "Hat", "FM 12"),
+        expected = {"smsfm": ("FM Kick", "FM 8", "FM Hat", "FM 9"),
+                    "adlib": ("Kick", "FM 8", "Hat", "FM 9"), "opl3": ("Kick", "FM 11", "Hat", "FM 12"),
                     "x68000": ("ADPCM Kick", "ADPCM", "FM Noise Hat", "FM 8 / Noise")}
         for cid, (kick, kick_track, hat, hat_track) in expected.items():
             kit = Song(cid).kit
@@ -105,6 +108,11 @@ class OplPatchTests(unittest.TestCase):
         s.new_instrument("Sq", kind="opl2", fm=dict(algorithm=1, operators=[dict(level=127), dict(wave=6)]))
         s["FM 1"].seq("C4:4", instrument="Sq")
         self.assertTrue(any("waveforms above 3" in w for w in s.check()), s.check())
+
+        s = Song("smsfm")
+        s.new_instrument("Abs", kind="opll", fm=dict(algorithm=1, operators=[dict(level=127), dict(wave=2)]))
+        s["FM 1"].seq("C4:4", instrument="Abs")
+        self.assertTrue(any("waveforms above 1" in w for w in s.check()), s.check())
 
         s = Song("x68000")
         s["FM 1"].seq("C7:2", instrument="FM Noise Hat")

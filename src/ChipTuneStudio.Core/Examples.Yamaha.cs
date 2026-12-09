@@ -1,10 +1,134 @@
 namespace ChipTuneStudio.Core;
 
-// Example tracks of the Yamaha FM consoles (AdLib, Sound Blaster 16, X68000).
+// Example tracks of the Yamaha FM consoles (Sega Master System FM, AdLib, Sound Blaster 16, X68000).
 public static partial class ExampleSongs
 {
     static string Arp(string a, string b, string c) => $"-:2 {a}:2 -:2 {b}:2 - {c}:2 - {b}:2 -:2 ";
     static string Pump(string lo, string hi) => $"{lo} {lo} {hi} {lo} {lo} {hi} {lo} {hi} {lo} {lo} {hi} {lo} {lo} {hi} {lo} {hi} ";
+
+    // ------------------------------------------------------------------ Sega Master System FM: gothic arcade graveyard anthem in D harmonic minor
+
+    static Song MasterSystemFm()
+    {
+        var b = new B("smsfm", "Graveyard Gauntlet", 154, 16, "k=FM Kick,s=FM Snare,t=FM Tom,h=FM Hat,o=FM Open Hat,c=FM Crash,S=Noise Snare,H=Noise Hat");
+
+        // FM 1: Cutting gothic arcade lead (A - A' - B - C, 16 bars)
+        const string leadA =
+            "D5:2 F5:2 A5:2 D6:2 C#6:2 D6:2 A5:2 F5:2 | " +
+            "E5:2 G5:2 Bb5:2 C#6:2 A5:4 G5:2 E5:2 | " +
+            "F5:2 A5:2 D6:2 F6:2 E6:2 D6:2 Bb5:2 G5:2 | " +
+            "A5:2 G5:2 F5:2 E5:2 C#5:2 E5:2 A5:2 C#6:2 | ";
+        const string leadA2 =
+            "D6:3 C#6:1 D6:2 F6:2 E6:2 D6:2 A5:2 F5:2 | " +
+            "Bb5:2 D6:2 F6:2 D6:2 Bb5:2 A5:2 G5:2 F5:2 | " +
+            "G5:2 Bb5:2 D6:2 G6:2 E6:2 C#6:2 A5:2 E6:2 | " +
+            "D6:4 A5:2 F5:2 D5:4 A5:4 | ";
+        const string leadB =
+            "G5:2 Bb5:2 D6:2 G6:4 F6:2 E6:2 D6:2 | " +
+            "A5:2 D6:2 F6:2 E6:2 D6:2 C#6:2 D6:2 A5:2 | " +
+            "E5:2 G5:2 Bb5:2 C#6:2 E6:2 G6:2 F6:2 E6:2 | " +
+            "A5:4 C#6:2 E6:2 A6:4 G6:2 E6:2 | ";
+        const string leadC =
+            "F6:2 D6:2 Bb5:2 D6:2 F6:2 G6:2 F6:2 D6:2 | " +
+            "E6:2 C6:2 G5:2 C6:2 E6:2 F6:2 E6:2 C6:2 | " +
+            "D6:2 Bb5:2 G5:2 Bb5:2 C#6:2 Bb5:2 G5:2 E5:2 | " +
+            "A5:2 C#6:2 E6:2 A6:2 D6:4 -:4";
+        b.Ch(0, "FM Synth", 0.92);
+        b.Seq(0, 0, leadA + leadA2 + leadB + leadC, 0, 14);
+
+        // FM 2: Relentless baroque 16th-note gothic harpsichord arpeggios
+        static string Harp(string a, string b2, string c, string d) => $"{a} {b2} {c} {d} {c} {b2} {a} {b2} {c} {d} {c} {b2} {a} {c} {d} {b2} ";
+        string hDm = Harp("D4", "F4", "A4", "D5");
+        string hA7 = Harp("C#4", "E4", "G4", "A4");
+        string hGm = Harp("G4", "Bb4", "D5", "G5");
+        string hBb = Harp("D4", "F4", "Bb4", "D5");
+        string hC  = Harp("C4", "E4", "G4", "C5");
+        string hEd = Harp("E4", "G4", "Bb4", "C#5");
+        b.Ch(1, "FM Harpsichord", 0.72);
+        b.Seq(1, 0,
+            hDm + hA7 + hDm + hA7 +
+            hDm + hBb + hGm + hDm +
+            hGm + hDm + hEd + hA7 +
+            hBb + hC  + hGm + hA7, 0, 11);
+
+        // FM 3: Galloping arcade FM synth bass
+        b.Ch(2, "FM Synth Bass", 0.95);
+        b.Seq(2, 0,
+            Pump("D2", "D3") + Pump("C#2", "C#3") + Pump("D2", "D3") + Pump("A1", "A2") +
+            Pump("D2", "D3") + Pump("Bb1", "Bb2") + Pump("G1", "G2") + "D2 D2 D3 D2 D2 D3 F2 G2 A1 A1 A2 A1 C#2 E2 A2 G2 " +
+            Pump("G1", "G2") + Pump("D2", "D3") + Pump("E2", "E3") + Pump("A1", "A2") +
+            Pump("Bb1", "Bb2") + Pump("C2", "C3") + "G1 G1 G2 G1 Bb1 D2 G2 F2 E2 E2 G2 E2 Bb1 C#2 E2 G2 " +
+            "A1 A1 A2 A1 C#2 E2 A2 G2 D2:4 A1:2 C#2:2 D2:4 -:4", 0, 14);
+
+        // FM 4 & FM 5: Haunted gothic Violin & Pipe Organ harmony bed
+        b.Ch(3, "FM Violin", 0.62);
+        b.Seq(3, 0,
+            "F4:16 E4:16 F4:8 Bb4:8 E4:16 " +
+            "F4:16 F4:16 Bb4:8 E4:8 F4:8 E4:8 " +
+            "Bb4:16 A4:16 Bb4:16 C#5:16 " +
+            "D5:16 E5:16 D5:8 Bb4:8 C#5:8 D5:8", 0, 10);
+        b.Ch(4, "FM Organ", 0.56);
+        b.Seq(4, 0,
+            "A4:16 G4:16 A4:8 D5:8 C#5:16 " +
+            "A4:16 Bb4:16 D5:8 C#5:8 A4:8 G4:8 " +
+            "D5:16 D5:16 C#5:16 E5:16 " +
+            "F5:16 G5:16 G5:8 E5:8 E5:8 F5:8", 0, 9);
+
+        // FM 6: Dramatic gothic Trumpet stabs on phrase hits
+        b.Ch(5, "FM Trumpet", 0.68);
+        b.Seq(5, 0,
+            "D5:2 -:6 A4:2 -:6 | C#5:2 -:6 A4:2 -:6 | D5:2 -:6 G5:2 -:6 | A5:2 -:2 G5:2 -:2 E5:4 -:4 | " +
+            "D5:2 -:6 F5:2 -:6 | Bb4:2 -:6 D5:2 -:6 | G5:2 -:6 E5:2 -:6 | D5:4 A4:4 C#5:4 E5:4 | " +
+            "G5:2 -:2 Bb5:2 -:2 D6:4 -:4 | A5:2 -:2 F5:2 -:2 D5:4 -:4 | Bb5:2 -:2 G5:2 -:2 E5:4 -:4 | A5:2 -:2 C#6:2 -:2 E6:4 -:4 | " +
+            "F5:2 -:2 Bb5:2 -:2 D6:4 -:4 | E5:2 -:2 G5:2 -:2 C6:4 -:4 | D6:2 -:2 Bb5:2 -:2 C#6:2 -:2 G5:2 -:2 | A5:4 C#6:4 D6:4 -:4", 0, 10);
+
+        // FM 7: Eerie Vibraphone graveyard chimes (quiet 3-step echo of lead in B & C)
+        b.Ch(6, "FM Vibraphone", 0.52);
+        b.Seq(6, 0, "D6:8 -:8 A5:8 -:8 D6:8 -:8 C#6:8 -:8 D6:8 -:8 Bb5:8 -:8 G5:8 -:8 A5:8 -:8", 0, 8);
+        b.Seq(6, 128 + 3, leadB + leadC, 0, 6);
+
+        // FM 8 & FM 9: Driving gothic arcade drums (Kick, Snare, Tom, Hat, Open Hat, Crash)
+        b.Ch(7, "FM Kick", 0.92);
+        b.Drums(7, 0, 14,
+            "k...s...k.k.s...", "k...s...k.k.s.s.", "k...s...k.k.s...", "k...s...k.t.sttt",
+            "k...s...k.k.s...", "k...s...k.k.s.s.", "k...s...k.k.s...", "k.k.s...t.t.ssss",
+            "k...s...k.k.s...", "k...s...k.k.s.s.", "k...s...k.k.s...", "k...s.s.k.t.sttt",
+            "k...s...k.k.s...", "k...s...k.k.s.s.", "k...s...k.k.s...", "k.k.s.t.s.ttstss");
+        b.Ch(8, "FM Hat", 0.78);
+        b.Drums(8, 0, 11,
+            "c.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.h.h.",
+            "c.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.h.h.",
+            "c.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.",
+            "c.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "h.h.h.h.h.h.o.h.", "c.h.h.h.c.h.h.h.");
+
+        // PSG 1-3 + PSG Noise: Classic Master System SN76489 8-bit sparkle layered with the FM
+        b.Ch(9, "PSG Lead", 0.48);
+        b.Seq(9, 128, leadB, 0, 8);                                  // 8-bit square doubling on the Bridge
+        b.Seq(9, 192, leadC, 0, 9);                                  // and full Climax
+
+        const string arpStab = "C4:4 -:4 C4:4 -:4";
+        b.Ch(10, "PSG Arp Minor", 0.42);
+        b.Chain(10, 0, 8,
+            p(arpStab, 2, "PSG Arp Minor"), p(arpStab, -3, "PSG Arp Major"), p(arpStab, 2, "PSG Arp Minor"), p(arpStab, -3, "PSG Arp Major"),
+            p(arpStab, 2, "PSG Arp Minor"), p(arpStab, -2, "PSG Arp Major"), p(arpStab, 7, "PSG Arp Minor"), p(arpStab, 2, "PSG Arp Minor"),
+            p(arpStab, 7, "PSG Arp Minor"), p(arpStab, 2, "PSG Arp Minor"), p(arpStab, 4, "PSG Arp Minor"), p(arpStab, -3, "PSG Arp Major"),
+            p(arpStab, -2, "PSG Arp Major"), p(arpStab, 0, "PSG Arp Major"), p(arpStab, 7, "PSG Arp Minor"), p(arpStab, -3, "PSG Arp Major"));
+
+        // PSG 3: Tight 8-bit octave pulse locking into the bass (kept >= A2 for authentic SN76489 range)
+        const string psgPulse = "C3 - C4 - C3 - C4 - C3 - C4 - C3 - C4 - ";
+        b.Ch(11, "PSG Pluck", 0.44);
+        b.Chain(11, 0, 8,
+            p(psgPulse, 2), p(psgPulse, 1), p(psgPulse, 2), p(psgPulse, -3),
+            p(psgPulse, 2), p(psgPulse, -2), p(psgPulse, 7), p(psgPulse, 2),
+            p(psgPulse, 7), p(psgPulse, 2), p(psgPulse, 4), p(psgPulse, -3),
+            p(psgPulse, -2), p(psgPulse, 0), p(psgPulse, 7), p(psgPulse, -3));
+
+        // PSG Noise: Extra crisp SN76489 backbeat snare layer
+        b.Ch(12, "Noise Snare", 0.42);
+        b.Drums(12, 0, 9, Times(15, "....S.......S...").Append("....S.....S.S.SS").ToArray());
+
+        return b.Song;
+    }
 
     // ------------------------------------------------------------------ AdLib: DOS-game title theme in D minor
 

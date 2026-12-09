@@ -24,6 +24,7 @@ public static partial class ExampleSongs
             case "vrc6": return Vrc6();
             case "gb": return GameBoy();
             case "sms": return MasterSystem();
+            case "smsfm": return MasterSystemFm();
             case "atari2600": return Atari();
             case "ay": return Ay();
             case "c64": return C64();

@@ -11,7 +11,7 @@ from helpers import PIXEL_CRUSADE, cli, find_cli, notes_of
 class CatalogTests(unittest.TestCase):
     def test_consoles(self):
         ids = [c.id for c in consoles()]
-        for cid in ("nes", "vrc6", "gb", "sms", "atari2600", "ay", "c64", "pce", "genesis", "snes", "amiga", "adlib", "opl3", "x68000", "studio"):
+        for cid in ("nes", "vrc6", "gb", "sms", "smsfm", "atari2600", "ay", "c64", "pce", "genesis", "snes", "amiga", "adlib", "opl3", "x68000", "studio"):
             self.assertIn(cid, ids)
         nes = console("nes")
         self.assertEqual([c.name for c in nes.channels], ["Pulse 1", "Pulse 2", "Triangle", "Noise", "DPCM"])

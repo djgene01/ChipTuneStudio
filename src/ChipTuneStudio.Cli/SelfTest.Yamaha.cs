@@ -25,10 +25,10 @@ static partial class SelfTest
 
     static void Yamaha()
     {
-        Check(Consoles.All.Count == 15 && Consoles.All[^1].Id == Consoles.StudioId, $"yamaha: {Consoles.All.Count} consoles, studio last");
+        Check(Consoles.All.Count == 16 && Consoles.All[^1].Id == Consoles.StudioId, $"yamaha: {Consoles.All.Count} consoles, studio last");
         var layout = new Dictionary<string, (int channels, bool stereo, string song)>
         {
-            ["adlib"] = (9, false, "Turbo Button"), ["opl3"] = (12, true, "Sixteen Bit Sunrise"), ["x68000"] = (9, true, "Neon Arcade Run"),
+            ["smsfm"] = (13, false, "Graveyard Gauntlet"), ["adlib"] = (9, false, "Turbo Button"), ["opl3"] = (12, true, "Sixteen Bit Sunrise"), ["x68000"] = (9, true, "Neon Arcade Run"),
         };
         foreach (var (id, (channels, stereo, name)) in layout)
         {
@@ -37,7 +37,7 @@ static partial class SelfTest
             var ins = con.CreateSong().Instruments;
             Check(con.Channels.Length == channels && con.Stereo == stereo && con.Channels.All(c => c.Polyphony == 1) && !con.SupportsSynthFeatures,
                 $"{id}: {channels} monophonic channels, {(stereo ? "stereo" : "mono")}");
-            Check(ins.Count is >= 15 and <= 26 && ins.Select(i => i.Name).Distinct().Count() == ins.Count &&
+            Check(ins.Count is >= 15 and <= 32 && ins.Select(i => i.Name).Distinct().Count() == ins.Count &&
                   new[] { "kick", "snare", "hat", "tom" }.All(d => ins.Any(i => i.DefaultNote != null && i.Name.Contains(d, StringComparison.OrdinalIgnoreCase))),
                 $"{id}: {ins.Count} instruments with kick / snare / hat / tom");
             Check(con.Channels.All(c => ins.Any(i => i.Name == c.DefaultInstrument && Probe.KindOk(i.For, c.Kind))), $"{id}: every channel's default instrument exists and suits it");
@@ -90,6 +90,8 @@ static partial class SelfTest
         Check(PowerAt(waves[2], a3, 0.1, 0.45) < 1e-3 * PowerAt(waves[2], 2 * a3, 0.1, 0.45), "opl3: wave 2 (absolute sine) sounds an octave up");
         Check(FmNote("adlib", 0, Add(6)).AsSpan().SequenceEqual(FmNote("adlib", 0, Add(2))) && !FmNote("adlib", 0, Add(1)).AsSpan().SequenceEqual(FmNote("adlib", 0, Add(0))),
             "adlib: has waveforms 0..3 only (wave 6 plays as wave 2)");
+        Check(FmNote("smsfm", 0, Add(2), 57, "opll").AsSpan().SequenceEqual(FmNote("smsfm", 0, Add(0), 57, "opll")) && !FmNote("smsfm", 0, Add(1), 57, "opll").AsSpan().SequenceEqual(FmNote("smsfm", 0, Add(0), 57, "opll")),
+            "smsfm: has waveforms 0..1 only (wave 2 plays as wave 0, wave 1 is half-sine)");
 
         // algorithms: FM vs additive, feedback, tremolo / vibrato, noise
         FmPatch Two(int alg, int fb = 0) => new() { Algorithm = alg, Feedback = fb, Operators = { Flat(2, 24), Flat(1, 0) } };
@@ -123,6 +125,10 @@ static partial class SelfTest
         wa.Instruments.Add(new Instrument { Id = 900, Name = "w6", For = "opl2", Fm = Add(6) });
         wa.Channels[0].Notes.Add(new Note { Step = 0, Length = 4, Pitch = 60, Instrument = 900 });
         Check(SynthFeatures.FindWarnings(wa, Consoles.Get("adlib")).Any(w => w.Contains("waveforms above 3")), "adlib: FindWarnings reports OPL3-only waveforms");
+        var wm = Consoles.Get("smsfm").CreateSong("w");
+        wm.Instruments.Add(new Instrument { Id = 900, Name = "w2", For = "opll", Fm = Add(2) });
+        wm.Channels[0].Notes.Add(new Note { Step = 0, Length = 4, Pitch = 60, Instrument = 900 });
+        Check(SynthFeatures.FindWarnings(wm, Consoles.Get("smsfm")).Any(w => w.Contains("waveforms above 1")), "smsfm: FindWarnings reports waveforms above 1 on OPLL");
 
         // x68000: noise only on FM 8, ADPCM has fixed rates and no volume register
         var noisePatch = new FmPatch { Algorithm = 7, Noise = true, Operators = { Flat(1, 127), Flat(1, 127), Flat(1, 127), Flat() } };
@@ -154,7 +160,7 @@ static partial class SelfTest
         // hostile patches stay bounded
         var hostile = new FmPatch { Algorithm = 99, Feedback = 99, Noise = true, Operators = { new FmOperator { Multiple = 1e9, Level = -5, Wave = 99, AttackMs = -1, DecayMs = -1, Sustain = double.NaN, ReleaseMs = -1, DetuneCents = 1e12 }, new FmOperator { Level = 999 }, new FmOperator { Multiple = double.NaN, Wave = -4 }, new FmOperator() } };
         bool finite = true;
-        foreach (var (id, ch) in new[] { ("adlib", 0), ("opl3", 0), ("opl3", 8), ("x68000", 7) })
+        foreach (var (id, ch) in new[] { ("smsfm", 0), ("adlib", 0), ("opl3", 0), ("opl3", 8), ("x68000", 7) })
         {
             var x = FmNote(id, ch, hostile, 127);
             if (!x.All(float.IsFinite) || x.Max(v => Math.Abs(v)) > 1) finite = false;

@@ -13,7 +13,7 @@ import chiptune
 from chiptune import Pattern, Song, console, dx_carriers, dx_op, dx_patch, pattern, studio
 from helpers import API_MD, EXAMPLES_DIR, cli, find_cli, no_session, quiet, read_result, session
 
-EXAMPLE_IDS = ["nes", "vrc6", "gb", "sms", "atari2600", "ay", "c64", "pce", "genesis", "snes", "amiga", "adlib", "opl3", "x68000", "studio", "studio-synth"]
+EXAMPLE_IDS = ["nes", "vrc6", "gb", "sms", "smsfm", "atari2600", "ay", "c64", "pce", "genesis", "snes", "amiga", "adlib", "opl3", "x68000", "studio", "studio-synth"]
 
 # a hand-written project that uses every new field (plus fields this library does not know)
 FULL = {

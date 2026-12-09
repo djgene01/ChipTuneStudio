@@ -51,6 +51,7 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 | Famicom + Konami VRC6 | 2A03 + VRC6 | [▶ Moonlit Ramparts](docs/samples/vrc6.mp3?raw=true) |
 | Game Boy | DMG APU | [▶ Pocket Meadow](docs/samples/gb.mp3?raw=true) |
 | Sega Master System / Game Gear | SN76489 | [▶ Sky Harbor](docs/samples/sms.mp3?raw=true) |
+| Sega Master System FM | YM2413 (OPLL) + SN76489 | [▶ Graveyard Gauntlet](docs/samples/smsfm.mp3?raw=true) |
 | Atari 2600 | TIA | [▶ Cavern Hop](docs/samples/atari2600.mp3?raw=true) |
 | ZX Spectrum 128 / MSX / CPC / Atari ST | AY-3-8910 | [▶ Spectrum Sprint](docs/samples/ay.mp3?raw=true) |
 | Commodore 64 | SID 6581 | [▶ Datasette Dreams](docs/samples/c64.mp3?raw=true) |
@@ -77,7 +78,7 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 
 ## ✨ Highlights
 
-- **14 emulated sound chips**, each with its real channel limits and character, plus a 32-track polyphonic studio.
+- **15 emulated sound chips**, each with its real channel limits and character, plus a 32-track polyphonic studio.
 - **A real synth**: multi-mode and ladder filters, unison/supersaw, hard sync, ring mod, DX7 FM (with `.syx` import and
   export), distortion, 808/909 drum machines, SoundFont (`.sf2`) and WAV sample import.
 - **Mixing tools**: reverb, delay, chorus, compressor, look-ahead limiter, sends, sidechain ducking, EQ and automation.
@@ -124,7 +125,7 @@ song.load()
 |----|---------|----------|
 | `nes`, `vrc6` | NES / Famicom (2A03), + Konami VRC6 | 5 / 8 mono |
 | `gb` | Game Boy | 4 mono |
-| `sms` | Master System (SN76489) | 4 mono |
+| `sms`, `smsfm` | Master System (SN76489), + FM Sound Unit (YM2413 OPLL) | 4 / 13 mono |
 | `atari2600` | Atari 2600 (TIA) | 2 mono |
 | `ay` | ZX Spectrum 128 / MSX (AY-3-8910) | 3 mono |
 | `c64` | Commodore 64 (SID) | 3 mono |
@@ -137,8 +138,8 @@ song.load()
 | `x68000` | Sharp X68000 / arcade boards (YM2151, OPM) | 8 mono four-operator FM + 1 ADPCM drum channel, stereo |
 | `studio` | **Chip Studio (polyphonic)** | **12 stereo tracks, 8 notes each (up to 32 tracks, 32 notes)** |
 
-The three Yamaha FM machines share the Genesis `fm` patch model. The OPL consoles add per-operator `wave`
-(adlib 0..3, opl3 0..7), `tremolo` and `vibrato`, 2-operator patches (algorithm 0 = FM, 1 = additive) and, on the
+The four Yamaha FM machines (`smsfm`, `adlib`, `opl3`, `x68000`) share the Genesis `fm` patch model. The OPL consoles add per-operator `wave`
+(`smsfm` 0..1 sine / half-sine, `adlib` 0..3, `opl3` 0..7), `tremolo` and `vibrato`, 2-operator patches (algorithm 0 = FM, 1 = additive) and, on the
 opl3 `4-Op` channels, 4-operator patches with the chip's four connections; `fm.noise` turns the last operator into
 noise for snares and cymbals (on the x68000 only channel FM 8 has the noise generator, as on the real chip). The
 x68000 ADPCM channel plays one drum sample at a time at five fixed speeds and has no volume register. Like the

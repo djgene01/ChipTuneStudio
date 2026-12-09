@@ -235,6 +235,8 @@ public static class Chips
     public static IVoice Fm(double sr) => new FmVoice(sr);
     /// <summary>YM2151 (OPM) channel: the YM2612-style 4-operator voice; channel 8 can turn operator 4 into noise.</summary>
     public static IVoice Opm(double sr, bool noiseCapable) => new FmVoice(sr, noiseCapable);
+    /// <summary>YM2413 (OPLL) channel: 2 operators, waveforms 0..1 (sine and half-sine) - Sega Master System FM Sound Unit.</summary>
+    public static IVoice Opll(double sr) => new OplVoice(sr, false, 1);
     /// <summary>YM3812 (OPL2) channel: 2 operators, waveforms 0..3.</summary>
     public static IVoice Opl2(double sr) => new OplVoice(sr, false, 3);
     /// <summary>YMF262 (OPL3) channel: waveforms 0..7; fourOp = one of the six channels that can play 4-operator patches.</summary>

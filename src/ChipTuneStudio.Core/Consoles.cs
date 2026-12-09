@@ -1,6 +1,6 @@
 namespace ChipTuneStudio.Core;
 
-/// <param name="Kind">Channel type: pulse, triangle, noise, dpcm, wave, wave+noise, square, ay, sid, tia, fm, sample, vrc6pulse, vrc6saw, opl2, opl2+opl4, opm, opm+noise, adpcm, synth.</param>
+/// <param name="Kind">Channel type: pulse, triangle, noise, dpcm, wave, wave+noise, square, ay, sid, tia, fm, sample, vrc6pulse, vrc6saw, opll, opl2, opl2+opl4, opm, opm+noise, adpcm, synth.</param>
 /// <param name="Role">Suggested musical role (lead, harmony, bass, pad, pad2, drums, none; the studio console also uses chords, keys, arp, sub, fx, perc).</param>
 /// <param name="Polyphony">Maximum simultaneous notes (1 = classic monophonic chip channel).</param>
 public sealed record ChannelSpec(string Name, string Kind, string Role, string DefaultInstrument,
@@ -314,6 +314,9 @@ public static partial class Consoles
             VoiceFactory = (c, sr) => c < 3 ? Chips.SnSquare(sr) : Chips.SnNoise(sr),
             InstrumentFactory = () => ToneSet("square", false).Concat(NoiseSet("noise")).ToList(),
         });
+
+        // ---- Master System FM (YM2413 OPLL + SN76489 PSG)
+        list.Add(BuildSmsFm());
 
         // ---- Atari 2600
         list.Add(new ConsoleTemplate

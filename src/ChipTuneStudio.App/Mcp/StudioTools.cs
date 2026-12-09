@@ -254,7 +254,7 @@ public sealed partial class StudioTools
 
         Add("new_song",
             "Create a new song from a console template, replacing the song currently open in the studio (unsaved changes are lost). The song starts empty with the console's channels and default instrument set.",
-            Schema("\"console\":{\"type\":\"string\",\"description\":\"Console id, e.g. nes, gb, sms, c64, snes, genesis, adlib, opl3, x68000, or studio (polyphonic)\"}," +
+            Schema("\"console\":{\"type\":\"string\",\"description\":\"Console id, e.g. nes, gb, sms, smsfm, c64, snes, genesis, adlib, opl3, x68000, or studio (polyphonic)\"}," +
                    "\"name\":{\"type\":\"string\"},\"bpm\":{\"type\":\"number\"}," +
                    "\"stepsPerBeat\":{\"type\":\"integer\",\"description\":\"Grid resolution, default 4 (16th notes)\"}," +
                    "\"lengthSteps\":{\"type\":\"integer\",\"description\":\"Song length in steps, default 64 (4 bars of 4/4)\"}," +
@@ -501,7 +501,7 @@ public sealed partial class StudioTools
             "vibratoDepth (semitones), vibratoRate (Hz), vibratoDelayMs; slideSemisPerFrame (pitch sweep, negative for kicks); " +
             "wave (waveform / sample / mode name - see get_console_info tips), waveData (custom wavetable), noiseShort (metallic noise), noisePeriod (AY); " +
             "pulseWidth (percent), pwmDepth, pwmRate (SID, studio); fm {algorithm, feedback, operators:[{multiple, level, attackMs, decayMs, sustain, releaseMs, detuneCents} x4]} for FM channels and studio tracks; " +
-            "on the Yamaha OPL consoles (adlib, opl3) a patch has 2 operators (opl3 '4-Op' channels: 2 or 4), each operator also takes wave (adlib 0..3, opl3 0..7), tremolo and vibrato (true / false), " +
+            "on the Yamaha OPL consoles (smsfm, adlib, opl3) a patch has 2 operators (opl3 '4-Op' channels: 2 or 4), each operator also takes wave (smsfm 0..1, adlib 0..3, opl3 0..7), tremolo and vibrato (true / false), " +
             "and fm.noise true turns the last operator into noise (drums; on x68000 only channel FM 8) - get_console_info explains the algorithms of each chip. " +
             "SYNTH FIELDS (studio console only; ignored with a warning on the classic chips): " +
             "wave \"supersaw\" (7 detuned saws); " +

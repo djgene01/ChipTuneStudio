@@ -1,7 +1,7 @@
 namespace ChipTuneStudio.Core;
 
-// The Yamaha FM consoles besides the Genesis: AdLib (YM3812 / OPL2), Sound Blaster 16 (YMF262 / OPL3) and the
-// Sharp X68000 (YM2151 / OPM + ADPCM). Emulations in the style of the chips, not cycle-exact ones.
+// The Yamaha FM consoles besides the Genesis: Sega Master System FM (YM2413 / OPLL + SN76489 PSG), AdLib (YM3812 / OPL2),
+// Sound Blaster 16 (YMF262 / OPL3) and the Sharp X68000 (YM2151 / OPM + ADPCM). Emulations in the style of the chips, not cycle-exact ones.
 public static partial class Consoles
 {
     /// <summary>OPL operator: multiple, level (attenuation, 0 = loudest), attack / decay ms, sustain, release ms, waveform, tremolo, vibrato.</summary>
@@ -97,6 +97,68 @@ public static partial class Consoles
         "attackMs, decayMs, sustain 0..1, releaseMs, detuneCents, wave, tremolo, vibrato}. tremolo / vibrato switch the chip's fixed LFOs (3.7 Hz / 1 dB and 6.1 Hz / 7 cents) onto that operator. " +
         "The instrument-level ADSR is ignored (operators have their own). patch 'noise': true turns the last operator into noise (note pitch = brightness) - used by Snare / Hat / Crash, standing in for the chip's rhythm mode. ";
 
+    /// <summary>YM2413 (OPLL) instruments: the 15 classic built-in ROM presets (wave 0=sine, 1=half-sine), rhythm drums, and SN76489 PSG set.</summary>
+    static IEnumerable<Instrument> OpllSet()
+    {
+        const string k = "opll";
+        // The 15 iconic YM2413 ROM presets (2-op FM, waveforms 0..1 only)
+        yield return Opl("FM Violin", k, 0, 5, new[] { Lo(1, 24, 55, 600, 0.8, 180, wave: 1), Lo(1, 3, 60, 400, 0.9, 180, vib: true) });
+        yield return Opl("FM Guitar", k, 0, 5, new[] { Lo(3, 22, 0, 240, 0.15, 120, wave: 1), Lo(1, 2, 0, 480, 0.12, 160) });
+        yield return Opl("FM Piano", k, 0, 2, new[] { Lo(1, 28, 0, 450, 0.15, 220), Lo(1, 2, 0, 950, 0.2, 260) });
+        yield return Opl("FM Flute", k, 0, 0, new[] { Lo(1, 38, 35, 300, 0.65, 120), Lo(1, 3, 45, 300, 0.95, 130, vib: true) });
+        yield return Opl("FM Clarinet", k, 0, 1, new[] { Lo(2, 22, 15, 400, 0.75, 120), Lo(1, 3, 15, 350, 0.9, 120) });
+        yield return Opl("FM Oboe", k, 0, 3, new[] { Lo(1, 18, 20, 400, 0.75, 120, wave: 1), Lo(1, 3, 15, 350, 0.9, 120, wave: 1) });
+        yield return Opl("FM Trumpet", k, 0, 4, new[] { Lo(1, 22, 35, 300, 0.75, 140), Lo(1, 2, 25, 300, 0.9, 140) });
+        yield return Opl("FM Organ", k, 1, 3, new[] { Lo(1, 6, 0, 400, 1, 70), Lo(2, 10, 0, 400, 1, 70, trem: true) });
+        yield return Opl("FM Horn", k, 0, 2, new[] { Lo(1, 28, 60, 400, 0.75, 180), Lo(1, 3, 45, 400, 0.88, 180) });
+        yield return Opl("FM Synth", k, 0, 6, new[] { Lo(1, 20, 0, 550, 0.8, 140, wave: 1), Lo(1, 2, 5, 300, 0.9, 140, vib: true) });
+        yield return Opl("FM Harpsichord", k, 0, 5, new[] { Lo(3, 18, 0, 320, 0.12, 140, wave: 1), Lo(1, 2, 0, 580, 0.08, 160, wave: 1) });
+        yield return Opl("FM Vibraphone", k, 0, 0, new[] { Lo(4, 28, 0, 350, 0, 300), Lo(1, 2, 0, 1100, 0, 600, trem: true) });
+        yield return Opl("FM Synth Bass", k, 0, 5, new[] { Lo(1, 20, 0, 220, 0.35, 90, wave: 1), Lo(1, 2, 0, 480, 0.72, 80) });
+        yield return Opl("FM Acoustic Bass", k, 0, 2, new[] { Lo(1, 26, 0, 180, 0.2, 90), Lo(1, 2, 0, 550, 0.35, 110) });
+        yield return Opl("FM Elec Guitar", k, 0, 7, new[] { Lo(1, 16, 0, 420, 0.65, 130, wave: 1), Lo(1, 2, 0, 500, 0.8, 130, wave: 1, vib: true) });
+        // YM2413 rhythm-mode percussion
+        yield return Opl("FM Kick", k, 1, 0, new[] { Lo(1, 1, 0, 165, 0, 90), Off() }, i => { i.SlideSemisPerFrame = -5; i.DefaultNote = 50; });
+        yield return Opl("FM Snare", k, 1, 0, new[] { Lo(1, 9, 0, 85, 0, 75), Lo(15, 5, 0, 145, 0, 110) }, i => { i.SlideSemisPerFrame = -1; i.DefaultNote = 55; }, noise: true);
+        yield return Opl("FM Tom", k, 0, 2, new[] { Lo(1, 28, 0, 95, 0, 95), Lo(1, 1, 0, 310, 0, 180) }, i => { i.SlideSemisPerFrame = -0.8; i.DefaultNote = 48; });
+        yield return Opl("FM Hat", k, 1, 0, new[] { Off(), Lo(1, 0, 0, 45, 0, 40) }, i => i.DefaultNote = 96, noise: true);
+        yield return Opl("FM Open Hat", k, 1, 0, new[] { Off(), Lo(1, 2, 0, 240, 0, 180) }, i => i.DefaultNote = 96, noise: true);
+        yield return Opl("FM Crash", k, 1, 0, new[] { Off(), Lo(1, 0, 0, 720, 0, 520) }, i => i.DefaultNote = 100, noise: true);
+        // SN76489 PSG channels (same chip as base Master System)
+        foreach (var i in ToneSet("square", false, prefix: "PSG ")) yield return i;
+        foreach (var i in NoiseSet("noise")) yield return i;
+    }
+
+    static ConsoleTemplate BuildSmsFm() => new()
+    {
+        Id = "smsfm", Name = "Sega Master System FM (YM2413)", Chip = "Yamaha YM2413 (OPLL) + TI SN76489 PSG", Era = "8-bit", Year = 1987,
+        Description = "9 two-operator FM channels (Yamaha YM2413 OPLL with its 15 classic ROM presets and 2 waveforms) plus the Master System SN76489 PSG (3 squares + noise). Mono. (An emulation in the style of the chips, not a cycle-exact one.)",
+        Tips = "FM 1-9 are monophonic 2-operator OPLL channels: algorithm 0 = FM, 1 = additive, with waveforms 0 = sine and 1 = half-sine only. " +
+               OplPatchTips +
+               "The 15 classic YM2413 ROM sounds (FM Violin, FM Harpsichord, FM Organ, FM Synth, FM Synth Bass, FM Elec Guitar...) are ready to use, and you can also craft custom 2-op patches. " +
+               "PSG 1-3 are fixed 50% duty SN76489 squares (cannot play below A2) and PSG Noise has 3 fixed noise rates - layer them with the FM voices for classic Master System FM sparkle and fast square arpeggios. " +
+               "Arranging: FM 1-7 for melody, harpsichord/arps, bass, strings/organ and accents; FM 8 for Kick/Snare/Tom, FM 9 for Hat/Crash; PSG 1-3 for crisp 8-bit doubling and arps.",
+        Channels = new[]
+        {
+            new ChannelSpec("FM 1", "opll", "lead", "FM Synth", 12, 108),
+            new ChannelSpec("FM 2", "opll", "harmony", "FM Harpsichord", 12, 108),
+            new ChannelSpec("FM 3", "opll", "bass", "FM Synth Bass", 12, 108),
+            new ChannelSpec("FM 4", "opll", "pad", "FM Violin", 12, 108),
+            new ChannelSpec("FM 5", "opll", "pad2", "FM Organ", 12, 108),
+            new ChannelSpec("FM 6", "opll", "none", "FM Trumpet", 12, 108),
+            new ChannelSpec("FM 7", "opll", "none", "FM Vibraphone", 12, 108),
+            new ChannelSpec("FM 8", "opll", "drums", "FM Kick", 0, 127),
+            new ChannelSpec("FM 9", "opll", "drums2", "FM Hat", 0, 127),
+            new ChannelSpec("PSG 1", "square", "none", "PSG Lead", 45, 108),
+            new ChannelSpec("PSG 2", "square", "none", "PSG Arp Minor", 45, 108),
+            new ChannelSpec("PSG 3", "square", "none", "PSG Bass", 45, 108),
+            new ChannelSpec("PSG Noise", "noise", "none", "Noise Hat", 0, 127),
+        },
+        LowpassHz = 12000, MasterGain = 0.22, DefaultBpm = 152,
+        VoiceFactory = (c, sr) => c < 9 ? Chips.Opll(sr) : c < 12 ? Chips.SnSquare(sr) : Chips.SnNoise(sr),
+        InstrumentFactory = () => OpllSet().ToList(),
+    };
+
     static IEnumerable<ConsoleTemplate> BuildYamaha()
     {
         yield return new ConsoleTemplate
@@ -187,7 +249,7 @@ public static partial class SynthFeatures
     /// <summary>Notes about FM patch features a channel of the Yamaha consoles cannot play (the renderer falls back silently).</summary>
     static void YamahaWarnings(Song s, ConsoleTemplate con, List<string> w)
     {
-        if (con.Id is not ("adlib" or "opl3" or "x68000") || s.Channels == null) return;
+        if (con.Id is not ("smsfm" or "adlib" or "opl3" or "x68000") || s.Channels == null) return;
         for (int c = 0; c < s.Channels.Count && c < con.Channels.Length; c++)
         {
             var ch = s.Channels[c];
@@ -198,8 +260,10 @@ public static partial class SynthFeatures
             {
                 if (s.FindInstrument(id) is not { Fm: { Operators: not null } fm } ins) continue;
                 string who = $"channel {c} ('{con.Channels[c].Name}'): instrument {ins.Id} ('{ins.Name}')";
-                if (kind == "opl2" && fm.Operators.Count > 2)
+                if (kind is "opl2" or "opll" && fm.Operators.Count > 2)
                     w.Add($"{who} is a 4-operator patch on a 2-operator channel - only its first two operators play" + (con.Id == "opl3" ? " (use a '4-Op' channel)" : ""));
+                if (con.Id == "smsfm" && fm.Operators.Any(o => o != null && o.Wave > 1))
+                    w.Add($"{who} uses operator waveforms above 1, which the YM2413 (OPLL) does not have - it plays wave & 1 (sine / half-sine)");
                 if (con.Id == "adlib" && fm.Operators.Any(o => o != null && o.Wave > 3))
                     w.Add($"{who} uses operator waveforms above 3, which need the OPL3 (opl3 console) - the OPL2 plays wave & 3");
                 if (kind == "opm" && fm.Noise)
