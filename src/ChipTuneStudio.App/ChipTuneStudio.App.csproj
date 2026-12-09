@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>ChipTuneStudio</AssemblyName>
     <RootNamespace>ChipTuneStudio.App</RootNamespace>
-    <Version>1.11.0</Version>
+    <Version>1.12.0</Version>
     <ApplicationIcon>ChipTuneStudio.ico</ApplicationIcon>
     <!-- the repo's python folder: bundled CPython runtime + the chiptune package -->
     <PythonDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'python'))</PythonDir>

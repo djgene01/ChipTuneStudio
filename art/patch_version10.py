@@ -5,7 +5,8 @@ off = struct.unpack_from("<I", b, 10)[0]; w, h = struct.unpack_from("<ii", b, 18
 GOLD = (0x30, 0xD8, 0xF8)                      # BGR of #F8D830
 def px(x, y): return off + (h-1-y)*stride + x*3
 GLYPHS = {"V": ["#.#", "#.#", "#.#", "#.#", ".#."], "1": [".#.", "##.", ".#.", ".#.", "###"],
-          "0": ["###", "#.#", "#.#", "#.#", "###"], ".": ["...", "...", "...", "...", ".#."]}
+          "2": ["###", "..#", "###", "#..", "###"], "0": ["###", "#.#", "#.#", "#.#", "###"],
+          ".": ["...", "...", "...", "...", ".#."]}
 text = sys.argv[2] if len(sys.argv) > 2 else "V1.10.0"
 x0, y0 = 18, 288
 for y in range(y0, y0 + 5):                    # clear the old text: gold back to the background a few rows below

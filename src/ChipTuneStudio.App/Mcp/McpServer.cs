@@ -68,7 +68,7 @@ public sealed class McpServer
         {
             ["protocolVersion"] = want != null && Supported.Contains(want) ? want : "2025-06-18",
             ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
-            ["serverInfo"] = new JsonObject { ["name"] = "chiptune-studio", ["title"] = "ChipTune Studio", ["version"] = "1.11.0" },
+            ["serverInfo"] = new JsonObject { ["name"] = "chiptune-studio", ["title"] = "ChipTune Studio", ["version"] = "1.12.0" },
             ["instructions"] =
                 "Controls the ChipTune Studio desktop app: compose chiptune and polyphonic music for emulated retro console sound chips and export it as WAV or MP3. " +
                 "There are two ways to compose. (1) Direct tools, good for small edits and short tunes: list_consoles -> new_song (pick a console template) -> " +
