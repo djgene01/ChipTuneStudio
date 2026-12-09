@@ -72,6 +72,8 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 - **AI-native**: a built-in **MCP server** lets Claude compose, listen through a mix analyzer (LUFS, spectrum,
   per-track levels) and export.
 - **Python scripting**: write a whole song in a few lines with the bundled `chiptune` package.
+- **Game music import** 🎮: open **NSF** (NES), **SPC** (SNES) and **VGM/VGZ** (Genesis, Master System, arcade)
+  files and see every note, the speed and the tempo, ready for covers and remixes.
 - **MIDI import/export**, plus a headless **CLI** for rendering and analysis.
 
 ## 🚀 Quick start
@@ -99,7 +101,7 @@ song.load()
 - **App** (`src/ChipTuneStudio.App`, WPF): 16-bit-JRPG styled window with a piano roll, a Python script editor,
   an instrument editor and the MCP server (HTTP + stdio).
 - **CLI** (`src/ChipTuneStudio.Cli`, `chiptune-cli`): `consoles`, `render`, `example`, `info`, `analyze` (mix
-  analysis JSON), `dx7` (list / convert / export DX7 SysEx), `sf2` (list / convert SoundFont presets), `midi` (import / export Standard MIDI Files), `probe` (measure single instruments) and `selftest`
+  analysis JSON), `dx7` (list / convert / export DX7 SysEx), `sf2` (list / convert SoundFont presets), `midi` (import / export Standard MIDI Files), `gamemusic` (open NSF / SPC / VGM / VGZ files), `probe` (measure single instruments) and `selftest`
   for use without the GUI.
 - **Python** (`python/`): an embeddable CPython 3.13 runtime and the pure-stdlib `chiptune` composing package,
   both shipped inside the app.
@@ -328,6 +330,7 @@ Synth engine and mixing tools:
 | `add_notes` / `write_sequence` | (also) per note `velocity?` (0..127), `pan?` (-1..1) / tokens `:velN`, `:panX`, defaults `velocity?`, `pan?` | `C4:2:v12:vel90:pan-0.3` - `:vN` stays the 0..15 volume |
 | `analyze_mix` | `tailSeconds?`, `fromStep?`, `toStep?` | render and measure: `{summary, hints, analysis}` (LUFS, peak, clipping, limiter state, 8-band spectrum, per-track levels, plain-language hints) |
 | `import_sample` | `path` (`.wav`), `name?`, `rootNote?`, `loop?` (bool or `{start,end}`), `drum?`, `id?`, `for?`, `normalize?`, `trim?` | embed a WAV file as an instrument (or replace the sample of instrument `id`) |
+| `import_game_music` | `path` (`.nsf`, `.spc`, `.vgm`, `.vgz`), `console?` (default: the file's chip), `track?`, `seconds?`, `bpm?`, `keepLoops?`, `stepsPerBeat?`, `kit?`, `name?` | play a game music file in an emulator and open its notes, tempo and loop as a new song; reports the notes of every chip channel, the bpm, the NSF speed and the loop length |
 | `import_midi` | `path` (`.mid`), `console?` (default `studio`), `stepsPerBeat?`, `kit?` (`default`, `808`, `909`), `tracks?`, `channels?`, `name?` | open a Standard MIDI File as a new song for a console; returns a report of what went where and what was left out |
 | `export_midi` | `path` (`.mid`) | write the song's notes as a Standard MIDI File (format 1) |
 | `import_soundfont` | `path` (`.sf2`), `presets?` (names or `"bank:program"`), `listOnly?`, `key?`, `prefix?`, `for?` | list / import SoundFont presets as instruments with embedded samples |
@@ -456,6 +459,46 @@ started yet, and one run can export at most 120 minutes of audio in total.
   channel - is written at the gold cursor with the NOTE LEN length and the key's velocity, and when all keys
   are released the cursor moves on. Click the roll or use the arrow keys / Home to move the cursor; Backspace
   steps back and clears that step. (This is step entry, not real-time recording against the playing song.)
+
+## Game music import (NSF, SPC, VGM)
+
+Open the music of a game you own and see exactly what each sound chip channel plays: the notes, the speed and
+the tempo. It's a starting point for covers, remixes and learning how the classics were written.
+
+| Format | Systems | What is read |
+|--------|---------|--------------|
+| `.nsf` | NES / Famicom | 2A03 pulse 1 + 2, triangle, noise, DPCM, and the Konami **VRC6** expansion; multi-song files (pick the song) |
+| `.spc` | Super Nintendo | all 8 S-DSP voices; each sample's pitch is measured from the sample itself |
+| `.vgm` / `.vgz` | Mega Drive / Genesis, Master System, Game Gear, arcade / X68000, NES | YM2612 (FM + DAC drums), SN76489 (PSG), YM2151 (OPM), NES APU |
+
+**How it works.** These files hold a program or a register log, not notes. ChipTune Studio plays the file in an
+emulator: a 6502 CPU for NSF, an SPC700 CPU for SPC, or the logged register writes for VGM. It then follows
+every chip channel frame by frame:
+- **Notes:** a note starts on a key-on, when the pitch moves by more than half a semitone (so vibrato stays one
+  note), or when the volume attacks again. It ends when the channel falls silent.
+- **Tempo:** a beat grid is fitted to all the note starts, which gives the **bpm**. For NSF it also gives the
+  tracker **speed** (frames per row).
+- **Loops:** when the music starts repeating itself, one pass is kept and the song is set to loop.
+- **Drums:** noise, DPCM, DAC and unpitched SNES samples become drum hits (kick, snare, hats, ...).
+
+**Where the notes go.** By default the song opens on the matching console (`nes`, `vrc6`, `snes`, `genesis`, `sms`
+or `x68000`), with each chip channel on the channel of the same name. Choose **Chip Studio** instead to give every
+channel its own polyphonic synth track for a remix.
+
+Ways to use it:
+- **App:** press **OPEN** and choose the file. A dialog asks for the song number and the console.
+- **Claude:** *"Import C:\Music\stage1.vgz on the studio console and tell me the tempo"* (the
+  `import_game_music` tool).
+- **CLI:** `chiptune-cli gamemusic game.nsf out.chiptune.json --track 3`
+
+*Honest notes:*
+- Arpeggio effects come out as fast runs of short notes, and pitch slides as chromatic steps.
+- A song that changes tempo mid-way gets one tempo. The report shows how well the notes fit the grid, and you
+  can force a bpm.
+- Drum sounds are guessed, so swap them by ear.
+- These expansion chips are not converted: FDS, VRC7, MMC5, Namco 163 and Sunsoft 5B.
+- VGM chips other than the ones listed are reported and skipped.
+- Use files of games you own, and respect the composers' rights when you publish a cover.
 
 ## Building
 

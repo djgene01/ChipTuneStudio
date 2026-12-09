@@ -85,6 +85,7 @@ public sealed class McpServer
                 "export_audio and run_python results carry a short 'analysis' too. If it reports limiterOverdriven or clipping, lower track volumes or enable the limiter. " +
                 "MIDI files: import_midi opens a .mid file as a new song for any console (General MIDI programs and drums are mapped to that console's instruments; the report says what was left out), " +
                 "export_midi writes the notes of the song as a .mid file. " +
+                "Game music: import_game_music opens an NSF (NES), SPC (SNES) or VGM / VGZ (Genesis, Master System, arcade) file as a new song - it plays the file in an emulator and reports the notes of every chip channel, the tempo (and NSF speed) and the loop - for covers and remixes. " +
                 "Finish with export_audio (WAV or MP3); relative paths go to the workspace folder Documents\\ChipTune Studio.",
         };
     }

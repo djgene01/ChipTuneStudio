@@ -127,7 +127,10 @@ static partial class SelfTest
         File.WriteAllBytes(Path.Combine(dir, "tone-a4-loop.wav"), MakeWav(Sine(440, 22050, 2205), 22050, loop: (0, 2205), root: 69));
         File.WriteAllBytes(Path.Combine(dir, "stereo-24bit-48k.wav"), MakeWav(Sine(220, 48000, 24000), 48000, 24, 2));
         File.WriteAllBytes(Path.Combine(dir, "full-band.mid"), MakeBigMidi(out _));
-        Console.WriteLine("Wrote selftest.sf2, tone-a4-loop.wav, stereo-24bit-48k.wav, full-band.mid -> " + Path.GetFullPath(dir));
+        File.WriteAllBytes(Path.Combine(dir, "selftest.nsf"), BuildTestNsf());
+        File.WriteAllBytes(Path.Combine(dir, "selftest.spc"), BuildTestSpc());
+        File.WriteAllBytes(Path.Combine(dir, "selftest.vgm"), BuildTestVgm());
+        Console.WriteLine("Wrote selftest.sf2, tone-a4-loop.wav, stereo-24bit-48k.wav, full-band.mid, selftest.nsf / .spc / .vgm -> " + Path.GetFullPath(dir));
         return 0;
     }
 

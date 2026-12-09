@@ -37,6 +37,20 @@ public sealed class MidiFile
 
     public static MidiFile Load(string path) => Read(File.ReadAllBytes(path));
 
+    /// <summary>A file made from notes found elsewhere (game music import): format 1, 4/4, one tempo.</summary>
+    public static MidiFile FromNotes(int ppq, IEnumerable<MidiNote> notes, IEnumerable<string> trackNames, int microsPerQuarter,
+                                     IReadOnlyDictionary<(int Track, int Channel), int>? programs = null)
+    {
+        var f = new MidiFile { Format = 1, Ppq = ppq, TimeSignature = (4, 4) };
+        f.TrackNames.AddRange(trackNames);
+        f.Notes.AddRange(notes);
+        f.Notes.Sort((a, b) => a.Tick != b.Tick ? a.Tick.CompareTo(b.Tick) : a.Pitch.CompareTo(b.Pitch));
+        f.Tempos.Add((0, microsPerQuarter));
+        if (programs != null) foreach (var kv in programs) f.Programs[kv.Key] = kv.Value;
+        f.LengthTicks = f.Notes.Count == 0 ? 0 : f.Notes.Max(n => n.Tick + Math.Max(0, n.Duration));
+        return f;
+    }
+
     /// <summary>Parse a Standard MIDI File. Throws InvalidDataException with a readable message for anything it cannot read.</summary>
     public static MidiFile Read(byte[] d)
     {

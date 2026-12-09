@@ -1357,6 +1357,11 @@ instrument sounds, effects and automation are not in it; `bitrate_kbps`, `loops`
 [--console id] [--steps-per-beat n] [--kit default|808|909]`. The result is an ordinary song: a script run
 afterwards receives it as the current song and can go on editing it.
 
+**Game music** (NSF, SPC, VGM / VGZ) is opened the same way: the `import_game_music` MCP tool
+(`{"path": "game.nsf", "track": 2}`; `"console": "studio"` for a remix), OPEN in the app, or
+`chiptune-cli gamemusic in.nsf out.chiptune.json [--console id] [--track n] [--bpm n]`. The file is played in an
+emulator; the notes of every chip channel, the tempo and the loop it finds become an ordinary song.
+
 ## 30. More tracks, more voices, General MIDI percussion (studio console)
 
 **Tracks.** A studio song starts with the console's 12 tracks and may have up to 32:

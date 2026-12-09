@@ -18,7 +18,7 @@ namespace ChipTuneStudio.App;
 public partial class MainWindow : Window
 {
     const string ProjectFilter = "ChipTune project (*.chiptune.json)|*.chiptune.json|All files (*.*)|*.*";
-    const string OpenFilter = "Projects and MIDI files (*.chiptune.json;*.mid;*.midi)|*.chiptune.json;*.mid;*.midi|ChipTune project (*.chiptune.json)|*.chiptune.json|MIDI file (*.mid;*.midi)|*.mid;*.midi|All files (*.*)|*.*";
+    const string OpenFilter = "Projects, MIDI and game music (*.chiptune.json;*.mid;*.midi;*.nsf;*.spc;*.vgm;*.vgz)|*.chiptune.json;*.mid;*.midi;*.nsf;*.spc;*.vgm;*.vgz|ChipTune project (*.chiptune.json)|*.chiptune.json|MIDI file (*.mid;*.midi)|*.mid;*.midi|Game music: NES, SNES, Genesis, Master System, arcade (*.nsf;*.spc;*.vgm;*.vgz)|*.nsf;*.spc;*.vgm;*.vgz|All files (*.*)|*.*";
 
     public Song Song { get; private set; }
     public ConsoleTemplate Console { get; private set; }
@@ -337,6 +337,7 @@ public partial class MainWindow : Window
         var dlg = new OpenFileDialog { Filter = OpenFilter };
         if (dlg.ShowDialog(this) != true) return;
         if (IsMidiPath(dlg.FileName)) { Try(() => OpenMidi(dlg.FileName)); return; }
+        if (ChipTuneStudio.Core.GameMusic.GameMusicImport.Handles(dlg.FileName)) { Try(() => OpenGameMusic(dlg.FileName)); return; }
         Try(() =>
         {
             // the same validation as the load_project tool: a hand-edited or foreign file must not reach the editor unchecked
