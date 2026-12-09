@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/djgene01/ChipTuneStudio"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4.svg">
   <img alt="Windows" src="https://img.shields.io/badge/platform-Windows-0078D6.svg">
@@ -25,6 +26,17 @@ ChipTune Studio is a Windows desktop studio for composing **chiptune and polypho
 It emulates the sound chips of 14 retro consoles and computers, adds a free-form polyphonic "studio" console with a
 real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
 **Python script**, then play it, measure the mix and export it as **WAV or MP3**.
+
+## 🆕 What's new in 1.10.0
+
+- **Game music import**: open **NSF** (NES, including Konami VRC6), **SPC** (SNES) and **VGM/VGZ** (Genesis /
+  Mega Drive, Master System / Game Gear, arcade YM2151, NES) files. The studio plays the file in a built-in emulator
+  and turns what it hears into notes on the piano roll, with the **tempo**, the NSF **speed** and the **loop** worked
+  out for you. Open it on the original console, or on the polyphonic studio console for a remix.
+- Available from the **OPEN** button, the `gamemusic` CLI command and the `import_game_music` MCP tool.
+  See [Game music import](#game-music-import-nsf-spc-vgm) for details.
+
+Earlier in 1.9.0: Moog-style ladder filter, distortion (tube, sinefold, bit-crusher) and curved envelopes.
 
 ## 🎧 Listen
 
@@ -78,7 +90,7 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 
 ## 🚀 Quick start
 
-1. Download the MSI from [Releases](../../releases) and install it, or build from source (see [Building](#building)).
+1. Download the MSI from the [latest release](../../releases/latest) and install it, or build from source (see [Building](#building)).
 2. Open ChipTune Studio, pick a console, then press **EXAMPLE** and then play.
 3. To compose with Claude, connect the MCP server (see [Connecting Claude](#connecting-claude-mcp)) and ask:
    *"Write a 16-bar Game Boy town theme and export it as MP3."*
