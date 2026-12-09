@@ -31,7 +31,7 @@ from .theory import (SCALES, Chord, Progression, Scale, chord, detect_chord, det
                      invert, note, note_name, pc_name, pitch_class, progression, roman, scale, transpose, voice_lead,
                      voicing)
 
-__version__ = "1.10.0"
+__version__ = "1.11.0"
 
 __all__ = [
     # song model

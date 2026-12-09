@@ -5,8 +5,8 @@
 <h1 align="center">ChipTune Studio</h1>
 
 <p align="center">
-  <b>Compose retro game music for 14 classic sound chips, plus a full polyphonic synth, by hand or with an AI.</b><br>
-  NES · Game Boy · C64 SID · Genesis FM · SNES · Amiga · AdLib/OPL3 · X68000 · and more
+  <b>Compose retro game music for 15 classic sound chips, plus a full polyphonic synth, by hand or with an AI.</b><br>
+  NES · Game Boy · Master System FM · C64 SID · Genesis FM · SNES · Amiga · AdLib/OPL3 · X68000 · and more
 </p>
 
 <p align="center">
@@ -23,20 +23,21 @@
 </p>
 
 ChipTune Studio is a Windows desktop studio for composing **chiptune and polyphonic music**, built to be driven by Claude.
-It emulates the sound chips of 14 retro consoles and computers, adds a free-form polyphonic "studio" console with a
+It emulates the sound chips of 15 retro consoles and computers, adds a free-form polyphonic "studio" console with a
 real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
 **Python script**, then play it, measure the mix and export it as **WAV or MP3**.
 
-## 🆕 What's new in 1.10.0
+## 🆕 What's new in 1.11.0
 
-- **Game music import**: open **NSF** (NES, including Konami VRC6), **SPC** (SNES) and **VGM/VGZ** (Genesis /
-  Mega Drive, Master System / Game Gear, arcade YM2151, NES) files. The studio plays the file in a built-in emulator
-  and turns what it hears into notes on the piano roll, with the **tempo**, the NSF **speed** and the **loop** worked
-  out for you. Open it on the original console, or on the polyphonic studio console for a remix.
-- Available from the **OPEN** button, the `gamemusic` CLI command and the `import_game_music` MCP tool.
-  See [Game music import](#game-music-import-nsf-spc-vgm) for details.
+- **Sega Master System FM (`smsfm`)**: the iconic Master System FM Sound Unit — **Yamaha YM2413 (OPLL)** paired with
+  the **TI SN76489 PSG** (13 mono channels: 9 two-operator FM channels with the chip's sine / half-sine waveforms plus
+  3 PSG squares and PSG noise). Includes all 15 classic YM2413 ROM FM presets (Violin, Harpsichord, Organ, Synth,
+  Synth Bass, Elec Guitar…), 6 rhythm-mode FM drums, and PSG instruments.
+- **New demo track — [▶ Graveyard Gauntlet](docs/samples/smsfm.mp3?raw=true)**: a 154 BPM gothic arcade anthem in the
+  style of *Ghosts 'n Goblins*, showcasing the YM2413 harpsichord, synth lead, organ, brass, and SN76489 PSG sparkle.
+  Available from **EXAMPLE** on `smsfm` and in `python/examples/smsfm_graveyard_gauntlet.py`.
 
-Earlier in 1.9.0: Moog-style ladder filter, distortion (tube, sinefold, bit-crusher) and curved envelopes.
+Earlier in 1.10.0: [Game music import](#game-music-import-nsf-spc-vgm) (NSF, SPC, VGM/VGZ). Earlier in 1.9.0: Moog-style ladder filter, distortion (tube, sinefold, bit-crusher) and curved envelopes.
 
 ## 🎧 Listen
 
@@ -538,7 +539,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 This fetches the Python runtime, publishes a self-contained x64 build to `installer\publish` and packages
-everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.10.0-x64.msi`. The MSI installs per
+everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.11.0-x64.msi`. The MSI installs per
 machine to `Program Files\ChipTune Studio` with a Start menu shortcut; it needs neither .NET nor Python on the
 target PC.
 
