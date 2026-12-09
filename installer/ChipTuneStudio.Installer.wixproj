@@ -1,6 +1,6 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <PropertyGroup>
-    <OutputName>ChipTuneStudio-1.9.0-x64</OutputName>
+    <OutputName>ChipTuneStudio-1.10.0-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)publish</PublishDir>
     <DefineConstants>PublishDir=$(PublishDir)</DefineConstants>

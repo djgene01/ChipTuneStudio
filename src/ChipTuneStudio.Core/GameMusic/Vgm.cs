@@ -129,7 +129,6 @@ public static class VgmDecoder
         for (int i = 0; i < 3; i++) psgPart[i] = hasPsg ? tr.AddPart(smsNames ? $"Square {i + 1}" : $"PSG {i + 1}", 80) : -1;
         int psgNoise = hasPsg ? tr.AddPart(smsNames ? "Noise" : "PSG Noise", 0, drums: true) : -1;
         int dacPart = hasFm ? tr.AddPart("DAC drums", 0, drums: true) : -1;
-        int opmDrums = -1;
 
         // ---- chip state
         double fmClock = f.Ym2612Clock > 0 ? f.Ym2612Clock : 7670453;

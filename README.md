@@ -525,7 +525,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 This fetches the Python runtime, publishes a self-contained x64 build to `installer\publish` and packages
-everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.9.0-x64.msi`. The MSI installs per
+everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.10.0-x64.msi`. The MSI installs per
 machine to `Program Files\ChipTune Studio` with a Start menu shortcut; it needs neither .NET nor Python on the
 target PC.
 
