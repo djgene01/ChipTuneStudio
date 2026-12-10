@@ -99,6 +99,7 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 - **Python scripting**: write a whole song in a few lines with the bundled `chiptune` package.
 - **Game music import** 🎮: open **NSF** (NES), **SPC** (SNES) and **VGM/VGZ** (Genesis, Master System, arcade)
   files and see every note, the speed and the tempo, ready for covers and remixes.
+- **Music Macro Language (MML)**: compose, import and export songs in compact chiptune MML (`import_mml`, `write_mml`, `export_mml` MCP tools, `chiptune-cli mml`, `Song.from_mml` / `song.to_mml`, and **OPEN** `.mml` files) — ideal for AI agents and classic chiptune trackers.
 - **MIDI import/export**, plus a headless **CLI** for rendering and analysis.
 
 ## 🚀 Quick start
@@ -126,7 +127,7 @@ song.load()
 - **App** (`src/ChipTuneStudio.App`, WPF): 16-bit-JRPG styled window with a piano roll, a Python script editor,
   an instrument editor and the MCP server (HTTP + stdio).
 - **CLI** (`src/ChipTuneStudio.Cli`, `chiptune-cli`): `consoles`, `render`, `example`, `info`, `analyze` (mix
-  analysis JSON), `dx7` (list / convert / export DX7 SysEx), `sf2` (list / convert SoundFont presets), `midi` (import / export Standard MIDI Files), `gamemusic` (open NSF / SPC / VGM / VGZ files), `probe` (measure single instruments) and `selftest`
+  analysis JSON), `dx7` (list / convert / export DX7 SysEx), `sf2` (list / convert SoundFont presets), `midi` (import / export Standard MIDI Files), `mml` (import / export Music Macro Language), `gamemusic` (open NSF / SPC / VGM / VGZ files), `probe` (measure single instruments) and `selftest`
   for use without the GUI.
 - **Python** (`python/`): an embeddable CPython 3.13 runtime and the pure-stdlib `chiptune` composing package,
   both shipped inside the app.

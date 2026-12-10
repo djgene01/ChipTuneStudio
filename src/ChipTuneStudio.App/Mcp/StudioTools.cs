@@ -677,6 +677,7 @@ public sealed partial class StudioTools
         RegisterSamples();
         RegisterMidi();
         RegisterGameMusic();
+        RegisterMml();
         RegisterTracks();
 
         AddBackground("python_status",

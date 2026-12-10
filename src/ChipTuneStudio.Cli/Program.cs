@@ -43,6 +43,10 @@ public static partial class Program
               instruments chosen from the General MIDI programs. --kit picks the studio drum kit.
           chiptune-cli midi --export <project.chiptune.json> <out.mid>
               Write a project's notes as a Standard MIDI File (format 1; no sounds, effects or automation).
+          chiptune-cli mml <in.mml> <out.chiptune.json> [--console id] [--bpm n] [--steps-per-beat n]
+              Import a Music Macro Language (.mml) file as a project.
+          chiptune-cli mml --export <project.chiptune.json> <out.mml> [--channel n]
+              Export a project (or one channel) as readable Music Macro Language (.mml).
           chiptune-cli gamemusic <in.nsf|.spc|.vgm|.vgz> <out.chiptune.json> [--console id] [--track n] [--seconds s]
                                  [--bpm n] [--loops keep|cut] [--steps-per-beat n] [--kit default|808|909]
               Open game music as a project: NSF (NES, also VRC6), SPC (SNES) and VGM / VGZ (Genesis, Master System,
@@ -80,6 +84,7 @@ public static partial class Program
                 case "dx7": return CmdDx7(args);
                 case "sf2": return CmdSf2(args);
                 case "midi": return CmdMidi(args);
+                case "mml": return CmdMml(args);
                 case "gamemusic": return CmdGameMusic(args);
                 case "probe": { var (pp, po) = Split(args, "--out", "--console"); return Probe.Run(pp, po); }
                 case "selftest": return args.Length == 3 && args[1] == "--fixtures" ? SelfTest.WriteFixtures(args[2]) : SelfTest.Run();

@@ -696,6 +696,13 @@ class Track:
         self.cursor = self._abs(at)
         return self
 
+    def mml(self, text, at=None, clear=False):
+        """Write notes onto this track using Music Macro Language (MML), e.g. track.mml("o4 l8 [c d e f]2 g4")."""
+        from . import mml as _mml
+        start = self._abs(at) if at is not None else self.cursor
+        _mml.parse_into_track(text, self._song, self.index, start_step=start, clear=clear)
+        return self
+
     def chord(self, chord, length=4, at=None, volume=None, instrument=None, octave=4, inversion=0, voicing="close",
               lo=None, hi=None, strum=0, mono=None, velocity=None, pan=None):
         """A chord: symbol ("Am7", "E7"), roman numeral, Chord, or pitches (["C4", "E4", "G4"] or "C4 E4 G4").
@@ -1997,6 +2004,17 @@ class Song:
         studio.load(self)
         studio.analyze()
         return self
+
+    @classmethod
+    def from_mml(cls, text, console=None, name=None, bpm=None, steps_per_beat=None):
+        """Create a Song from Music Macro Language (MML) text."""
+        from . import mml as _mml
+        return _mml.parse_song(text, cls, console=console, name=name, bpm=bpm, steps_per_beat=steps_per_beat)
+
+    def to_mml(self, channel=None):
+        """Export this song (or one 0-based channel index) as clean, lossless MML text."""
+        from . import mml as _mml
+        return _mml.export_song(self, channel=channel)
 
 
 def _lower_keys(d):

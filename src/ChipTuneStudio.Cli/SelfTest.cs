@@ -25,6 +25,7 @@ static partial class SelfTest
         Machines();
         Shaping();
         MidiFiles();
+        MmlTests();
         GameMusic();
         Yamaha();
         Samples();

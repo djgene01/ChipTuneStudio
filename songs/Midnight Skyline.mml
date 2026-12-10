@@ -1,0 +1,52 @@
+#title Midnight Skyline
+#console studio
+#bpm 122
+#stepsPerBeat 4
+#loop true
+#echo true
+
+; Polyphonic synthwave / city-pop track composed entirely in ChipTune Studio MML
+; Progression: Am7 -> Fmaj7 -> Cmaj7 -> G6  (16 bars, A-A'-B-B' structure)
+
+; Channel A: Lead melody (DX Synth Lead)
+A @"DX Synth Lead" @vol(0.92) @pan(0.05) o5 l8 v13
+A r2 r4 e8 g8 | a4. g8 e4 c4 | d4 e8 g8 r8 a8 g4 | e4. d8 c4 < b4 > | d2 r4 e8 g8 |
+A a4. > c8 < b4 a4 | g4. e8 c4 e4 | g4. a8 g4 e4 | d2. r4 |
+A > c4. < b8 a4 g4 | a4. g8 e4 c4 | e4. g8 > c4 < b4 | g2 r4 e8 g8 |
+A a4 > c4 d4 c4 | < b4 a4 g4 e4 | d4. e8 g4 b4 | a2. r4
+
+; Channel C: Polyphonic 4-note 7th chords (DX E.Piano)
+C @"DX E.Piano" @vol(0.74) @pan(-0.25) o3 l4 v11
+C [(a > c e g <)4. (a > c e g <)8 r8 (a > c e g <)8 (a > c e g <)4
+C  (f a > c e <)4. (f a > c e <)8 r8 (f a > c e <)8 (f a > c e <)4
+C  (> c e g b <)4. (> c e g b <)8 r8 (> c e g b <)8 (> c e g b <)4
+C  (g b > d e <)4. (g b > d e <)8 r8 (g b > d e <)8 (g b > d e <)4]4
+
+; Channel D: Lush sustained polyphonic pad (DX Glass Pad)
+D @"DX Glass Pad" @vol(0.54) @pan(0.28) o3 l1 v9
+D [(a > c e g <)1 (f a > c e <)1 (> c e g b <)1 (g b > d e <)1]4
+
+; Channel E: Sparkling polyphonic bell dyads (DX Bell)
+E @"DX Bell" @vol(0.48) @pan(0.35) o5 l8 v9
+E [r2 (c e)4 (e g)4 | r2 (c e)4 (e a)4 | r2 (e g)4 (g b)4 | r2 (d g)4 (e b)4]4
+
+; Channel F: 16th-note synthwave arpeggio (Arp Pluck)
+F @"Arp Pluck" @vol(0.52) @pan(-0.35) o4 l16 v10 q6
+F [[a > c e a <]4 [f a > c f <]4 [> c e g > c <<]4 [g b > d g <]4]4
+
+; Channel G: Driving octave synth bass (DX Bass)
+G @"DX Bass" @vol(0.95) o2 l8 v14
+G [[a a > a < a]2 [f f > f < f]2 [> c c > c < c <]2 [g g > g < g]2]4
+
+; Channel H: Deep sustained sub roots (Sub Bass)
+H @"Sub Bass" @vol(0.62) o1 l1 v12
+H [a1 f1 > c1 < g1]4
+
+; Channel J: Kick & Snare (Drums)
+J @"Kick" @vol(0.95) l8 v14
+J [@"Kick" n60 r @"Snare" n60 r @"Kick" n60 n60 @"Snare" n60 r |
+J  @"Kick" n60 r @"Snare" n60 r @"Kick" n60 r @"Snare" n60 r]8
+
+; Channel K: Driving Hi-Hats (Drums 2)
+K @"Hat" @vol(0.72) l16 v10
+K [[@"Hat" n60 r n60 r n60 r n60 r n60 r n60 r @"Open Hat" n60 r @"Hat" n60 r]4]4
