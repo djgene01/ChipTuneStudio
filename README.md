@@ -35,20 +35,21 @@ It emulates the sound chips of 15 retro consoles and computers, adds a free-form
 real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
 **Python script**, then play it, measure the mix and export it as **WAV or MP3**.
 
-## 🆕 What's new in 1.12.0
+## 🆕 What's new in 1.13.0
 
-- **Studio DAW interface + classic NES Retro theme**: switch live anytime between the new dark charcoal **Studio DAW**
-  workspace and the classic 16-bit **NES Retro** theme — your choice is saved automatically for the next launch.
-  - Calibrated dark studio palette, dark Windows title bar, crisp `Segoe UI` typography, machined faders, and theme-aware
-    piano roll, drum step sequencer, velocity lane and automation strip.
-  - **Live LCD transport counter** showing `BAR : BEAT : STEP`, elapsed/total time, BPM and channel count, plus a compact
-    `● MCP` status pill in the header for extra piano-roll height.
-- **Scale Lock (`LOCK`)**: pick a musical **KEY** and toggle **LOCK** in the piano roll so newly drawn notes snap cleanly
-  into the scale — beginner-friendly for sketching melodies while keeping every expert shortcut intact.
+- **Two-way Music Macro Language (MML)**: read, compose and export chiptunes and polyphonic studio tracks in compact
+  MML — built for AI agents and classic tracker composers alike.
+  - **MCP tools:** `import_mml` (load a full multi-track song in one call), `write_mml` (write or revise a single channel),
+    and `export_mml` (inspect the current song or one channel as clean MML).
+  - **Full dialect:** `#title` / `#console` / `#bpm` / `#echo` headers, multi-track `A..Z` / `chN:` / `MML@`, loops
+    `[ ... | ... ]n`, ties `&`, dotted lengths, gate `q1..8`, named instruments `@"DX E.Piano"`, `@vol` / `@pan`, and
+    polyphonic chords `(a > c e g <)4`.
+  - **Everywhere:** **OPEN** `.mml` files in the desktop app, `chiptune-cli mml` (import & `--export`), and Python
+    `Song.from_mml` / `song.to_mml` / `track.mml`.
 
-Earlier in 1.11.0: **Sega Master System FM (`smsfm`)** — Yamaha YM2413 (OPLL) + TI SN76489 PSG with all 15 classic ROM
-FM presets and the *Ghosts 'n Goblins*-inspired demo track [▶ Graveyard Gauntlet](docs/samples/smsfm.mp3?raw=true).
-Earlier in 1.10.0: [Game music import](#game-music-import-nsf-spc-vgm) (NSF, SPC, VGM/VGZ). Earlier in 1.9.0: Moog-style ladder filter, distortion (tube, sinefold, bit-crusher) and curved envelopes.
+Earlier in 1.12.0: **Studio DAW mode** (live switchable with classic NES Retro, saved across launches), live LCD transport
+counter and **Scale Lock (`LOCK`)**. Earlier in 1.11.0: **Sega Master System FM (`smsfm`)** — Yamaha YM2413 (OPLL) +
+SN76489 PSG and [▶ Graveyard Gauntlet](docs/samples/smsfm.mp3?raw=true). Earlier in 1.10.0: [Game music import](#game-music-import-nsf-spc-vgm) (NSF, SPC, VGM/VGZ).
 
 ## 🎧 Listen
 
@@ -551,7 +552,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 This fetches the Python runtime, publishes a self-contained x64 build to `installer\publish` and packages
-everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.12.0-x64.msi`. The MSI installs per
+everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.13.0-x64.msi`. The MSI installs per
 machine to `Program Files\ChipTune Studio` with a Start menu shortcut; it needs neither .NET nor Python on the
 target PC.
 
