@@ -113,7 +113,28 @@ public static class AudioExport
             throw new ArgumentException(FormattableString.Invariant($"tailSeconds must be 0..{MaxTailSeconds} (got {tailSeconds})"));
         loops = Math.Max(1, loops);
         tailSeconds = double.IsFinite(tailSeconds) ? Math.Max(0, tailSeconds) : 1.5;
-        double estimate = EstimateSeconds(song, loops, tailSeconds);
+        return ExportAudio(song, con, fullPath, format, 0, -1, bitrateKbps, loops, tailSeconds, ct);
+    }
+
+    /// <summary>Export one pass of the prepared playback range [fromStep, toStep), without a release tail.</summary>
+    public static ExportInfo ExportLoop(Song song, ConsoleTemplate con, string path, string format, int fromStep, int toStep)
+    {
+        // Render accepts sentinel values and clamps ranges; never export a different selection silently.
+        if (fromStep < 0 || fromStep >= song.LengthSteps)
+            throw new ArgumentOutOfRangeException(nameof(fromStep), fromStep, "The loop must start within the song.");
+        if (toStep <= fromStep || toStep > song.LengthSteps)
+            throw new ArgumentOutOfRangeException(nameof(toStep), toStep, "The loop must end after its start and no later than the end of the song.");
+        ArgumentException.ThrowIfNullOrWhiteSpace(format);
+        (path, format) = Target(path, format);
+        if (format is not ("wav" or "mp3"))
+            throw new ArgumentException("Loop export supports WAV and MP3 only.", nameof(format));
+        return ExportAudio(song, con, path, format, fromStep, toStep, bitrateKbps: 192, loops: 1, tailSeconds: 0, ct: default);
+    }
+
+    static ExportInfo ExportAudio(Song song, ConsoleTemplate con, string fullPath, string format, int fromStep, int toStep,
+        int bitrateKbps, int loops, double tailSeconds, CancellationToken ct)
+    {
+        double estimate = toStep < 0 ? EstimateSeconds(song, loops, tailSeconds) : (toStep - fromStep) * song.StepSeconds;
         if (estimate > MaxSeconds) throw new ArgumentException($"The export would be {estimate / 60:0} minutes long; the limit is 60 minutes (reduce loops)");
         if (format == "mp3" && !Mp3Encoder.IsAvailable(out string? reason))
             throw new InvalidOperationException("MP3 export is not available on this PC: " + reason + " Export a WAV instead.");
@@ -140,12 +161,14 @@ public static class AudioExport
         JsonObject analysis;
         if (loops <= 1 && estimate <= MixAdvisor.MaxAnalyzeSeconds)
         {
-            audio = Renderer.RenderAnalyzed(song, con, 0, -1, tailSeconds, out RenderAnalysis measured);
+            audio = Renderer.RenderAnalyzed(song, con, fromStep, toStep, tailSeconds, out RenderAnalysis measured);
             analysis = MixAdvisor.Summary(measured);
         }
         else
         {
-            audio = Renderer.RenderLoops(song, con, loops, tailSeconds, out double drive);
+            audio = loops > 1
+                ? Renderer.RenderLoops(song, con, loops, tailSeconds, out double drive)
+                : Renderer.Render(song, con, fromStep, toStep, tailSeconds, out drive);
             analysis = MixAdvisor.SummaryOfAudio(audio, song, con, drive);
         }
         ct.ThrowIfCancellationRequested();

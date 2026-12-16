@@ -10,8 +10,8 @@ public enum RollTool { Draw, Select, Erase }
 
 /// <summary>
 /// Piano-roll editor. Tools: DRAW (click adds a note, dragging sets its length), SELECT (rubber band), ERASE. In every
-/// tool a drag on a note moves the selection, a drag on its right edge resizes it, Ctrl+drag copies, Shift+click adds to
-/// the selection, a double click deletes. The ruler on top sets the play start (click) and the loop range (drag); the
+/// non-erase tool clicking a note previews it, dragging moves it, the right edge resizes it, Ctrl+drag copies and Shift+click
+/// toggles selection. Double-click deletes only in Select. The ruler sets the play start (click) and loop range (drag); the
 /// keys on the left audition. Only the visible part is drawn (<see cref="View"/>), so long songs stay fast; the key
 /// column and the ruler stay in place while the notes scroll.
 /// The editing rules themselves live in ChipTuneStudio.Core.NoteEdit; every finished edit raises <see cref="Edited"/>
@@ -121,6 +121,7 @@ public sealed class PianoRoll : FrameworkElement
             CancelDrag(false);
             _song = value;
             _selection.Clear();
+            UpdateRows();
             SelectionChanged?.Invoke();
         }
     }
@@ -134,6 +135,7 @@ public sealed class PianoRoll : FrameworkElement
             if (_selectedChannel == value) return;
             CancelDrag(true);
             _selectedChannel = value;
+            UpdateRows();
             if (_selection.Count > 0) { _selection.Clear(); SelectionChanged?.Invoke(); }
         }
     }
@@ -155,8 +157,20 @@ public sealed class PianoRoll : FrameworkElement
     public RollTool Tool { get; set; } = RollTool.Draw;
     /// <summary>Draw the notes of the other channels faintly behind the selected one.</summary>
     public bool ShowGhosts { get; set; } = true;
+    bool[]? _scaleMask;
+    bool _foldScale;
     /// <summary>Pitch classes to tint (scale highlight), or null. Index 0 = C.</summary>
-    public bool[]? ScaleMask { get; set; }
+    public bool[]? ScaleMask
+    {
+        get => _scaleMask;
+        set { if (FoldScale) CancelDrag(); _scaleMask = value; UpdateRows(); }
+    }
+    /// <summary>Display just the scale when this won't hide active notes.</summary>
+    public bool FoldScale
+    {
+        get => _foldScale;
+        set { if (_foldScale != value) { CancelDrag(); _foldScale = value; UpdateRows(); } }
+    }
     public int ScaleRootPitchClass { get; set; }
     /// <summary>When true and ScaleMask is active, drawing a note snaps its pitch to the nearest in-scale note.</summary>
     public bool ScaleLock { get; set; }
@@ -195,7 +209,7 @@ public sealed class PianoRoll : FrameworkElement
 
     /// <summary>Raised after every finished edit, with a short label for the undo history ("move 3 notes").</summary>
     public event Action<string>? Edited;
-    /// <summary>A note the user should hear (added, moved to another pitch).</summary>
+    /// <summary>A note the user should hear (clicked, added, moved to another pitch).</summary>
     public event Action<Note>? Audition;
     /// <summary>A key of the keyboard column was clicked.</summary>
     public event Action<int>? KeyPressed;
@@ -263,24 +277,51 @@ public sealed class PianoRoll : FrameworkElement
         var ch = Current;
         if (ch == null) return;
         ch.Place(n, Polyphony);
+        NotesEdited(label);
+    }
+
+    // Even resizing can remove the last accidental through overlap resolution.
+    void NotesEdited(string label)
+    {
+        UpdateRows();
         Edited?.Invoke(label);
-        InvalidateVisual();
     }
 
     static string Count(int n) => n == 1 ? "1 note" : n + " notes";
 
+    /// <summary>Single-pitch nudges follow visible rows; larger transpositions remain in semitones.</summary>
     public bool MoveSelection(int dStep, int dPitch)
     {
         var ch = Current;
         var sel = SelectedNotes();
         if (ch == null || Song == null || sel.Count == 0) return false;
-        var (ds, dp) = NoteEdit.ClampMove(sel, dStep, dPitch, Song.LengthSteps, RangeMin, RangeMax);
+        var (ds, dp) = MoveNotes(sel, dStep, dPitch, RangeMin, RangeMax, byRow: dPitch is 1 or -1);
         if (ds == 0 && dp == 0) return false;
-        foreach (var n in sel) { n.Step += ds; n.Pitch += dp; }
         Select(NoteEdit.Settle(ch, sel, Polyphony));
         if (dp != 0 && sel.Count > 0) Audition?.Invoke(sel[0]);
-        Edited?.Invoke("move " + Count(sel.Count));
+        NotesEdited("move " + Count(sel.Count));
         return true;
+    }
+
+    (int steps, int pitchDelta) MoveNotes(List<Note> notes, int steps, int delta, int min, int max, bool byRow)
+    {
+        bool folded = byRow && _pitches.Length != Chromatic.Length;
+        var (ds, dp) = NoteEdit.ClampMove(notes, steps, folded ? 0 : delta, Song!.LengthSteps, min, max);
+        if (folded)
+        {
+            // Constrain the whole block in visible rows, not in half steps.
+            int bottom = Array.FindIndex(_pitches, p => p >= min);
+            int top = Array.FindLastIndex(_pitches, p => p <= max);
+            int low = Array.BinarySearch(_pitches, notes.Min(n => n.Pitch));
+            int high = Array.BinarySearch(_pitches, notes.Max(n => n.Pitch));
+            dp = bottom < 0 || top < bottom ? 0 : Math.Clamp(delta, Math.Min(0, bottom - low), Math.Max(0, top - high));
+        }
+        foreach (var n in notes)
+        {
+            n.Step += ds;
+            n.Pitch = folded ? _pitches[Array.BinarySearch(_pitches, n.Pitch) + dp] : n.Pitch + dp;
+        }
+        return (ds, dp);
     }
 
     public bool ResizeSelection(int delta)
@@ -289,7 +330,7 @@ public sealed class PianoRoll : FrameworkElement
         var sel = SelectedNotes();
         if (ch == null || sel.Count == 0 || !NoteEdit.Resize(sel, delta)) return false;
         Select(NoteEdit.Settle(ch, sel, Polyphony));
-        Edited?.Invoke("resize " + Count(sel.Count));
+        NotesEdited("resize " + Count(sel.Count));
         return true;
     }
 
@@ -300,7 +341,7 @@ public sealed class PianoRoll : FrameworkElement
         if (ch == null || sel.Count == 0) return false;
         ch.Notes.RemoveAll(_selection.Contains);
         ClearSelection();
-        Edited?.Invoke(verb + " " + Count(sel.Count));
+        NotesEdited(verb + " " + Count(sel.Count));
         return true;
     }
 
@@ -359,13 +400,42 @@ public sealed class PianoRoll : FrameworkElement
         PruneSelection();
         // a little air after the last bar so the end of the song is visible and notes can be dragged out to it
         Width = Gutter + (Song?.LengthSteps ?? 64) * StepW + 40;
-        Height = RulerH + (MaxPitch - MinPitch + 1) * RowH;
+        UpdateRows();
+    }
+
+    // Ascending so a positive keyboard nudge goes up; screen Y runs the other way.
+    static readonly int[] Chromatic = Enumerable.Range(MinPitch, MaxPitch - MinPitch + 1).ToArray();
+    int[] _pitches = Chromatic;
+
+    void UpdateRows()
+    {
+        // Fall back to chromatic rows for the entire channel, not just the viewport.
+        _pitches = FoldScale && ScaleMask is { Length: 12 } mask && mask.Contains(true)
+            && Current?.Notes.Any(n => n.Pitch is < MinPitch or > MaxPitch || !mask[n.Pitch % 12]) != true
+            ? Chromatic.Where(p => mask[p % 12]).ToArray() : Chromatic;
+        Height = RulerH + _pitches.Length * RowH;
         InvalidateVisual();
     }
 
     public double XOf(double step) => Gutter + step * StepW;
-    public double YOf(int pitch) => RulerH + (MaxPitch - pitch) * RowH;
-    int PitchAt(double y) => Math.Clamp(MaxPitch - (int)Math.Floor((y - RulerH) / RowH), MinPitch, MaxPitch);
+    public double YOf(int pitch) => PitchY(pitch);
+
+    /// <summary>Top of a row in element coordinates. Hidden pitches use the nearest visible row.</summary>
+    public double PitchY(int pitch)
+    {
+        int i = Array.BinarySearch(_pitches, pitch);
+        if (i < 0)
+        {
+            i = ~i;
+            if (i == _pitches.Length || (i > 0 && pitch - _pitches[i - 1] <= _pitches[i] - pitch)) i--;
+        }
+        return RulerH + (_pitches.Length - 1 - i) * RowH;
+    }
+
+    /// <summary>MIDI pitch of the row containing y, clamped to the visible keyboard.</summary>
+    public double PitchAtY(double y) => PitchAt(y);
+    int RowAt(double y) => _pitches.Length - 1 - (int)Math.Clamp(Math.Floor((y - RulerH) / RowH), 0, _pitches.Length - 1);
+    int PitchAt(double y) => _pitches[RowAt(y)];
     int StepAt(double x) => (int)Math.Floor((x - Gutter) / StepW);
     static bool IsBlack(int pitch) => (pitch % 12) is 1 or 3 or 6 or 8 or 10;
 
@@ -411,22 +481,24 @@ public sealed class PianoRoll : FrameworkElement
 
         var v = Visible;
         dc.DrawRectangle(bg, null, v);
-        if (Song == null) return;
+        if (Song == null || v.Width <= Gutter || v.Height <= RulerH) return;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         int len = Song.LengthSteps, spb = Math.Max(1, Song.StepsPerBeat), bar = spb * 4;
         double gridLeft = v.X + Gutter, gridTop = v.Y + RulerH;
         int s0 = Math.Max(0, (int)Math.Floor((gridLeft - Gutter) / StepW)), s1 = Math.Min(len, (int)Math.Ceiling((v.Right - Gutter) / StepW));
-        int pTop = PitchAt(gridTop), pBottom = PitchAt(v.Bottom);
+        int top = RowAt(gridTop), bottom = RowAt(v.Bottom);
+        bool folded = _pitches.Length < Chromatic.Length;
         double endX = XOf(len);
         var spec = Spec;
 
         // rows
-        for (int p = pBottom; p <= pTop; p++)
+        for (int i = bottom; i <= top; i++)
         {
+            int p = _pitches[i];
             double y = YOf(p);
             var row = new Rect(gridLeft, y, v.Right - gridLeft, RowH);
             if (IsBlack(p)) dc.DrawRectangle(blackRow, null, row);
-            if (ScaleMask is { } mask && mask[p % 12]) dc.DrawRectangle(p % 12 == ScaleRootPitchClass ? scaleRoot : scaleRow, null, row);
+            if (ScaleMask is { Length: 12 } mask && mask[p % 12]) dc.DrawRectangle(p % 12 == ScaleRootPitchClass ? scaleRoot : scaleRow, null, row);
             if (spec != null && (p < spec.MinNote || p > spec.MaxNote)) dc.DrawRectangle(outOfRange, null, row);
             if (p == HoverPitch && _mode == Drag.None) dc.DrawRectangle(hoverRow, null, row);
             if (p % 12 == 0) dc.DrawLine(rowPen, new Point(gridLeft, y + RowH + 0.5), new Point(v.Right, y + RowH + 0.5));
@@ -455,7 +527,8 @@ public sealed class PianoRoll : FrameworkElement
                 var brush = selected ? NoteBrushes[c % NoteBrushes.Length] : GhostBrushes[c % GhostBrushes.Length];
                 foreach (var n in Song.Channels[c].Notes)
                 {
-                    if (n.End < s0 || n.Step > s1 || n.Pitch < pBottom || n.Pitch > pTop) continue;
+                    if (n.End < s0 || n.Step > s1 || n.Pitch < _pitches[bottom] || n.Pitch > _pitches[top]) continue;
+                    if (!selected && folded && Array.BinarySearch(_pitches, n.Pitch) < 0) continue;
                     var r = new Rect(XOf(n.Step) + 1, YOf(n.Pitch) + 1, Math.Max(2, n.Length * StepW - 2), RowH - 2);
                     if (!selected)
                     {
@@ -487,7 +560,15 @@ public sealed class PianoRoll : FrameworkElement
                             dc.DrawRectangle(Lowlight, null, new Rect(r.X, r.Bottom - 2, r.Width, 2));
                         }
                     }
-                    if (labels && r.Width >= 20)
+                    // Use the existing six-pixel right-edge hit area, leaving the body free for moving.
+                    bool handle = sel && r.Width >= 10;
+                    if (handle)
+                    {
+                        double h = Math.Max(2, r.Height - 4);
+                        dc.DrawRectangle(noteText, null, new Rect(r.Right - 3, r.Y + (r.Height - h) / 2, 2, h));
+                    }
+                    double textWidth = r.Width - (handle ? 10 : 5);
+                    if (labels && textWidth >= 15)
                     {
                         string text = Music.NoteName(n.Pitch);
                         if (n.Instrument is int id)
@@ -496,7 +577,7 @@ public sealed class PianoRoll : FrameworkElement
                             if (drumNames.TryGetValue(id, out var dn)) text = dn;
                         }
                         var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 3), noteText, dpi)
-                            { MaxTextWidth = Math.Max(1, r.Width - 4), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                            { MaxTextWidth = textWidth, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
                         dc.DrawText(ft, new Point(r.X + 3, r.Y + (r.Height - ft.Height) / 2));
                     }
                 }
@@ -553,19 +634,20 @@ public sealed class PianoRoll : FrameworkElement
         // keyboard column (stays at the left)
         double gx = v.X;
         dc.DrawRectangle(gutterBg, null, new Rect(gx, gridTop, Gutter, v.Bottom - gridTop));
-        for (int p = pBottom; p <= pTop; p++)
+        for (int i = bottom; i <= top; i++)
         {
+            int p = _pitches[i];
             double y = YOf(p);
             bool hover = p == HoverPitch;
+            if (IsBlack(p)) dc.DrawRectangle(gutterBlack, null, new Rect(gx, y, Gutter * 0.45, RowH));
             if (hover) dc.DrawRectangle(gutterHover, null, new Rect(gx, y, Gutter - 2, RowH));
-            if (IsBlack(p)) dc.DrawRectangle(gutterBlack, null, new Rect(gx, y, Gutter * 0.6, RowH));
             if (spec != null && (p < spec.MinNote || p > spec.MaxNote)) dc.DrawRectangle(GutterDim, null, new Rect(gx, y, Gutter - 2, RowH));
-            if ((p % 12 == 0 || hover) && RowH >= 9)
+            if ((p % 12 == 0 || hover || folded || RowH >= 15) && RowH >= 9)
             {
                 var ft = new FormattedText(Music.NoteName(p), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Math.Min(10, RowH - 2), labelBrush, dpi);
                 dc.DrawText(ft, new Point(gx + Gutter - ft.Width - 3, y + (RowH - ft.Height) / 2));
             }
-            if (p % 12 is 0 or 5) dc.DrawLine(keyPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
+            if (folded || p % 12 is 0 or 5) dc.DrawLine(keyPen, new Point(gx, y + RowH + 0.5), new Point(gx + Gutter, y + RowH + 0.5));
         }
         dc.DrawRectangle(outline, null, new Rect(gx + Gutter - 2, gridTop, 2, v.Bottom - gridTop));
         dc.DrawRectangle(rulerBg, null, new Rect(gx, v.Y, Gutter - 2, RulerH - 1));
@@ -584,7 +666,7 @@ public sealed class PianoRoll : FrameworkElement
     readonly HashSet<Note> _bandBase = new(ReferenceEqualityComparer.Instance);
     List<Note>? _copies, _copySources;
     Point _bandFrom, _bandTo;
-    int _downStep, _downPitch, _lastPitch, _erased, _rulerDown;
+    int _downStep, _downRow, _lastPitch, _erased, _rulerDown;
     bool _changed, _collapseOnUp, _lengthDrag;
 
     /// <summary>True while a mouse drag is in progress.</summary>
@@ -647,13 +729,19 @@ public sealed class PianoRoll : FrameworkElement
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         Focus();
+        if (Current == null) return;
+        e.Handled = true;
+        Press(e.GetPosition(this), Keyboard.Modifiers, e.ClickCount);
+        if (IsDragging) CaptureMouse();
+    }
+
+    internal void Press(Point pos, ModifierKeys modifiers = ModifierKeys.None, int clicks = 1)
+    {
         var ch = Current;
-        var pos = e.GetPosition(this);
         var v = Visible;
         if (ch == null || Song == null) return;
-        e.Handled = true;
         int step = StepAt(pos.X), pitch = PitchAt(pos.Y);
-        _downStep = step; _downPitch = pitch;
+        _downStep = step; _downRow = RowAt(pos.Y);
 
         if (pos.Y < v.Y + RulerH)
         {
@@ -661,30 +749,28 @@ public sealed class PianoRoll : FrameworkElement
             _rulerDown = Math.Clamp(step, 0, Math.Max(0, Song.LengthSteps - 1));
             _mode = Drag.Ruler;
             _changed = false;
-            CaptureMouse();
             return;
         }
         if (pos.X < v.X + Gutter) { KeyPressed?.Invoke(pitch); return; }
         if (step < 0) return;
 
-        bool shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0, ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        bool shift = (modifiers & ModifierKeys.Shift) != 0, ctrl = (modifiers & ModifierKeys.Control) != 0;
         var hit = step < Song.LengthSteps ? Hit(ch, step, pitch) : null;
 
         if (Tool == RollTool.Erase)
         {
             _mode = Drag.Erase; _dragChannel = ch; _erased = 0;
             if (hit != null) { ch.Notes.Remove(hit); _selection.Remove(hit); _erased++; InvalidateVisual(); }
-            CaptureMouse();
             return;
         }
         if (hit != null)
         {
-            if (e.ClickCount == 2)
+            if (Tool == RollTool.Select && clicks == 2)
             {
                 ch.Notes.Remove(hit);
                 _selection.Remove(hit);
                 SelectionChanged?.Invoke();
-                Edited?.Invoke("delete note");
+                NotesEdited("delete note");
                 InvalidateVisual();
                 return;
             }
@@ -700,7 +786,7 @@ public sealed class PianoRoll : FrameworkElement
             if (!_selection.Contains(hit)) { _selection.Clear(); _selection.Add(hit); SelectionChanged?.Invoke(); }
             else _collapseOnUp = _selection.Count > 1;
             BeginNoteDrag(ch, hit, OnEdge(hit, pos.X), ctrl);
-            CaptureMouse();
+            Audition?.Invoke(hit);
             InvalidateVisual();
             return;
         }
@@ -713,7 +799,6 @@ public sealed class PianoRoll : FrameworkElement
             else if (_selection.Count > 0) { _selection.Clear(); SelectionChanged?.Invoke(); }
             _bandFrom = _bandTo = pos;
             _mode = Drag.Band; _dragChannel = ch;
-            CaptureMouse();
             InvalidateVisual();
             return;
         }
@@ -733,16 +818,21 @@ public sealed class PianoRoll : FrameworkElement
         SelectionChanged?.Invoke();
         _dragChannel = ch; _dragNote = note; _mode = Drag.Create; _changed = true; _lengthDrag = false;
         Audition?.Invoke(note);
-        CaptureMouse();
         InvalidateVisual();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var pos = e.GetPosition(this);
+        if (IsDragging && !IsMouseCaptured) return;
+        DragTo(pos);
+    }
+
+    internal void DragTo(Point pos)
+    {
         int step = StepAt(pos.X), pitch = PitchAt(pos.Y);
         if (_mode == Drag.None) { UpdateHover(pos, step, pitch); return; }
-        if (!IsMouseCaptured || Song == null) return;
+        if (Song == null) return;
         if (_mode != Drag.Ruler && !ReferenceEquals(_dragChannel, Current)) return;
 
         switch (_mode)
@@ -784,8 +874,7 @@ public sealed class PianoRoll : FrameworkElement
                 // measure the move from where the notes started, so a block that hits an edge keeps its shape
                 foreach (var (n, s, p, _) in _origin) { n.Step = s; n.Pitch = p; }
                 var notes = _origin.Select(o => o.note).ToList();
-                var (ds, dp) = NoteEdit.ClampMove(notes, step - _downStep, pitch - _downPitch, Song.LengthSteps, RangeMinForDrag, RangeMaxForDrag);
-                foreach (var n in notes) { n.Step += ds; n.Pitch += dp; }
+                var (ds, dp) = MoveNotes(notes, step - _downStep, RowAt(pos.Y) - _downRow, RangeMinForDrag, RangeMaxForDrag, byRow: true);
                 if (ds != 0 || dp != 0 || _changed)
                 {
                     if (ds != 0 || dp != 0) _changed = true;
@@ -821,11 +910,17 @@ public sealed class PianoRoll : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         if (_mode == Drag.None) return;
+        e.Handled = true;
+        FinishDrag();
+    }
+
+    internal void FinishDrag()
+    {
+        if (_mode == Drag.None) return;
         var mode = _mode;
         var ch = _dragChannel;
         _mode = Drag.None;
-        ReleaseMouseCapture();
-        e.Handled = true;
+        if (IsMouseCaptured) ReleaseMouseCapture();
 
         if (mode == Drag.Ruler)
         {
@@ -848,7 +943,7 @@ public sealed class PianoRoll : FrameworkElement
                 if (same && _dragNote != null && ch!.Notes.Contains(_dragNote))
                 {
                     Select(NoteEdit.Settle(ch, new[] { _dragNote }, Polyphony));
-                    Edited?.Invoke("add note");
+                    NotesEdited("add note");
                 }
                 break;
             case Drag.Move:
@@ -857,7 +952,7 @@ public sealed class PianoRoll : FrameworkElement
                 {
                     var moved = _origin.Select(o => o.note).Where(ch!.Notes.Contains).ToList();
                     Select(NoteEdit.Settle(ch, moved, Polyphony));
-                    Edited?.Invoke((_copies != null ? "copy " : mode == Drag.Resize ? "resize " : "move ") + Count(moved.Count));
+                    NotesEdited((_copies != null ? "copy " : mode == Drag.Resize ? "resize " : "move ") + Count(moved.Count));
                 }
                 else if (same && _copies != null)
                 {
@@ -880,7 +975,7 @@ public sealed class PianoRoll : FrameworkElement
                 if (same && _erased > 0)
                 {
                     SelectionChanged?.Invoke();
-                    Edited?.Invoke("erase " + Count(_erased));
+                    NotesEdited("erase " + Count(_erased));
                 }
                 break;
         }

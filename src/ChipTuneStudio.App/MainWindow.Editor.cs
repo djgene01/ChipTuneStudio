@@ -23,7 +23,7 @@ public partial class MainWindow
     // ------------------------------------------------------------------ undo / redo
 
     /// <summary>The whole song as JSON, with the (large, immutable) sample data kept by reference instead of in the text.</summary>
-    sealed record SongSnapshot(string Json, SampleData?[] Samples, string? Path, int Epoch);
+    sealed record SongSnapshot(string Json, SampleData?[] Samples, string? Path, int Epoch, StarterBeat Beat);
 
     readonly UndoHistory<SongSnapshot> _history = new(100);
     SongSnapshot? _present;
@@ -44,7 +44,7 @@ public partial class MainWindow
         try
         {
             string json = ProjectIO.ToJson(Song);
-            return new SongSnapshot(json, stash.Select(s => s == null ? null : CopySample(s)).ToArray(), ProjectPath, epoch);
+            return new SongSnapshot(json, stash.Select(s => s == null ? null : CopySample(s)).ToArray(), ProjectPath, epoch, _starterBeat);
         }
         catch (Exception) { return null; } // a song that cannot be serialised (non-finite number): no undo step, never a crash
         finally
@@ -55,7 +55,7 @@ public partial class MainWindow
 
     static bool Same(SongSnapshot a, SongSnapshot b)
     {
-        if (a.Epoch != b.Epoch || a.Json != b.Json || a.Samples.Length != b.Samples.Length) return false;
+        if (a.Epoch != b.Epoch || a.Beat != b.Beat || a.Json != b.Json || a.Samples.Length != b.Samples.Length) return false;
         for (int i = 0; i < a.Samples.Length; i++)
         {
             var x = a.Samples[i]; var y = b.Samples[i];
@@ -83,6 +83,7 @@ public partial class MainWindow
         _history.Push(_present, label, mergeKey);
         _present = now;
         UpdateUndoUi();
+        if (!load) RefreshLiveAudio();
     }
 
     /// <summary>Run an MCP tool so that whatever it changes becomes one undo step named after the tool.</summary>
@@ -125,6 +126,7 @@ public partial class MainWindow
             Song = song;
             Console = Consoles.Get(song.ConsoleId);
             ProjectPath = state.Path;
+            _starterBeat = state.Beat;
             _dirty = true;
             _handEdited = true;
             _selectedChannel = Math.Clamp(channel, 0, Math.Max(0, song.Channels.Count - 1));
@@ -139,6 +141,8 @@ public partial class MainWindow
         }
         finally { _restoring = false; }
         _present = Snapshot(state.Epoch) ?? state;
+        UpdateGuide();
+        RefreshLiveAudio();
         UpdateUndoUi();
         ShowStatus((undo ? "UNDO: " : "REDO: ") + label.ToUpperInvariant());
         return true;
@@ -279,17 +283,21 @@ public partial class MainWindow
         };
         Roll.Audition += n =>
         {
-            if (!_hear || _audio.IsPlaying || _selectedChannel >= Song.Channels.Count) return;
+            if (!_hear || _selectedChannel >= Song.Channels.Count) return;
             var ch = Song.Channels[_selectedChannel];
             if (ch.Muted) return;
             Try(() => _audio.Audition(Song, Console, _selectedChannel, n.Pitch, n.Instrument ?? ch.Instrument, Math.Clamp(n.Volume, 1, 15)));
         };
         Roll.KeyPressed += pitch =>
         {
-            if (_audio.IsPlaying || _selectedChannel >= Song.Channels.Count) return;
+            if (_selectedChannel >= Song.Channels.Count) return;
             Try(() => _audio.Audition(Song, Console, _selectedChannel, pitch, AuditionInstrument()));
         };
-        Roll.SelectionChanged += () => { VelLane.InvalidateVisual(); UpdateHint(); };
+        Roll.SelectionChanged += () =>
+        {
+            VelLane.InvalidateVisual(); UpdateHint();
+            DeleteNoteButton.Visibility = Roll.SelectedNotes().Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        };
         Roll.HoverChanged += UpdateHint;
         Roll.TransportChanged += () => { UpdateHint(); UpdatePlayTip(); UpdateLcd(); };
         Roll.ContextRequested += ShowRollMenu;
@@ -300,7 +308,7 @@ public partial class MainWindow
         PreviewKeyDown += EditorKeyDown;
 
         ScaleRootBox.ItemsSource = new[] { "—" }.Concat(Scales.Roots).ToArray();
-        ScaleModeBox.ItemsSource = new[] { "MAJOR", "MINOR", "PENTA MAJ", "PENTA MIN", "BLUES", "DORIAN", "MIXOLYD", "HARM MIN" };
+        ScaleModeBox.ItemsSource = new[] { "Major", "Minor", "Penta maj", "Penta min", "Blues", "Dorian", "Mixolydian", "Harm minor" };
         ScaleRootBox.SelectedIndex = 0;
         ScaleModeBox.SelectedIndex = 0;
         SetTool(RollTool.Draw);
@@ -315,6 +323,7 @@ public partial class MainWindow
     {
         Roll.Marker = Math.Clamp(Roll.Marker, 0, Math.Max(0, Song.LengthSteps - 1));
         if (Roll.LoopTo > Song.LengthSteps) { Roll.LoopFrom = Roll.LoopTo = 0; }
+        UpdateDurations();
         AutoStrip.StepW = Roll.StepW;
         SyncRollView();
         UpdateHint();
@@ -377,8 +386,9 @@ public partial class MainWindow
         Roll.ScaleMask = root < 0 ? null : Scales.Mask(root, Math.Max(0, ScaleModeBox.SelectedIndex));
         Roll.ScaleRootPitchClass = Math.Max(0, root);
         ScaleModeBox.IsEnabled = root >= 0;
+        if (root < 0) Roll.FoldScale = false;
         UpdateScaleLockUi();
-        Roll.InvalidateVisual();
+        UpdatePitchRows();
     }
 
     // ------------------------------------------------------------------ zoom
@@ -566,17 +576,27 @@ public partial class MainWindow
         Try(PlayFromMarker);
     }
 
+    bool HasValidLoop => Roll.HasLoop && Roll.LoopFrom >= 0 && Roll.LoopTo <= Song.LengthSteps;
+
+    public (int From, int To) LoopExportRange => HasValidLoop
+        ? (Roll.LoopFrom, Roll.LoopTo)
+        : (Roll.Marker >= 0 && Roll.Marker < Song.LengthSteps ? Roll.Marker : 0, Song.LengthSteps);
+
     /// <summary>PLAY: the loop range (repeating) when one is set, else from the marker.</summary>
     void PlayFromMarker()
     {
-        if (Roll.HasLoop && Roll.LoopTo <= Song.LengthSteps) StartPlayback(Roll.LoopFrom, Roll.LoopTo, true);
-        else StartPlayback(Roll.Marker < Song.LengthSteps ? Roll.Marker : 0);
+        var (from, to) = LoopExportRange;
+        if (HasValidLoop) StartPlayback(from, to, true);
+        else StartPlayback(from);
     }
 
-    void UpdatePlayTip() =>
+    void UpdatePlayTip()
+    {
+        UpdateLoopUi();
         PlayButton.ToolTip = Roll.HasLoop ? $"Play the loop range (steps {Roll.LoopFrom}-{Roll.LoopTo}) over and over  (Space) - right-click the ruler to clear it"
             : Roll.Marker > 0 ? $"Play from the marker (step {Roll.Marker}, bar {Roll.Marker / BarSteps + 1})  (Space) - Shift+Space plays from the start"
             : "Play from the start  (Space) - click the ruler above the notes to play from there, drag on it to loop a range";
+    }
 
     // ------------------------------------------------------------------ hint line
 

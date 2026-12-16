@@ -43,11 +43,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         Scripts = new ScriptService(this);
         Console = Consoles.All[0];
-        Song = ExampleSongs.Create(Console);
+        Song = StarterLoop(Console);
 
         ConsoleBox.ItemsSource = Consoles.All;
-        NoteLenBox.ItemsSource = new[] { 1, 2, 3, 4, 6, 8, 12, 16 };
-        NoteLenBox.SelectedItem = 2;
+        UpdateDurations();
 
 
         _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(30) };
@@ -64,9 +63,8 @@ public partial class MainWindow : Window
         {
             RefreshAll();
             SyncScriptBox();
-            ShowView(false);
+            StartMelody();
             DetectPython();
-            RollScroll.ScrollToVerticalOffset(Roll.YOf(88));
             Commit("start");
         };
     }
@@ -75,12 +73,16 @@ public partial class MainWindow : Window
 
     /// <param name="dirty">True for a song that exists in no file yet (e.g. one a script just built): closing / NEW / OPEN then ask first.</param>
     public void LoadSong(Song song, string? path, bool dirty = false)
+        => LoadSong(song, path, dirty, StarterBeat.None);
+
+    void LoadSong(Song song, string? path, bool dirty, StarterBeat beat)
     {
         StopPlayback();
         var con = Consoles.Get(song.ConsoleId);
         while (song.Channels.Count < con.Channels.Length)
             song.Channels.Add(new Channel { Name = con.Channels[song.Channels.Count].Name, Instrument = song.Instruments.FirstOrDefault()?.Id ?? 1 });
-        var previous = (Song, Console, ProjectPath, _dirty, _handEdited, _selectedChannel);
+        var previous = (Song, Console, ProjectPath, _dirty, _handEdited, _selectedChannel, _starterBeat);
+        _starterBeat = beat;
         Song = song;
         Console = con;
         ProjectPath = path;
@@ -95,18 +97,22 @@ public partial class MainWindow : Window
         catch
         {
             // never leave a half-installed song behind: put the previous one back
-            (Song, Console, ProjectPath, _dirty, _handEdited, _selectedChannel) = previous;
+            (Song, Console, ProjectPath, _dirty, _handEdited, _selectedChannel, _starterBeat) = previous;
             try { RefreshAll(); SyncScriptBox(); } catch { }
             throw;
         }
         StatusText.Text = "";
         if (_overlayKind == "mix") CloseOverlay(); // it showed the previous song
         Roll.Marker = 0; Roll.LoopFrom = Roll.LoopTo = 0;
+        Roll.FoldScale = false;
+        ScaleRootBox.SelectedIndex = 0;
+        UpdatePitchRows();
         ResetDrumState();
         RefreshArrange();
         RollScroll.ScrollToHorizontalOffset(0); // a new song starts at bar 1
         UpdatePlayTip();
         Commit("load " + song.Name, load: true);
+        UpdateGuide();
     }
 
     /// <summary>Call after any programmatic change to the song.</summary>
@@ -141,7 +147,7 @@ public partial class MainWindow : Window
         Playhead.Visibility = Visibility.Collapsed;
         if (Song.DurationSeconds > SongValidator.MaxSeconds)
         {
-            PlayButton.Content = "▶ PLAY";
+            PlayButton.Content = "▶  Play";
             ShowStatus("SONG TOO LONG TO PLAY (OVER 60 MIN)", true);
             return;
         }
@@ -150,7 +156,7 @@ public partial class MainWindow : Window
         catch
         {
             // the caller reports it (a message box for the PLAY button, an error result for the MCP tool)
-            PlayButton.Content = "▶ PLAY";
+            PlayButton.Content = "▶  Play";
             ShowStatus("PLAYBACK FAILED", true);
             throw;
         }
@@ -158,8 +164,8 @@ public partial class MainWindow : Window
         _playArgs = (fromStep, toStep, loopOverride);
         var con = Console;
         bool loop = loopOverride ?? Song.Loop;
-        LoopBox.IsChecked = Song.Loop;
-        PlayButton.Content = "RENDERING…";
+        UpdateLoopUi();
+        PlayButton.Content = "Preparing…";
         _rendering = true;
         Task.Run(() => AudioPlayer.Render(song, con, fromStep, loop, toStep)).ContinueWith(t => Dispatcher.BeginInvoke(() =>
         {
@@ -167,7 +173,7 @@ public partial class MainWindow : Window
             _rendering = false;
             if (t.IsFaulted)
             {
-                PlayButton.Content = "▶ PLAY";
+                PlayButton.Content = "▶  Play";
                 ShowStatus("PLAYBACK FAILED", true);
                 MessageBox.Show(this, t.Exception?.GetBaseException().Message ?? "Playback failed", "ChipTune Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -175,13 +181,14 @@ public partial class MainWindow : Window
             try { _audio.PlayRendered(t.Result, song, fromStep, loop, toStep); }
             catch (Exception ex)
             {
-                PlayButton.Content = "▶ PLAY";
+                PlayButton.Content = "▶  Play";
                 MessageBox.Show(this, ex.Message, "ChipTune Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             Playhead.Height = DrumsVisible ? Drums.Height : Roll.Height;
             Playhead.Visibility = Visibility.Visible;
-            PlayButton.Content = "▶ REPLAY";
+            PlayButton.Content = "▶  Replay";
+            LivePlaybackStarted();
             _timer.Start();
         }));
     }
@@ -193,7 +200,7 @@ public partial class MainWindow : Window
         _audio.Stop();
         _timer.Stop();
         Playhead.Visibility = Visibility.Collapsed;
-        PlayButton.Content = "▶ PLAY";
+        PlayButton.Content = "▶  Play";
     }
 
     public void SetMcpStatus(bool ok, int port, string? error, bool stdio, string token)
@@ -203,10 +210,6 @@ public partial class MainWindow : Window
         _mcpOk = ok;
         _mcpError = error;
         _mcpStdio = stdio;
-        McpDot.Foreground = ok ? Brushes.LimeGreen : Brushes.OrangeRed;
-        McpText.Text = ok
-            ? $"MCP server for Claude is running at http://localhost:{port}/mcp" + (stdio ? "  (+ stdio)" : "")
-            : $"MCP HTTP server could not start on port {port}: {error}" + (stdio ? "  (stdio transport active)" : "");
         UpdateDawMcpPill();
     }
 
@@ -264,6 +267,12 @@ public partial class MainWindow : Window
 
     void HighlightChannel()
     {
+        if (Song.Channels.Count > _selectedChannel)
+        {
+            var channel = Song.Channels[_selectedChannel];
+            var spec = _selectedChannel < Console.ChannelCount(Song) ? Console.SpecOf(Song, _selectedChannel) : null;
+            TrackTitle.Text = TrackName(channel, spec) + "   ·   " + Song.FindInstrument(channel.Instrument)?.Name;
+        }
         bool daw = UiTheme.IsDaw;
         for (int i = 0; i < _channelRows.Count; i++)
         {
@@ -286,6 +295,7 @@ public partial class MainWindow : Window
         RefreshAutomationStrip();
         UpdateHint();
         OnChannelSelected();
+        UpdateGuide();
     }
 
     void UpdatePlayhead()
@@ -382,25 +392,32 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog(this) == true) Try(() => { ProjectIO.Save(Song, dlg.FileName); MarkSaved(dlg.FileName); });
     }
 
-    async void Export_Click(object sender, RoutedEventArgs e)
+    void Export_Click(object sender, RoutedEventArgs e) => ExportAudio(Roll.HasLoop || Song.Loop);
+    void ExportFull_Click(object sender, RoutedEventArgs e) => ExportAudio(false);
+
+    async void ExportAudio(bool loop)
     {
+        var (from, to) = LoopExportRange;
         var dlg = new SaveFileDialog
         {
-            Filter = "WAV audio (*.wav)|*.wav|MP3 audio (*.mp3)|*.mp3|MIDI file - notes only (*.mid)|*.mid", FileName = SafeFileName(Song.Name), AddExtension = true, DefaultExt = ".wav",
+            Title = loop ? "Export loop" : "Export full song",
+            Filter = "WAV audio (*.wav)|*.wav|MP3 audio (*.mp3)|*.mp3" + (loop ? "" : "|MIDI file - notes only (*.mid)|*.mid"),
+            FileName = SafeFileName(Song.Name) + (loop ? "-loop" : ""), AddExtension = true, DefaultExt = ".wav",
             InitialDirectory = ProjectPath != null ? Path.GetDirectoryName(ProjectPath) : Directory.Exists(StudioPaths.Workspace) ? StudioPaths.Workspace : null,
         };
         if (dlg.ShowDialog(this) != true) return;
         string path = dlg.FileName;
         string format = path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ? "mp3"
             : path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ? "wav"
-            : IsMidiPath(path) ? "mid"
+            : !loop && IsMidiPath(path) ? "mid"
             : dlg.FilterIndex == 2 ? "mp3" : dlg.FilterIndex == 3 ? "mid" : "wav";
         if (format == "mid" && path.EndsWith(".midi", StringComparison.OrdinalIgnoreCase)) path = path[..^1];
         if (!path.EndsWith("." + format, StringComparison.OrdinalIgnoreCase)) path += "." + format;
 
         var song = ProjectIO.Clone(Song);
+        if (loop) PreparePlayback(song);
         var con = Console;
-        ExportButton.IsEnabled = false;
+        ExportMenuButton.IsEnabled = ExportButton.IsEnabled = false;
         ExportButton.Content = "EXPORTING…";
         ShowStatus($"EXPORTING {format.ToUpperInvariant()}…");
         try
@@ -410,7 +427,8 @@ public partial class MainWindow : Window
             {
                 if (format == "mp3" && !Mp3Encoder.IsAvailable(out string? reason))
                     throw new InvalidOperationException("MP3 export is not available on this PC.\n\n" + reason + "\n\nYou can still export a WAV file.");
-                return AudioExport.Export(song, con, path, format);
+                return loop ? AudioExport.ExportLoop(song, con, path, format, from, to)
+                            : AudioExport.Export(song, con, path, format);
             });
             ShowStatus(info.Midi != null ? $"EXPORTED {Path.GetFileName(info.Path)} · {info.Midi.Notes} NOTES" : $"EXPORTED {Path.GetFileName(info.Path)} · {info.Seconds.ToString("0.0", CultureInfo.InvariantCulture)} S");
         }
@@ -421,8 +439,8 @@ public partial class MainWindow : Window
         }
         finally
         {
-            ExportButton.Content = "EXPORT";
-            ExportButton.IsEnabled = true;
+            ExportMenuButton.IsEnabled = ExportButton.IsEnabled = true;
+            UpdateLoopUi();
         }
     }
 
@@ -490,7 +508,7 @@ public partial class MainWindow : Window
 
     /// <summary>The SCRIPT tab shows "…" while a script runs and "!" when a run the user has not looked at yet failed.</summary>
     void UpdateScriptTab(bool attention) =>
-        ScriptTab.Content = Scripts.IsRunning ? "SCRIPT …" : attention && !_scriptVisible ? "SCRIPT !" : "SCRIPT";
+        ScriptTab.Content = Scripts.IsRunning ? "Script …" : attention && !_scriptVisible ? "Script !" : "Script";
 
     /// <summary>Show the song's script in the editor (after a song was loaded) without marking the project dirty.</summary>
     void SyncScriptBox() => SetScriptText(Song.Script ?? "");
@@ -551,7 +569,7 @@ public partial class MainWindow : Window
         ScriptBox.IsReadOnly = true;
         ScriptTemplateButton.IsEnabled = ScriptOpenButton.IsEnabled = false;
         ShowStatus("SCRIPT: RUNNING…");
-        ScriptTab.Content = "SCRIPT …";
+        ScriptTab.Content = "Script …";
     }
 
     /// <summary>Called by ScriptService (UI thread) when the script has exited and the studio starts on its saves / exports.</summary>
@@ -694,7 +712,11 @@ public partial class MainWindow : Window
             BpmBox.Text = Song.Bpm.ToString("0.##", CultureInfo.InvariantCulture);
         if (int.TryParse(LengthBox.Text, out int len)) Song.LengthSteps = Math.Clamp(len, 1, SongValidator.MaxSteps);
         if (int.TryParse(SpbBox.Text, out int spb)) Song.StepsPerBeat = Math.Clamp(spb, 1, SongValidator.MaxStepsPerBeat);
-        Song.Loop = LoopBox.IsChecked == true;
+        if (ReferenceEquals(sender, LoopBox))
+        {
+            Song.Loop = LoopBox.IsChecked == true;
+            if (!Song.Loop) ClearLoop();
+        }
         if (Console.HasEcho) Song.EchoEnabled = EchoBox.IsChecked == true;
         _dirty = true;
         _handEdited = true;
@@ -703,11 +725,12 @@ public partial class MainWindow : Window
         Playhead.Height = Roll.Height;
         RefreshEditor();
         Commit("change song settings");
+        if (ReferenceEquals(sender, LoopBox) && (_audio.IsPlaying || _rendering)) Try(PlayFromMarker);
     }
 
     void NoteLen_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (NoteLenBox.SelectedItem is int len) Roll.DefaultLength = len;
+        if (NoteLenBox.SelectedItem is NoteDuration value) Roll.DefaultLength = value.Steps;
         Roll.InvalidateVisual();
     }
 

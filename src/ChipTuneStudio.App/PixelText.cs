@@ -64,6 +64,8 @@ public sealed class PixelText : FrameworkElement
     Geometry? _geometry;
     FormattedText? _dawText;
 
+    public bool UsePixelFont { get; set; }
+
     public PixelText()
     {
         SnapsToDevicePixels = true;
@@ -88,7 +90,7 @@ public sealed class PixelText : FrameworkElement
     {
         string raw = Text ?? "";
         double px = PixelSize;
-        double em = px >= 3.5 ? 17.0 : px >= 2.5 ? 14.0 : 11.5;
+        double em = px >= 3.5 ? 17.0 : px >= 2.5 ? 14.0 : UiTheme.IsDaw ? 12 : 13;
         var face = px >= 3.0 ? DawTitleFace : DawFace;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         return new FormattedText(raw, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, em, Foreground ?? Brushes.White, dpi);
@@ -96,7 +98,7 @@ public sealed class PixelText : FrameworkElement
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (UiTheme.IsDaw)
+        if (UiTheme.IsDaw || !UsePixelFont)
         {
             if (string.IsNullOrEmpty(Text)) return new Size(0, 0);
             var ft = BuildDawText();
@@ -140,7 +142,7 @@ public sealed class PixelText : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
-        if (UiTheme.IsDaw)
+        if (UiTheme.IsDaw || !UsePixelFont)
         {
             if (string.IsNullOrEmpty(Text)) return;
             _dawText = BuildDawText();

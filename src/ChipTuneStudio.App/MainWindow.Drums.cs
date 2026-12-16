@@ -33,12 +33,12 @@ public partial class MainWindow
         };
         Drums.AuditionRow += (row, volume) =>
         {
-            if (!_hear && Drums.IsDragging || _audio.IsPlaying || _selectedChannel >= Song.Channels.Count) return;
+            if (!_hear && Drums.IsDragging || _selectedChannel >= Song.Channels.Count) return;
             Try(() => _audio.Audition(Song, Console, _selectedChannel, row.Pitch, row.InstrumentId, volume));
         };
         Drums.TransportChanged += () => { Roll.InvalidateVisual(); UpdateHint(); UpdatePlayTip(); };
         Drums.HoverChanged += UpdateHint;
-        Drums.MuteChanged += () => { UpdateHint(); RestartIfPlaying(); };
+        Drums.MuteChanged += () => { UpdateHint(); RefreshLiveAudio(); };
         Drums.RowMenuRequested += ShowDrumRowMenu;
 
         RegisterCommand("view.drums", "VIEW", "Switch between the piano roll and the drum grid", "D", () => SetNoteView(_noteView == "drums" ? "roll" : "drums"), false, (Key.D, None));
@@ -80,6 +80,8 @@ public partial class MainWindow
         Roll.Visibility = drums ? Visibility.Collapsed : Visibility.Visible;
         Drums.Visibility = drums ? Visibility.Visible : Visibility.Collapsed;
         ToolGroup.Visibility = RollOptionGroup.Visibility = RollKeyGroup.Visibility = RollMidiGroup.Visibility = drums ? Visibility.Collapsed : Visibility.Visible;
+        ScaleLockButton.Visibility = drums ? Visibility.Collapsed : Visibility.Visible;
+        ToolsButton.Visibility = _scriptVisible ? Visibility.Collapsed : Visibility.Visible;
         DrumGroup.Visibility = drums ? Visibility.Visible : Visibility.Collapsed;
         VelLane.Visibility = drums ? Visibility.Collapsed : _velWanted ? Visibility.Visible : Visibility.Collapsed;
         if (drums) AutoStrip.Visibility = Visibility.Collapsed; else RefreshAutomationStrip();
@@ -125,7 +127,7 @@ public partial class MainWindow
         if (Drums == null) return;
         int c = _selectedChannel;
         bool suggest = IsDrumChannel(c);
-        DrumTab.Content = suggest ? "DRUMS ★" : "DRUMS";
+        DrumTab.Content = suggest ? "Drums ★" : "Drums";
         if (c < 0 || c >= Song.Channels.Count || c >= Console.ChannelCount(Song)) return;
         var spec = Console.SpecOf(Song, c);
         string kit = KitOfChannel(c);
@@ -210,7 +212,7 @@ public partial class MainWindow
         int hits = ch.Notes.Count(n => DrumGridModel.Matches(ch, row, n));
         var key = (row.InstrumentId, row.Pitch);
         Item("Hear " + row.Name, () => Try(() => _audio.Audition(Song, Console, _selectedChannel, row.Pitch, row.InstrumentId, DrumGrid.Normal)));
-        Item(Drums.MutedRows.Contains(key) ? "Unmute this row" : "Mute this row (playback only)", () => { if (!Drums.MutedRows.Remove(key)) Drums.MutedRows.Add(key); Drums.InvalidateVisual(); RestartIfPlaying(); });
+        Item(Drums.MutedRows.Contains(key) ? "Unmute this row" : "Mute this row (playback only)", () => { if (!Drums.MutedRows.Remove(key)) Drums.MutedRows.Add(key); Drums.InvalidateVisual(); RefreshLiveAudio(); });
         Item($"Clear the row ({hits} hit{(hits == 1 ? "" : "s")})", () => { DrumGridModel.ClearRow(ch, row); SongEdited("clear drum row " + row.Name); }, hits > 0);
         Item("Fill every beat", () => FillRow(row, Math.Max(1, Song.StepsPerBeat)));
         Item("Fill every half beat", () => FillRow(row, Math.Max(1, Song.StepsPerBeat / 2)), Song.StepsPerBeat >= 2);
@@ -289,7 +291,12 @@ public partial class MainWindow
     void UpdateGuide()
     {
         if (GuidePanel == null) return;
-        bool empty = !_scriptVisible && Song.Channels.All(c => c.Notes.Count == 0);
+        bool starter = IsStarter && Song.Channels.Count >= 5;
+        bool empty = !_scriptVisible && !DrumsVisible && Song.Channels.Count > _selectedChannel &&
+            (Song.Channels.All(c => c.Notes.Count == 0) || starter && _selectedChannel == 0 && Song.Channels[0].Notes.Count == 0);
+        GuideText.Text = "Press Play, then click the grid to add a note. Drag right to make it longer.";
         GuidePanel.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        RemoveBeatButton.IsEnabled = CanRemoveBeat;
+        RemoveBeatButton.Visibility = CanRemoveBeat ? Visibility.Visible : Visibility.Collapsed;
     }
 }

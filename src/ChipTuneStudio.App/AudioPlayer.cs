@@ -1,7 +1,8 @@
 using System.Diagnostics;
-using System.IO;
-using System.Media;
+using ChipTuneStudio.App.Audio;
 using ChipTuneStudio.Core;
+using NAudio.CoreAudioApi;
+using NAudio.Wave;
 
 namespace ChipTuneStudio.App;
 
@@ -9,14 +10,25 @@ namespace ChipTuneStudio.App;
 public sealed class AudioPlayer
 {
     const double Tail = 1.5;
-    SoundPlayer? _player;
-    MemoryStream? _stream;
-    readonly Stopwatch _clock = new();
-    double _stepSeconds;
-    int _from, _steps;
-    bool _loop;
+    readonly Func<IWavePlayer> _createOutput;
+    readonly object _gate = new();
+    IWavePlayer? _output;
+    LiveAudioBuffer? _source;
+    long _session;
 
-    public bool IsPlaying { get; private set; }
+    public AudioPlayer() : this(() => new WasapiOut(AudioClientShareMode.Shared, true, 20)) { }
+    internal AudioPlayer(Func<IWavePlayer> createOutput) => _createOutput = createOutput;
+
+    public bool IsPlaying => CurrentStep.HasValue;
+    public double? CurrentStep { get { lock (_gate) return _source?.CurrentStep; } }
+
+    internal long Session { get { lock (_gate) return _session; } }
+
+    internal bool TrySwapRendered(long session, float[] audio, Song song, int from, bool loop, int to)
+    {
+        lock (_gate)
+            return session == _session && _source?.TrySwap(audio, song, from, loop, to) == true;
+    }
 
     public void Play(Song song, ConsoleTemplate con, int fromStep, bool loop)
     {
@@ -36,59 +48,91 @@ public sealed class AudioPlayer
     /// <summary>Start playing audio produced by Render with the same arguments.</summary>
     public void PlayRendered(float[] audio, Song song, int fromStep, bool loop, int toStep = -1)
     {
-        Stop();
-        if (fromStep < 0 || fromStep >= song.LengthSteps) fromStep = 0;
-        if (toStep <= fromStep || toStep > song.LengthSteps) toStep = song.LengthSteps;
-        Start(audio, loop);
-        _stepSeconds = song.StepSeconds;
-        _from = fromStep;
-        _steps = toStep - fromStep;
-        _loop = loop;
+        lock (_gate)
+        {
+            _session++;
+            CloseOutput();
+            if (audio.Length >= 2) Start(new LiveAudioBuffer(audio, song, fromStep, loop, toStep));
+        }
     }
 
-    /// <summary>Play a single note so the user can hear an instrument.</summary>
+    /// <summary>Mix a short note into the running stream, or open a preview-only stream.</summary>
     public void Audition(Song song, ConsoleTemplate con, int channel, int pitch, int instrumentId, int volume = 15)
     {
-        Stop();
-        var temp = ProjectIO.Clone(song);
-        foreach (var c in temp.Channels) c.Notes.Clear();
-        temp.Bpm = 120; temp.StepsPerBeat = 4; temp.LengthSteps = 4;
-        temp.Channels[channel].Muted = false;
-        temp.Channels[channel].Notes.Add(new Note { Step = 0, Length = 3, Pitch = pitch, Instrument = instrumentId, Volume = Math.Clamp(volume, 1, 15) });
-        Start(Renderer.Render(temp, con, 0, -1, 0.6), false);
-        IsPlaying = false; // auditions do not move the playhead
-    }
-
-    void Start(float[] audio, bool loop)
-    {
-        _stream = new MemoryStream(WavWriter.ToBytes(audio, Renderer.SampleRate));
-        _player = new SoundPlayer(_stream);
-        _player.Load();
-        if (loop) _player.PlayLooping(); else _player.Play();
-        _clock.Restart();
-        IsPlaying = true;
-    }
-
-    /// <summary>Current playback position in steps, or null when stopped.</summary>
-    public double? CurrentStep
-    {
-        get
+        if ((uint)channel >= (uint)con.ChannelCount(song)) return;
+        long session = Session;
+        // Render just this note synchronously. Don't serialize the score, script or sample bank
+        // per keystroke. Preserve the channel index for chip-specific voice factories.
+        var ch = song.Channels[channel];
+        var temp = new Song
         {
-            if (!IsPlaying) return null;
-            double s = _clock.Elapsed.TotalSeconds / _stepSeconds;
-            if (_loop) s %= _steps;
-            else if (s >= _steps + Tail / _stepSeconds) { Stop(); return null; }
-            return _from + Math.Min(s, _steps);
+            ConsoleId = song.ConsoleId, Bpm = 120, StepsPerBeat = 4, LengthSteps = 4,
+            Instruments = song.Instruments, EchoEnabled = song.EchoEnabled,
+            Fx = song.Fx, Automation = song.Automation
+        };
+        for (int i = 0; i < channel; i++) temp.Channels.Add(new Channel { Muted = true });
+        temp.Channels.Add(new Channel
+        {
+            Instrument = instrumentId, Volume = ch.Volume, Pan = ch.Pan, Role = ch.Role, Polyphony = ch.Polyphony,
+            Eq = ch.Eq, Automation = ch.Automation, ReverbSend = ch.ReverbSend, DelaySend = ch.DelaySend, ChorusSend = ch.ChorusSend,
+            Notes = [new Note { Length = 3, Pitch = pitch, Instrument = instrumentId, Volume = Math.Clamp(volume, 1, 15) }]
+        });
+        var samples = Renderer.Render(temp, con, 0, -1, 0.6);
+        lock (_gate)
+        {
+            if (session != _session || _source?.TryPreview(samples) == true) return;
+            CloseOutput();
+            var source = new LiveAudioBuffer();
+            source.TryPreview(samples);
+            Start(source);
         }
+    }
+
+    void Start(LiveAudioBuffer source)
+    {
+        _output = _createOutput();
+        _source = source;
+        try
+        {
+            _output.PlaybackStopped += OnStopped;
+            _output.Init(source);
+            _output.Play();
+        }
+        catch
+        {
+            CloseOutput();
+            throw;
+        }
+    }
+
+    void OnStopped(object? sender, StoppedEventArgs e)
+    {
+        // With no SynchronizationContext this can run on the very thread Stop joins.
+        _ = Task.Run(() =>
+        {
+            if (e.Exception != null) Trace.TraceWarning("Playback stopped: {0}", e.Exception.Message);
+            lock (_gate)
+                if (ReferenceEquals(sender, _output)) CloseOutput();
+        });
     }
 
     public void Stop()
     {
-        IsPlaying = false;
-        try { _player?.Stop(); } catch { }
-        _player?.Dispose();
-        _stream?.Dispose();
-        _player = null;
-        _stream = null;
+        lock (_gate)
+        {
+            _session++;
+            CloseOutput();
+        }
+    }
+
+    void CloseOutput()
+    {
+        var output = _output;
+        _source = null;
+        _output = null;
+        if (output == null) return;
+        output.PlaybackStopped -= OnStopped;
+        try { output.Stop(); } catch (Exception e) { Trace.TraceWarning("Stop: {0}", e.Message); }
+        try { output.Dispose(); } catch (Exception e) { Trace.TraceWarning("Dispose: {0}", e.Message); }
     }
 }

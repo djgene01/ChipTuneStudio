@@ -10,7 +10,6 @@ namespace ChipTuneStudio.App;
 // Studio DAW vs NES Retro workspace switching, live LCD transport counter, compact DAW MCP menu, and Scale Lock toggle.
 public partial class MainWindow
 {
-    static readonly FontFamily RetroFont = new("Consolas");
     static readonly FontFamily DawFont = new("Segoe UI");
 
     [DllImport("dwmapi.dll")]
@@ -49,13 +48,13 @@ public partial class MainWindow
     {
         bool daw = mode == UiMode.Daw;
 
-        FontFamily = daw ? DawFont : RetroFont;
+        FontFamily = DawFont;
         FontSize = daw ? 12.5 : 13;
-        TextOptions.SetTextRenderingMode(this, daw ? TextRenderingMode.ClearType : TextRenderingMode.Aliased);
+        TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
 
         RetroHeader.Visibility = daw ? Visibility.Collapsed : Visibility.Visible;
         DawHeader.Visibility = daw ? Visibility.Visible : Visibility.Collapsed;
-        BottomBar.Visibility = daw ? Visibility.Collapsed : Visibility.Visible;
+
 
         if (GuidePanel != null)
             GuidePanel.Background = new SolidColorBrush(daw ? Color.FromArgb(0xE8, 0x18, 0x1B, 0x22) : Color.FromArgb(0xD0, 0x08, 0x08, 0x30));
@@ -122,7 +121,7 @@ public partial class MainWindow
 
     void DawMcp_Click(object sender, RoutedEventArgs e)
     {
-        var menu = new ContextMenu { PlacementTarget = DawMcpButton };
+        var menu = new ContextMenu { PlacementTarget = (Button)sender };
         var status = new MenuItem
         {
             Header = _mcpOk

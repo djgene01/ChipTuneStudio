@@ -13,28 +13,12 @@
     <SolidColorBrush x:Key="Divider" Color="#50FFFFFF"/>
     <SolidColorBrush x:Key="StageBg" Color="#060620"/>
     <LinearGradientBrush x:Key="WindowFill" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#3450D0" Offset="0"/>
-        <GradientStop Color="#1C2C98" Offset="0.5"/>
-        <GradientStop Color="#101868" Offset="1"/>
+        <GradientStop Color="#1E368B" Offset="0"/>
+        <GradientStop Color="#102256" Offset="1"/>
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnBlue" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#7890F8" Offset="0"/>
-        <GradientStop Color="#4058D8" Offset="0.5"/>
-        <GradientStop Color="#2838A8" Offset="0.5"/>
-        <GradientStop Color="#2030A0" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnGreen" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#70E070" Offset="0"/>
-        <GradientStop Color="#30A840" Offset="0.5"/>
-        <GradientStop Color="#188030" Offset="0.5"/>
-        <GradientStop Color="#107028" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BtnRed" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#F88078" Offset="0"/>
-        <GradientStop Color="#D04038" Offset="0.5"/>
-        <GradientStop Color="#A82828" Offset="0.5"/>
-        <GradientStop Color="#982020" Offset="1"/>
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="BtnBlue" Color="#294AA7"/>
+    <SolidColorBrush x:Key="BtnGreen" Color="#127557"/>
+    <SolidColorBrush x:Key="BtnRed" Color="#A23553"/>
 
     <!-- tiled backdrop behind the menu windows -->
     <DrawingBrush x:Key="Backdrop" TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
@@ -56,8 +40,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border CornerRadius="8" Background="{DynamicResource Ink}" Padding="2">
-                        <Border CornerRadius="6" Background="{DynamicResource Paper}" Padding="2">
+                    <Border CornerRadius="8" Background="{DynamicResource Ink}" Padding="1">
+                        <Border CornerRadius="6" Background="#587BDC" Padding="1">
                             <Border CornerRadius="4" Background="{DynamicResource WindowFill}" BorderBrush="#7888E8" BorderThickness="1">
                                 <ContentPresenter Margin="{TemplateBinding Padding}"/>
                             </Border>

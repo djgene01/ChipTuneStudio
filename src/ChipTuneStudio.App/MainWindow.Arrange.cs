@@ -33,7 +33,7 @@ public partial class MainWindow
             var spec = i < Console.ChannelCount(Song) ? Console.SpecOf(Song, i) : null;
 
             var cursor = new PixelText { Text = "▶", Foreground = Gold, Margin = new Thickness(0, 0, 5, 0) };
-            var name = new PixelText { Text = ch.Name, Foreground = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Double-click to rename the channel" };
+            var name = new PixelText { Text = TrackName(ch, spec), PixelSize = 3, Foreground = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Double-click to rename the channel" };
             var head = new DockPanel { LastChildFill = true };
 
             Button Small(string text, bool on, string tip, Brush onBrush)
@@ -46,7 +46,7 @@ public partial class MainWindow
             }
             var mute = Small("M", ch.Muted, "Mute this channel (M mutes the selected channel). Saved with the song", WarmBrush);
             mute.Click += (_, _) => ToggleMute(index);
-            var solo = Small("S", _solo.Contains(i), "Solo: hear only the soloed channels when playing (S solos the selected channel). Not saved, exports ignore it", Gold);
+            var solo = Small("S", _solo.Contains(i), "Solo: hear only the soloed channels when playing (S solos the selected channel). Loop export follows solo; full song export ignores it", Gold);
             solo.Click += (_, _) => ToggleSolo(index);
             head.Children.Add(mute);
             head.Children.Add(solo);
@@ -72,7 +72,7 @@ public partial class MainWindow
                 RefreshDrums();
                 if (index == _selectedChannel) SelectInstrument(ins.Id);
             };
-            var volLabel = new PixelText { Text = "VOL", Foreground = Sky, Margin = new Thickness(0, 0, 6, 0) };
+            var volLabel = new PixelText { Text = "Vol", Foreground = Sky, Margin = new Thickness(0, 0, 6, 0) };
             var volume = new Slider { Minimum = 0, Maximum = ch.Volume > 1 ? Math.Max(2, Math.Ceiling(ch.Volume)) : 1, Value = double.IsFinite(ch.Volume) ? ch.Volume : 1, Margin = new Thickness(0, 0, 8, 0), ToolTip = ch.Volume > 1 ? "Channel volume (this track is boosted above 1, so the gauge has a wider range)" : "Channel volume (the MIXER has pan and effect sends)", VerticalAlignment = VerticalAlignment.Center };
             volume.ValueChanged += (_, _) => { if (_updating) return; ch.Volume = volume.Value; MarkEdited("change volume of " + ch.Name); };
             var count = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xC4, 0xF8)), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
@@ -85,6 +85,8 @@ public partial class MainWindow
 
             var stack = new StackPanel();
             stack.Children.Add(head);
+            if (spec != null && name.Text != spec.Name)
+                stack.Children.Add(new TextBlock { Text = spec.Name, Foreground = Sky, FontSize = 11 });
             stack.Children.Add(instrument);
             stack.Children.Add(second);
             AddChannelBadges(stack, ch);
@@ -186,7 +188,7 @@ public partial class MainWindow
         RebuildChannels();
         Roll.InvalidateVisual();
         RefreshMixerIfOpen();
-        RestartIfPlaying();
+        RefreshLiveAudio();
         ShowStatus((ch.Muted ? "MUTED " : "UNMUTED ") + ch.Name.ToUpperInvariant());
     }
 
@@ -197,7 +199,7 @@ public partial class MainWindow
         if (!_solo.Remove(index)) _solo.Add(index);
         RebuildChannels();
         RefreshMixerIfOpen();
-        RestartIfPlaying();
+        RefreshLiveAudio();
         ShowStatus(_solo.Count == 0 ? "SOLO OFF" : "SOLO: " + string.Join(", ", _solo.OrderBy(i => i).Where(i => i < Song.Channels.Count).Select(i => Song.Channels[i].Name.ToUpperInvariant())));
     }
 
@@ -206,7 +208,7 @@ public partial class MainWindow
         _solo.Clear();
         RebuildChannels();
         RefreshMixerIfOpen();
-        RestartIfPlaying();
+        RefreshLiveAudio();
         ShowStatus("SOLO OFF");
     }
 
@@ -223,13 +225,6 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Playing audio is pre-rendered: after a change that should be heard at once, render again from where the playhead is.</summary>
-    void RestartIfPlaying()
-    {
-        if (!_audio.IsPlaying || _playArgs is not { } a || _audio.CurrentStep is not { } step) return;
-        bool looping = a.loop == true && a.to > a.from;
-        Try(() => StartPlayback(looping ? a.from : Math.Clamp((int)step, 0, Math.Max(0, Song.LengthSteps - 1)), a.to, a.loop));
-    }
 
     // ------------------------------------------------------------------ BARS menu
 
@@ -397,7 +392,7 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ side panels
 
-    bool _leftShown = true, _rightShown = true, _userSized;
+    bool _leftShown = true, _rightShown = false, _userSized;
     double _leftWidth = 300, _rightWidth = 330;
 
     void LeftToggle_Click(object sender, RoutedEventArgs e) => TogglePanel(true);
@@ -440,8 +435,8 @@ public partial class MainWindow
         Set(LeftCol, ChannelsPanel, LeftSplit, _leftShown, _leftWidth, 210);
         Set(RightCol, InstrumentPanel, RightSplit, right, _rightWidth, 250);
         ChipText.MaxHeight = ActualHeight < 800 ? 32 : 78;
-        LeftToggle.Content = _leftShown ? "◀" : "▶";
-        RightToggle.Content = right ? "▶" : "◀";
+        LeftToggle.Content = _leftShown ? "Hide tracks" : "Tracks";
+        RightToggle.Content = right ? "Hide sounds" : "Sounds";
         LeftToggle.Opacity = _leftShown ? 0.75 : 1;
         RightToggle.Opacity = right ? 0.75 : 1;
         LayoutOverlay();
@@ -555,7 +550,7 @@ public partial class MainWindow
             Cell(back, 0, widths.Length);
             _mixerRows.Add(back);
 
-            var name = new PixelText { Text = ch.Name, Foreground = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(10, 7, 4, 7), ClipToBounds = true, IsHitTestVisible = false, Opacity = _solo.Count > 0 && !_solo.Contains(i) || ch.Muted ? 0.55 : 1 };
+            var name = new PixelText { Text = TrackName(ch, spec), PixelSize = 3, Foreground = new SolidColorBrush(color), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(10, 7, 4, 7), ClipToBounds = true, IsHitTestVisible = false, Opacity = _solo.Count > 0 && !_solo.Contains(i) || ch.Muted ? 0.55 : 1 };
             Cell(name, 0);
 
             Button Toggle(string text, bool on, Brush onBrush, string tip, Action run)

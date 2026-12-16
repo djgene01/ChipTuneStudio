@@ -19,13 +19,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot-daw.png" alt="ChipTune Studio — Studio DAW mode" width="900"><br>
-  <sub><b>Studio DAW mode</b> — calibrated dark hardware workspace with live LCD transport, Scale Lock and compact MCP status</sub>
+  <img src="docs/screenshot-loop.png" alt="ChipTune Studio — starter loop in the Retro blue editor" width="900"><br>
+  <sub><b>Retro blue</b> — two bars of editable drums and a melody grid ready to play</sub>
 </p>
 
 <details>
-<summary><b>Also includes the classic 16-bit NES Retro theme</b> (switch live anytime — remembered on next launch)</summary>
+<summary>Earlier interface screenshots: Studio DAW and NES Retro</summary>
 <p align="center">
+  <img src="docs/screenshot-daw.png" alt="Earlier Studio DAW interface" width="900">
   <img src="docs/screenshot.png" alt="ChipTune Studio — classic 16-bit NES Retro mode" width="900">
 </p>
 </details>
@@ -35,7 +36,14 @@ It emulates the sound chips of 15 retro consoles and computers, adds a free-form
 real synthesizer, and hosts an **MCP server**. Claude can write songs note by note, or write a whole song as a
 **Python script**, then play it, measure the mix and export it as **WAV or MP3**.
 
-## 🆕 What's new in 1.13.0
+## 🆕 What's new in 1.14.0
+
+- **Start with a beat.** A two-bar drum pattern plays under an empty Melody track. Edit the drums or choose **Remove beat** and undo it if you change your mind.
+- **Write in the piano roll.** The starter shows scale notes first. Choose **All notes** for every pitch. Preview notes while the beat keeps playing.
+- **More room for music.** Retro blue and dark studio share a compact toolbar. Open **Sounds**, **Tools** or **Advanced** when you need them.
+- **Export just the loop.** Choose a bar count or drag the ruler, then use **Export Loop** for WAV or MP3. The rest of your song stays intact. The arrow beside Export opens full-song and MIDI export.
+
+### Previously in 1.13.0
 
 - **Two-way Music Macro Language (MML)**: read, compose and export chiptunes and polyphonic studio tracks in compact
   MML — built for AI agents and classic tracker composers alike.
@@ -106,7 +114,7 @@ Every clip below was rendered by the engine itself. These are the built-in examp
 ## 🚀 Quick start
 
 1. Download the MSI from the [latest release](../../releases/latest) and install it, or build from source (see [Building](#building)).
-2. Open ChipTune Studio, pick a console, then press **EXAMPLE** and then play.
+2. Press **Play**, then click the grid to add a melody. For a finished example, choose a console in **Advanced** and select **File → Load example**.
 3. To compose with Claude, connect the MCP server (see [Connecting Claude](#connecting-claude-mcp)) and ask:
    *"Write a 16-bar Game Boy town theme and export it as MP3."*
 
@@ -552,7 +560,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 This fetches the Python runtime, publishes a self-contained x64 build to `installer\publish` and packages
-everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.13.0-x64.msi`. The MSI installs per
+everything (including `python\`) into `installer\bin\...\ChipTuneStudio-1.14.0-x64.msi`. The MSI installs per
 machine to `Program Files\ChipTune Studio` with a Start menu shortcut; it needs neither .NET nor Python on the
 target PC.
 

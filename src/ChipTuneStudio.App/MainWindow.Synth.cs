@@ -287,7 +287,7 @@ public partial class MainWindow
         var fx = Song.Fx;
         bool active = fx != null && (fx.Reverb is { Enabled: true } || fx.Delay is { Enabled: true } || fx.Chorus is { Enabled: true } || fx.Compressor is { Enabled: true } || fx.Limiter is { Enabled: true });
         FxButton.Foreground = _overlayKind == "fx" || active ? Gold : Brushes.White;
-        FxButton.Content = active ? "FX ★" : "FX";
+        FxButton.Content = active ? "Effects ★" : "Effects";
     }
 
     // ------------------------------------------------------------------ FX panel

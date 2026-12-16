@@ -12,8 +12,8 @@ public enum UiMode { Retro, Daw }
 /// </summary>
 public static class UiTheme
 {
-    static readonly Uri RetroUri = new("Themes/RetroTheme.xaml", UriKind.Relative);
-    static readonly Uri DawUri = new("Themes/DawTheme.xaml", UriKind.Relative);
+    static readonly Uri RetroUri = new("/ChipTuneStudio;component/Themes/RetroTheme.xaml", UriKind.Relative);
+    static readonly Uri DawUri = new("/ChipTuneStudio;component/Themes/DawTheme.xaml", UriKind.Relative);
 
     static ResourceDictionary? _activeDict;
 

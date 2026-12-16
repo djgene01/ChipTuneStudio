@@ -1,0 +1,7 @@
+<Project>
+  <!-- Link only the editor and theme, so a test run needs neither MainWindow nor Python. -->
+  <ItemGroup Condition="'$(UseWPF)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/ChipTuneStudio.App/PianoRoll.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/ChipTuneStudio.App/UiTheme.cs" />
+  </ItemGroup>
+</Project>
